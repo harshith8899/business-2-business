@@ -1,5 +1,5 @@
 -- =============================================================================
--- Migration: 030_marketplace_property_fields.sql
+-- Migration: 031_marketplace_property_fields.sql
 -- Description:
 --   Property-section attributes on marketplace_listings (industrial sheds,
 --   warehouses, godowns, shops, etc.). Same approach as Scrap's fields in

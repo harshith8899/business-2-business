@@ -1,5 +1,5 @@
 -- =============================================================================
--- Migration: 032_investors.sql
+-- Migration: 033_investors.sql
 -- Description:
 --   Investors — project owners post "seeking funding" requirements and
 --   investors set up an optional profile of the sectors they invest in.
