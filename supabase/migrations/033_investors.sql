@@ -3,13 +3,13 @@
 -- Description:
 --   Investors — project owners post "seeking funding" requirements and
 --   investors set up an optional profile of the sectors they invest in.
---   Services-shaped, like Business Services (031) and Packers & Movers
+--   Services-shaped, like Business Services (032) and Packers & Movers
 --   (025/026): a capability profile, a requirement and direct-contact enquiry
 --   references, with their own tables.
 --
 --   An investor's sectors are free text validated against the static
 --   INVESTMENT_SECTORS list in src/lib/constants.js so the list can grow
---   without a migration (same pattern as 031's service types); an investor
+--   without a migration (same pattern as 032's service types); an investor
 --   can list several (sectors TEXT[], at least one). A funding requirement
 --   is deliberately unstructured: the seeker describes their project, the
 --   amount they need and so on in free text (title + description).
@@ -146,7 +146,7 @@ USING (profile_id = auth.uid())
 WITH CHECK (profile_id = auth.uid());
 
 -- -----------------------------------------------------------------------------
--- Enquiry references (mirrors 031_business_services.sql)
+-- Enquiry references (mirrors 032_business_services.sql)
 -- Widens chk_exactly_one_reference from 11 to 13 mutually-exclusive columns.
 -- -----------------------------------------------------------------------------
 
