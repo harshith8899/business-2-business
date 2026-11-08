@@ -17,12 +17,16 @@ test.describe('Browse & filter', () => {
     await expect(page.getByText('No listings match these filters.')).toBeVisible()
   })
 
-  test('switching sections navigates between machinery, tools & accessories, and scrap', async ({ page }) => {
+  test('switching sections navigates between machinery, tools & accessories, scrap, and property', async ({ page }) => {
     await page.goto('/#/marketplace')
 
     await page.getByRole('button', { name: 'Scrap' }).click()
     await expect(page).toHaveURL(/\/#\/marketplace\/scrap$/)
     await expect(page.getByRole('heading', { name: /Browse Scrap/ })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Property' }).click()
+    await expect(page).toHaveURL(/\/#\/marketplace\/property$/)
+    await expect(page.getByRole('heading', { name: /Browse Property/ })).toBeVisible()
   })
 
   test('the category filter sheet opens and can be dismissed', async ({ page }) => {

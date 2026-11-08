@@ -104,3 +104,61 @@ describe.skipIf(!ready)('marketplace_listings RLS', () => {
     expect(data).toEqual([])
   })
 })
+
+describe.skipIf(!ready)('marketplace_listings PROPERTY section', () => {
+  let user1, admin, propertyListingId
+
+  beforeAll(async () => {
+    user1 = await signInClient(testUsers.primary.email, testUsers.primary.password)
+    admin = serviceRoleClient()
+  })
+
+  afterAll(async () => {
+    if (propertyListingId) {
+      await admin.from('marketplace_listings').delete().eq('id', propertyListingId)
+    }
+  })
+
+  it('lets the owner create a PROPERTY listing with a deal_type', async () => {
+    const { data, error } = await user1.client
+      .from('marketplace_listings')
+      .insert({
+        profile_id: user1.userId,
+        section: 'PROPERTY',
+        intent: 'SELL',
+        deal_type: 'RENT',
+        property_type: 'Warehouse',
+        title: testTitle('rls-property'),
+        status: 'ACTIVE',
+      })
+      .select()
+      .single()
+    expect(error).toBeNull()
+    expect(data.section).toBe('PROPERTY')
+    propertyListingId = data.id
+  })
+
+  it('rejects a PROPERTY listing without a deal_type', async () => {
+    const { error } = await user1.client.from('marketplace_listings').insert({
+      profile_id: user1.userId,
+      section: 'PROPERTY',
+      intent: 'SELL',
+      property_type: 'Warehouse',
+      title: testTitle('rls-property-no-deal-type'),
+    })
+    expect(error).not.toBeNull()
+    expect(error.message).toMatch(/chk_marketplace_property_fields_scoped/)
+  })
+
+  it('rejects property fields on a non-Property section', async () => {
+    const { error } = await user1.client.from('marketplace_listings').insert({
+      profile_id: user1.userId,
+      section: 'SCRAP',
+      intent: 'SELL',
+      deal_type: 'RENT',
+      title: testTitle('rls-scrap-with-property-field'),
+    })
+    expect(error).not.toBeNull()
+    expect(error.message).toMatch(/chk_marketplace_property_fields_scoped/)
+  })
+})
