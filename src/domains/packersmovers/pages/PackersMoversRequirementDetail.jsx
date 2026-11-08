@@ -3,7 +3,11 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getPackersMoversRequirement, deletePackersMoversRequirement } from '../api/packersMoversRequirements'
 import { createEnquiry } from '../../../lib/api/enquiries'
-import { PACKERS_MOVERS_REQUEST_TYPE_LABELS } from '../../../lib/constants'
+import {
+  PACKERS_MOVERS_REQUEST_TYPE_LABELS,
+  PACKERS_MOVERS_WEIGHT_UNIT_LABELS,
+  PACKERS_MOVERS_URGENCY_LABELS
+} from '../../../lib/constants'
 import EnquiryComposer from '../../../components/EnquiryComposer'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
@@ -109,6 +113,19 @@ function PackersMoversRequirementDetail() {
             Pickup: {formatLocationPair(requirement.pickup_city, requirement.pickup_state)}
             <br />
             Drop: {formatLocationPair(requirement.drop_city, requirement.drop_state)}
+          </p>
+        </div>
+
+        <div className="entity-detail__section">
+          <h2 className="entity-detail__section-title">Details</h2>
+          <p className="entity-detail__description">
+            {requirement.quantity > 1 ? `${requirement.quantity} machines` : '1 machine'}
+            {requirement.approximate_weight && (
+              <>, approx. {requirement.approximate_weight} {PACKERS_MOVERS_WEIGHT_UNIT_LABELS[requirement.weight_unit]}</>
+            )}
+            {requirement.urgency && (
+              <><br />Needed: {PACKERS_MOVERS_URGENCY_LABELS[requirement.urgency]}</>
+            )}
           </p>
         </div>
 

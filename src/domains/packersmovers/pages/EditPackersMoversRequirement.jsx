@@ -77,10 +77,12 @@ function EditPackersMoversRequirement() {
   }
 
   const copy = {
-    titleLabel: requirement.request_type === 'MACHINE_LIFTING' ? 'What needs lifting? *' : 'What needs moving? *',
-    titlePlaceholder: requirement.request_type === 'MACHINE_LIFTING' ? 'e.g. Lathe machine, 2 tonnes' : 'e.g. Full workshop relocation, 2000 sq ft',
-    descriptionLabel: 'More details',
-    descriptionPlaceholder: 'Weight, dimensions, access constraints, timeline…',
+    titleLabel: 'What needs moving? *',
+    titlePlaceholder: 'e.g. Full workshop relocation, 2000 sq ft',
+    descriptionLabel: 'Notes (optional)',
+    descriptionPlaceholder: requirement.request_type === 'MACHINE_LIFTING'
+      ? 'Floor level, access width, crane needed…'
+      : 'Floor access, packing needs, special instructions…',
     savingLabel: 'Saving…'
   }
 
@@ -91,7 +93,11 @@ function EditPackersMoversRequirement() {
     pickup_city: requirement.pickup_city || '',
     pickup_state: requirement.pickup_state || '',
     drop_city: requirement.drop_city || '',
-    drop_state: requirement.drop_state || ''
+    drop_state: requirement.drop_state || '',
+    quantity: requirement.quantity || 1,
+    approximate_weight: requirement.approximate_weight ?? '',
+    weight_unit: requirement.weight_unit || 'TONNE',
+    urgency: requirement.urgency || ''
   }
 
   return (

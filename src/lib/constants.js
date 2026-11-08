@@ -104,3 +104,18 @@ export const PACKERS_MOVERS_REQUEST_TYPE_LABELS = {
   MACHINE_LIFTING: 'Machine Lifting',
   SHOP_LIFTING: 'Shop Shifting'
 }
+
+export const PACKERS_MOVERS_WEIGHT_UNITS = ['KG', 'TONNE']
+
+export const PACKERS_MOVERS_WEIGHT_UNIT_LABELS = {
+  KG: 'kg',
+  TONNE: 'tonne'
+}
+
+export const PACKERS_MOVERS_URGENCIES = ['THIS_WEEK', 'NEXT_2_WEEKS', 'FLEXIBLE']
+
+export const PACKERS_MOVERS_URGENCY_LABELS = {
+  THIS_WEEK: 'This week',
+  NEXT_2_WEEKS: 'Next 2 weeks',
+  FLEXIBLE: 'Flexible'
+}

@@ -9,8 +9,8 @@ const COPY = {
   intro: 'Tell movers about your shop shift — they’ll reach out with an offer.',
   titleLabel: 'What needs moving? *',
   titlePlaceholder: 'e.g. Full workshop relocation, 2000 sq ft',
-  descriptionLabel: 'More details',
-  descriptionPlaceholder: 'Number of machines, floor access, timeline…',
+  descriptionLabel: 'Notes (optional)',
+  descriptionPlaceholder: 'Floor access, packing needs, special instructions…',
   savingLabel: 'Posting…'
 }
 
