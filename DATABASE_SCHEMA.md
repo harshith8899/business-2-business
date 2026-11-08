@@ -24,8 +24,8 @@ Migrations, in apply order:
 | 024 | `024_job_posts_category.sql` | `job_posts.job_category` — role type (Technician/Mechanic/…), free text |
 | 025 | `025_packers_movers.sql` | `packers_movers_capabilities`, `packers_movers_capability_categories`, `packers_movers_requirements` |
 | 026 | `026_enquiries_packers_movers_references.sql` | Direct-contact + requirement-contact enquiry references for Packers & Movers |
-| 029 | `029_marketplace_property_section_enum.sql` | Adds `PROPERTY` to `marketplace_section` (separate file: a new enum value can't be used in the transaction that adds it) |
-| 030 | `030_marketplace_property_fields.sql` | `marketplace_listings.deal_type` / `.property_type` / `.area_sqft` — Property section attributes |
+| 030 | `030_marketplace_property_section_enum.sql` | Adds `PROPERTY` to `marketplace_section` (separate file: a new enum value can't be used in the transaction that adds it) |
+| 031 | `031_marketplace_property_fields.sql` | `marketplace_listings.deal_type` / `.property_type` / `.area_sqft` — Property section attributes |
 
 ---
 
@@ -84,7 +84,7 @@ auth.users (Supabase Auth)
 | `profile_status` | `ACTIVE`, `SUSPENDED` | `profiles.status` |
 | `interest_domain` | `marketplace`, `services`, `jobs`, `jobwork` | `profiles.interests` (added in `014_profile_onboarding.sql`) |
 | `marketplace_section` | `MACHINERY`, `TOOLS_ACCESSORIES`, `SCRAP`, `PROPERTY` | `marketplace_listings.section` (added in `019_marketplace_sections.sql`; `PROPERTY` in `029`) |
-| `property_deal_type` | `RENT`, `SALE` | `marketplace_listings.deal_type` (added in `030_marketplace_property_fields.sql`) |
+| `property_deal_type` | `RENT`, `SALE` | `marketplace_listings.deal_type` (added in `031_marketplace_property_fields.sql`) |
 | `weight_unit_type` | `GM`, `KG` | `marketplace_listings.weight_unit` (added in `017_marketplace_sections.sql`) |
 | `packers_movers_request_type` | `MACHINE_LIFTING`, `SHOP_LIFTING` | `packers_movers_requirements.request_type` (added in `025_packers_movers.sql`) |
 

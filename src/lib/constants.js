@@ -61,7 +61,7 @@ export const SCRAP_METAL_TYPES = [
 ]
 
 // Property section (industrial sheds, warehouses, shops…). deal_type is a DB
-// enum (see 030_marketplace_property_fields.sql); `intent` still decides
+// enum (see 031_marketplace_property_fields.sql); `intent` still decides
 // whether the post is an offer or a requirement.
 export const PROPERTY_DEAL_TYPES = ['RENT', 'SALE']
 
