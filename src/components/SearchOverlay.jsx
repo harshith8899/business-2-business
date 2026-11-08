@@ -10,8 +10,8 @@ import SeekerCard from '../domains/jobs/components/SeekerCard'
 import './SearchOverlay.css'
 
 const LISTING_SURFACES = new Set(['marketplace-listings', 'marketplace-requirements'])
-const REQUIREMENT_SURFACES = new Set(['service-requirements', 'jobwork-requirements', 'job-posts'])
-const PROVIDER_SURFACES = new Set(['service-providers', 'jobwork-vendors'])
+const REQUIREMENT_SURFACES = new Set(['service-requirements', 'jobwork-requirements', 'job-posts', 'business-service-requirements', 'funding-requirements'])
+const PROVIDER_SURFACES = new Set(['service-providers', 'jobwork-vendors', 'business-service-providers', 'investor-profiles'])
 
 function renderPreview(surfaceKey, item) {
   if (LISTING_SURFACES.has(surfaceKey)) return <ListingCard listing={item} />
@@ -22,8 +22,8 @@ function renderPreview(surfaceKey, item) {
 
 /**
  * Full-screen search takeover triggered from Home's search bar. Live,
- * debounced results grouped by surface (see lib/api/search.js — 8 surfaces
- * across the 4 domains), each with its own colored stamp header so a term
+ * debounced results grouped by surface (see lib/api/search.js — 12 surfaces
+ * across 6 domains), each with its own colored stamp header so a term
  * that hits Marketplace, Services and Jobs at once reads clearly at a
  * glance. Tapping a preview card jumps straight to that item; "See all"
  * hands the term off to that surface's real browse page via ?search=.
@@ -110,7 +110,7 @@ function SearchOverlay({ onClose }) {
       <div className="search-overlay__body">
         {term.length < 2 && (
           <p className="search-overlay__hint">
-            Keep typing — matches from Marketplace, Repair & Services, Job Work and Jobs all show up here as you go.
+            Keep typing — matches from Marketplace, Repair & Services, Job Work, Jobs, Business Services and Investors all show up here as you go.
           </p>
         )}
 

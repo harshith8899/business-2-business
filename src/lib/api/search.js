@@ -22,7 +22,7 @@ const DIRECT_CATEGORY_SURFACES = [
   {
     key: 'marketplace-listings',
     table: 'marketplace_listings',
-    select: 'id, title, city, state, condition, price, intent, machine_categories:machine_category_id ( name )',
+    select: 'id, title, city, state, condition, price, intent, section, deal_type, property_type, machine_categories:machine_category_id ( name )',
     statusFilter: q => q.eq('status', 'ACTIVE').eq('intent', 'SELL'),
     textColumns: ['title', 'description'],
     group: 'marketplace',
@@ -34,7 +34,7 @@ const DIRECT_CATEGORY_SURFACES = [
   {
     key: 'marketplace-requirements',
     table: 'marketplace_listings',
-    select: 'id, title, city, state, condition, price, intent, machine_categories:machine_category_id ( name )',
+    select: 'id, title, city, state, condition, price, intent, section, deal_type, property_type, machine_categories:machine_category_id ( name )',
     statusFilter: q => q.eq('status', 'ACTIVE').eq('intent', 'REQUIREMENT'),
     textColumns: ['title', 'description'],
     group: 'marketplace',
@@ -86,8 +86,11 @@ const DIRECT_CATEGORY_SURFACES = [
 // match into the same query as a text match on the base table doesn't
 // compose cleanly in PostgREST, so these stay text-only for this preview
 // search — the category boost is a nice-to-have, not worth doubling the
-// query count for 3 of 8 surfaces. Full category filtering is still
+// query count for 7 of 12 surfaces. Full category filtering is still
 // available on each surface's own browse page via CategoryFilterSheet.
+// Business Services and Investors have no machine-category join table at
+// all (service_types/sectors are plain TEXT[] columns), so they land here
+// too rather than in DIRECT_CATEGORY_SURFACES.
 const TEXT_ONLY_SURFACES = [
   {
     key: 'service-providers',
@@ -124,6 +127,54 @@ const TEXT_ONLY_SURFACES = [
     path: '/jobs/seekers',
     itemKey: item => item.profile_id,
     detailPath: item => `/jobs/seekers/${item.profile_id}`
+  },
+  {
+    key: 'business-service-providers',
+    table: 'business_service_capabilities',
+    select: 'profile_id, title, description, city, state, service_types',
+    statusFilter: q => q.eq('is_active', true),
+    textColumns: ['title', 'description'],
+    group: 'businessservices',
+    label: 'Business Services · Providers',
+    path: '/business-services',
+    itemKey: item => item.profile_id,
+    detailPath: item => `/business-services/providers/${item.profile_id}`
+  },
+  {
+    key: 'business-service-requirements',
+    table: 'business_service_requirements',
+    select: 'id, title, description, city, state, created_at, service_type',
+    statusFilter: q => q.eq('status', 'ACTIVE'),
+    textColumns: ['title', 'description'],
+    group: 'businessservices',
+    label: 'Business Services · Requirements',
+    path: '/business-services/requirements',
+    itemKey: item => item.id,
+    detailPath: item => `/business-services/requirements/${item.id}`
+  },
+  {
+    key: 'investor-profiles',
+    table: 'investor_capabilities',
+    select: 'profile_id, title, description, city, state, sectors',
+    statusFilter: q => q.eq('is_active', true),
+    textColumns: ['title', 'description'],
+    group: 'investors',
+    label: 'Investors · Profiles',
+    path: '/investors',
+    itemKey: item => item.profile_id,
+    detailPath: item => `/investors/profiles/${item.profile_id}`
+  },
+  {
+    key: 'funding-requirements',
+    table: 'funding_requirements',
+    select: 'id, title, description, city, state, created_at',
+    statusFilter: q => q.eq('status', 'ACTIVE'),
+    textColumns: ['title', 'description'],
+    group: 'investors',
+    label: 'Investors · Funding Requests',
+    path: '/investors/requirements',
+    itemKey: item => item.id,
+    detailPath: item => `/investors/requirements/${item.id}`
   }
 ]
 
@@ -171,11 +222,12 @@ async function runTextOnlySurface(surface, term, excludeProfileId) {
 }
 
 /**
- * Universal search across all 8 browse surfaces (see DATABASE_SCHEMA.md's
- * conceptual model — 4 domains, each with a demand and a supply side).
- * Returns one entry per surface that has at least one match, each capped
- * at PREVIEW_LIMIT items plus a total count for "See all N". A term that
- * also matches a machine_categories name additionally pulls in rows tagged
+ * Universal search across all 12 browse surfaces (see DATABASE_SCHEMA.md's
+ * conceptual model — the original 4 domains each with a demand and a supply
+ * side, plus Business Services and Investors). Returns one entry per
+ * surface that has at least one match, each capped at PREVIEW_LIMIT items
+ * plus a total count for "See all N". A term that also matches a
+ * machine_categories name additionally pulls in rows tagged
  * under that category (and its sub-categories) for the 5 surfaces with a
  * direct category column — see TEXT_ONLY_SURFACES for the 3 that don't.
  */
