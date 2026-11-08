@@ -102,7 +102,7 @@ export const JOB_CATEGORIES = [
 
 export const PACKERS_MOVERS_REQUEST_TYPE_LABELS = {
   MACHINE_LIFTING: 'Machine Lifting',
-  SHOP_LIFTING: 'Shop Lifting'
+  SHOP_LIFTING: 'Shop Shifting'
 }
 
 // business_service_capabilities.service_types / business_service_requirements.service_type
