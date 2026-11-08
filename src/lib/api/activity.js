@@ -10,7 +10,9 @@ const DOMAIN_TABLES = {
   services: ['service_requirements', 'service_capabilities'],
   jobwork: ['jobwork_requirements', 'jobwork_capabilities'],
   jobs: ['job_posts', 'job_seeker_profiles'],
-  packersmovers: ['packers_movers_requirements', 'packers_movers_capabilities']
+  packersmovers: ['packers_movers_requirements', 'packers_movers_capabilities'],
+  businessservices: ['business_service_requirements', 'business_service_capabilities'],
+  investors: ['funding_requirements', 'investor_capabilities']
 }
 
 async function latestCreatedAt(table, profileId) {

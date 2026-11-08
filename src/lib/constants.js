@@ -119,3 +119,33 @@ export const PACKERS_MOVERS_URGENCY_LABELS = {
   NEXT_2_WEEKS: 'Next 2 weeks',
   FLEXIBLE: 'Flexible'
 }
+// business_service_capabilities.service_types / business_service_requirements.service_type
+// are free text validated against this static list (see 032_business_services.sql),
+// so new professions can be added without a migration.
+export const BUSINESS_SERVICE_TYPES = [
+  'Import-Export Advice',
+  'Import-Export Services',
+  'Audit',
+  'Tax Services',
+  'Other'
+]
+
+export const BUSINESS_SERVICES_DISCLAIMER =
+  'B2B connects businesses with service providers but does not verify credentials or give professional advice. Check qualifications before you engage anyone.'
+
+// investor_capabilities.sectors is free text validated against this static list
+// (see 033_investors.sql), so it can grow without a migration. Funding posts have
+// no structured fields — the seeker writes their own details.
+export const INVESTMENT_SECTORS = [
+  'Manufacturing',
+  'Engineering & Machinery',
+  'Export & Trade',
+  'Real Estate & Infrastructure',
+  'Agriculture & Food',
+  'Energy & Utilities',
+  'Services & Technology',
+  'Other'
+]
+
+export const INVESTORS_DISCLAIMER =
+  'B2B only connects people. It does not verify projects or investors, or give investment advice. Do your own checks before committing any money.'
