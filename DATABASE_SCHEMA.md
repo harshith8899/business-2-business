@@ -24,9 +24,9 @@ Migrations, in apply order:
 | 024 | `024_job_posts_category.sql` | `job_posts.job_category` — role type (Technician/Mechanic/…), free text |
 | 025 | `025_packers_movers.sql` | `packers_movers_capabilities`, `packers_movers_capability_categories`, `packers_movers_requirements` |
 | 026 | `026_enquiries_packers_movers_references.sql` | Direct-contact + requirement-contact enquiry references for Packers & Movers |
-| 029 | `029_marketplace_property_section_enum.sql` | Adds `PROPERTY` to `marketplace_section` (separate file: a new enum value can't be used in the transaction that adds it) |
-| 030 | `030_marketplace_property_fields.sql` | `marketplace_listings.deal_type` / `.property_type` / `.area_sqft` — Property section attributes |
-| 031 | `031_business_services.sql` | `business_service_capabilities`, `business_service_requirements`, and their two enquiry reference columns (import-export / audit & tax services) |
+| 030 | `030_marketplace_property_section_enum.sql` | Adds `PROPERTY` to `marketplace_section` (separate file: a new enum value can't be used in the transaction that adds it) |
+| 031 | `031_marketplace_property_fields.sql` | `marketplace_listings.deal_type` / `.property_type` / `.area_sqft` — Property section attributes |
+| 032 | `032_business_services.sql` | `business_service_capabilities`, `business_service_requirements`, and their two enquiry reference columns (import-export / audit & tax services) |
 
 ---
 
@@ -90,7 +90,7 @@ auth.users (Supabase Auth)
 | `profile_status` | `ACTIVE`, `SUSPENDED` | `profiles.status` |
 | `interest_domain` | `marketplace`, `services`, `jobs`, `jobwork` | `profiles.interests` (added in `014_profile_onboarding.sql`) |
 | `marketplace_section` | `MACHINERY`, `TOOLS_ACCESSORIES`, `SCRAP`, `PROPERTY` | `marketplace_listings.section` (added in `019_marketplace_sections.sql`; `PROPERTY` in `029`) |
-| `property_deal_type` | `RENT`, `SALE` | `marketplace_listings.deal_type` (added in `030_marketplace_property_fields.sql`) |
+| `property_deal_type` | `RENT`, `SALE` | `marketplace_listings.deal_type` (added in `031_marketplace_property_fields.sql`) |
 | `weight_unit_type` | `GM`, `KG` | `marketplace_listings.weight_unit` (added in `017_marketplace_sections.sql`) |
 | `packers_movers_request_type` | `MACHINE_LIFTING`, `SHOP_LIFTING` | `packers_movers_requirements.request_type` (added in `025_packers_movers.sql`) |
 
@@ -283,13 +283,13 @@ Indexed on `profile_id`, `machine_category_id`, `status`, `request_type`.
 
 ### `business_service_capabilities`
 
-Business profile for users offering business services (import-export advice/services, audit, tax), added in `031_business_services.sql`. Shaped like `service_capabilities` (`profile_id` PK, `title`, `description`, `city`, `state`, `is_active`) but with no machine categories — the services here aren't about machines. Instead `service_types TEXT[] NOT NULL` (at least one, `CHECK (cardinality(service_types) >= 1)`, GIN-indexed) lists what the provider offers, free text validated against `BUSINESS_SERVICE_TYPES` in `src/lib/constants.js` so new professions can be added without a migration. No verification/registration fields — providers describe themselves in free text, and the UI states that credentials are not verified.
+Business profile for users offering business services (import-export advice/services, audit, tax), added in `032_business_services.sql`. Shaped like `service_capabilities` (`profile_id` PK, `title`, `description`, `city`, `state`, `is_active`) but with no machine categories — the services here aren't about machines. Instead `service_types TEXT[] NOT NULL` (at least one, `CHECK (cardinality(service_types) >= 1)`, GIN-indexed) lists what the provider offers, free text validated against `BUSINESS_SERVICE_TYPES` in `src/lib/constants.js` so new professions can be added without a migration. No verification/registration fields — providers describe themselves in free text, and the UI states that credentials are not verified.
 
 **RLS:** same pattern as `service_capabilities` — read requires an authenticated session plus `is_active = TRUE`; owner has full access.
 
 ### `business_service_requirements`
 
-"I need an import-export / audit / tax service" posts, added in `031_business_services.sql`. Same shape as `service_requirements` except `service_type TEXT NOT NULL` (validated against `BUSINESS_SERVICE_TYPES`) replaces `machine_category_id`.
+"I need an import-export / audit / tax service" posts, added in `032_business_services.sql`. Same shape as `service_requirements` except `service_type TEXT NOT NULL` (validated against `BUSINESS_SERVICE_TYPES`) replaces `machine_category_id`.
 
 **RLS:** any *authenticated* user can `SELECT` when `ACTIVE`; owner has full access.
 
@@ -329,8 +329,8 @@ Cross-module enquiry/contact messages. A single table backs enquiries for all ma
 | `job_seeker_profile_id` | `UUID` | FK → `job_seeker_profiles(profile_id)`, `ON DELETE CASCADE`, nullable — direct contact with a job seeker's profile, added in `013_enquiries_job_seeker_reference.sql` |
 | `packers_movers_requirement_id` | `UUID` | FK → `packers_movers_requirements(id)`, `ON DELETE CASCADE`, nullable — contacting a posted lifting requirement, added in `026_enquiries_packers_movers_references.sql` |
 | `packers_movers_capability_profile_id` | `UUID` | FK → `packers_movers_capabilities(profile_id)`, `ON DELETE CASCADE`, nullable — direct contact with a mover's profile, added in `026_enquiries_packers_movers_references.sql` |
-| `business_service_requirement_id` | `UUID` | FK → `business_service_requirements(id)`, `ON DELETE CASCADE`, nullable — contacting a posted business-service requirement, added in `031_business_services.sql` |
-| `business_service_capability_profile_id` | `UUID` | FK → `business_service_capabilities(profile_id)`, `ON DELETE CASCADE`, nullable — direct contact with a business-service provider's profile, added in `031_business_services.sql` |
+| `business_service_requirement_id` | `UUID` | FK → `business_service_requirements(id)`, `ON DELETE CASCADE`, nullable — contacting a posted business-service requirement, added in `032_business_services.sql` |
+| `business_service_capability_profile_id` | `UUID` | FK → `business_service_capabilities(profile_id)`, `ON DELETE CASCADE`, nullable — direct contact with a business-service provider's profile, added in `032_business_services.sql` |
 | `message` | `TEXT` | required |
 | `is_read` | `BOOLEAN` | default `FALSE` |
 | `created_at` | `TIMESTAMPTZ` | indexed `DESC` |

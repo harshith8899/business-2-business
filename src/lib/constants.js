@@ -61,7 +61,7 @@ export const SCRAP_METAL_TYPES = [
 ]
 
 // Property section (industrial sheds, warehouses, shops…). deal_type is a DB
-// enum (see 030_marketplace_property_fields.sql); `intent` still decides
+// enum (see 031_marketplace_property_fields.sql); `intent` still decides
 // whether the post is an offer or a requirement.
 export const PROPERTY_DEAL_TYPES = ['RENT', 'SALE']
 
@@ -106,7 +106,7 @@ export const PACKERS_MOVERS_REQUEST_TYPE_LABELS = {
 }
 
 // business_service_capabilities.service_types / business_service_requirements.service_type
-// are free text validated against this static list (see 031_business_services.sql),
+// are free text validated against this static list (see 032_business_services.sql),
 // so new professions can be added without a migration.
 export const BUSINESS_SERVICE_TYPES = [
   'Import-Export Advice',
