@@ -7,7 +7,7 @@ import { vi } from 'vitest'
 // resolves to whatever result the test configured.
 const CHAIN_METHODS = [
   'select', 'insert', 'update', 'delete', 'upsert',
-  'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike', 'in', 'or',
+  'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike', 'in', 'or', 'contains',
   'order', 'range', 'limit', 'single', 'maybeSingle'
 ]
 

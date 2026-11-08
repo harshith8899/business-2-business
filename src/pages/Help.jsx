@@ -71,6 +71,49 @@ const SECTIONS = [
     ]
   },
   {
+    key: 'packersmovers',
+    accent: 'packersmovers',
+    icon: DOMAINS.packersmovers.icon,
+    title: 'Packers & Movers — get a machine or shop lifted and moved',
+    body: [
+      'Need a machine or shop lifted and moved? Open Packers & Movers (from Explore) to find vendors and message them, or post a Machine Lifting / Shop Lifting requirement.',
+      'Offer lifting and moving services yourself? Turn on Offer Lifting Services from your Profile to be listed as a vendor.'
+    ],
+    cta: [
+      { label: 'Go to Packers & Movers', to: '/packers-movers' },
+      { label: 'Offer lifting services', to: '/packers-movers/vendor/setup' }
+    ]
+  },
+  {
+    key: 'businessservices',
+    accent: 'businessservices',
+    icon: DOMAINS.businessservices.icon,
+    title: 'Business Services — import-export, audit & tax',
+    body: [
+      'Need import-export advice, an auditor, or tax help? Open Business Services (from Explore) to find a provider and message them, or post a Requirement describing what you need.',
+      'Offer one of these services yourself? Turn on Offer Business Services from your Profile to be listed as a provider.'
+    ],
+    cta: [
+      { label: 'Go to Business Services', to: '/business-services' },
+      { label: 'Offer business services', to: '/business-services/provider/setup' }
+    ]
+  },
+  {
+    key: 'investors',
+    accent: 'investors',
+    icon: DOMAINS.investors.icon,
+    title: 'Investors — find funding, or find projects',
+    body: [
+      'Have a project that needs funding? Open Investors (from Explore) and post it — interested investors can reach out to you.',
+      'Looking to invest? Browse funding requests, or turn on Become an Investor from your Profile so project owners can find you.',
+      'This only connects people — it does not verify projects or investors, or give investment advice.'
+    ],
+    cta: [
+      { label: 'Go to Investors', to: '/investors' },
+      { label: 'Become an investor', to: '/investors/profile/setup' }
+    ]
+  },
+  {
     key: 'activity',
     accent: 'ink',
     title: 'Your posts & messages',

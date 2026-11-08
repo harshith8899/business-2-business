@@ -23,7 +23,7 @@ export const DASHBOARD_DOMAIN_CONFIG = {
     editRecordPath: id => `/marketplace/post/edit/${id}`,
     viewRecordPath: id => `/marketplace/${id}`,
     recordBadge: record => INTENT_LABELS[record.intent],
-    recordMeta: record => `${record.machine_categories?.name || SECTION_LABELS[record.section]} · ${formatListingPrice(record)}`,
+    recordMeta: record => `${record.property_type || record.machine_categories?.name || SECTION_LABELS[record.section]} · ${formatListingPrice(record)}`,
     deleteRecord: record => deleteListing(record.id, record.listing_images),
     canAdvertise: record => record.intent === 'SELL',
     toggleAdvertise: record => toggleListingAdvertise(record.id, !record.is_advertised)

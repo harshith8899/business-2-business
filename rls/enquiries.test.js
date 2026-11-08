@@ -95,3 +95,131 @@ describe.skipIf(!ready)('enquiries RLS', () => {
     expect(check.is_read).toBe(true)
   })
 })
+
+describe.skipIf(!ready)('enquiries chk_exactly_one_reference', () => {
+  let user1, user2, admin
+
+  beforeAll(async () => {
+    user1 = await signInClient(testUsers.primary.email, testUsers.primary.password)
+    user2 = await signInClient(testUsers.secondary.email, testUsers.secondary.password)
+    admin = serviceRoleClient()
+  })
+
+  it('rejects an enquiry with no reference column set', async () => {
+    const { error } = await user2.client.from('enquiries').insert({
+      from_profile_id: user2.userId,
+      to_profile_id: user1.userId,
+      message: testTitle('rls-enquiry-no-reference'),
+    })
+    expect(error).not.toBeNull()
+    expect(error.message).toMatch(/chk_exactly_one_reference/)
+  })
+
+  it('rejects an enquiry with two reference columns set', async () => {
+    const { data: bsRequirement, error: bsError } = await user1.client
+      .from('business_service_requirements')
+      .insert({
+        profile_id: user1.userId,
+        service_type: 'Audit',
+        title: testTitle('rls-enquiry-two-refs-bs-requirement'),
+      })
+      .select()
+      .single()
+    expect(bsError).toBeNull()
+
+    const { data: fundingRequirement, error: frError } = await user1.client
+      .from('funding_requirements')
+      .insert({
+        profile_id: user1.userId,
+        title: testTitle('rls-enquiry-two-refs-funding-requirement'),
+      })
+      .select()
+      .single()
+    expect(frError).toBeNull()
+
+    const { error } = await user2.client.from('enquiries').insert({
+      from_profile_id: user2.userId,
+      to_profile_id: user1.userId,
+      business_service_requirement_id: bsRequirement.id,
+      funding_requirement_id: fundingRequirement.id,
+      message: testTitle('rls-enquiry-two-references'),
+    })
+    expect(error).not.toBeNull()
+    expect(error.message).toMatch(/chk_exactly_one_reference/)
+
+    await admin.from('business_service_requirements').delete().eq('id', bsRequirement.id)
+    await admin.from('funding_requirements').delete().eq('id', fundingRequirement.id)
+  })
+
+  const NEW_REFERENCE_SURFACES = [
+    {
+      label: 'business_service_requirement_id',
+      setup: async (ownerId) => {
+        const { data, error } = await user1.client
+          .from('business_service_requirements')
+          .insert({ profile_id: ownerId, service_type: 'Audit', title: testTitle('rls-enquiry-bs-requirement') })
+          .select()
+          .single()
+        if (error) throw error
+        return { table: 'business_service_requirements', id: data.id }
+      },
+    },
+    {
+      label: 'business_service_capability_profile_id',
+      setup: async (ownerId) => {
+        const { data, error } = await user1.client
+          .from('business_service_capabilities')
+          .insert({ profile_id: ownerId, title: testTitle('rls-enquiry-bs-capability'), service_types: ['Audit'] })
+          .select()
+          .single()
+        if (error) throw error
+        return { table: 'business_service_capabilities', id: data.profile_id, idColumn: 'profile_id' }
+      },
+    },
+    {
+      label: 'funding_requirement_id',
+      setup: async (ownerId) => {
+        const { data, error } = await user1.client
+          .from('funding_requirements')
+          .insert({ profile_id: ownerId, title: testTitle('rls-enquiry-funding-requirement') })
+          .select()
+          .single()
+        if (error) throw error
+        return { table: 'funding_requirements', id: data.id }
+      },
+    },
+    {
+      label: 'investor_capability_profile_id',
+      setup: async (ownerId) => {
+        const { data, error } = await user1.client
+          .from('investor_capabilities')
+          .insert({ profile_id: ownerId, title: testTitle('rls-enquiry-investor-capability'), sectors: ['Manufacturing'] })
+          .select()
+          .single()
+        if (error) throw error
+        return { table: 'investor_capabilities', id: data.profile_id, idColumn: 'profile_id' }
+      },
+    },
+  ]
+
+  for (const { label, setup } of NEW_REFERENCE_SURFACES) {
+    it(`accepts an enquiry with exactly one reference: ${label}`, async () => {
+      const target = await setup(user1.userId)
+
+      const { data, error } = await user2.client
+        .from('enquiries')
+        .insert({
+          from_profile_id: user2.userId,
+          to_profile_id: user1.userId,
+          [label]: target.id,
+          message: testTitle(`rls-enquiry-${label}`),
+        })
+        .select()
+        .single()
+      expect(error).toBeNull()
+
+      await admin.from('enquiries').delete().eq('id', data.id)
+      await admin.from(target.table).delete().eq(target.idColumn || 'id', target.id)
+    })
+  }
+})
