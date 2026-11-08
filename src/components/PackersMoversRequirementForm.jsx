@@ -1,6 +1,13 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import CategoryPicker from './CategoryPicker'
 import LocationFields from './LocationFields'
+import { getMachineCategories } from '../lib/api/categories'
+import {
+  PACKERS_MOVERS_WEIGHT_UNITS,
+  PACKERS_MOVERS_WEIGHT_UNIT_LABELS,
+  PACKERS_MOVERS_URGENCIES,
+  PACKERS_MOVERS_URGENCY_LABELS
+} from '../lib/constants'
 import './EntityForm.css'
 
 const EMPTY_FORM = {
@@ -10,7 +17,11 @@ const EMPTY_FORM = {
   pickup_city: '',
   pickup_state: '',
   drop_city: '',
-  drop_state: ''
+  drop_state: '',
+  quantity: 1,
+  approximate_weight: '',
+  weight_unit: 'TONNE',
+  urgency: ''
 }
 
 /**
@@ -21,24 +32,56 @@ const EMPTY_FORM = {
  * which page renders this form (see PostMachineLifting.jsx/PostShopLifting.jsx)
  * rather than a picker inside the form, per the app's "dedicated form per
  * intent" convention.
+ *
+ * Machine Lifting has no free-text title input — the title is derived from
+ * the selected machine category ("<Category> lifting") rather than typed, so
+ * the category picker doubles as the title source. Shop Lifting keeps a
+ * manual title since it has no category to derive one from.
  */
 function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
+  const [categories, setCategories] = useState([])
+
+  useEffect(() => {
+    if (requestType !== 'MACHINE_LIFTING') return
+    getMachineCategories()
+      .then(setCategories)
+      .catch(err => console.error('Error loading categories:', err))
+  }, [requestType])
 
   const handleChange = (field) => (e) => {
     setForm(prev => ({ ...prev, [field]: e.target.value }))
   }
 
+  const adjustQuantity = (delta) => {
+    setForm(prev => ({ ...prev, quantity: Math.max(1, prev.quantity + delta) }))
+  }
+
+  const toggleUrgency = (value) => {
+    setForm(prev => ({ ...prev, urgency: prev.urgency === value ? '' : value }))
+  }
+
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    const hasWeight = requestType === 'MACHINE_LIFTING' && form.approximate_weight !== ''
+    const categoryName = categories.find(c => c.id === form.machine_category_id)?.name
+    const title = requestType === 'MACHINE_LIFTING'
+      ? (categoryName ? `${categoryName} lifting` : form.title.trim())
+      : form.title.trim()
+
     onSubmit({
       machine_category_id: requestType === 'MACHINE_LIFTING' ? (form.machine_category_id || null) : null,
-      title: form.title.trim(),
+      title,
       description: form.description.trim() || null,
       pickup_city: form.pickup_city.trim() || null,
       pickup_state: form.pickup_state.trim() || null,
       drop_city: form.drop_city.trim() || null,
-      drop_state: form.drop_state.trim() || null
+      drop_state: form.drop_state.trim() || null,
+      quantity: form.quantity,
+      approximate_weight: hasWeight ? Number(form.approximate_weight) : null,
+      weight_unit: hasWeight ? form.weight_unit : null,
+      urgency: form.urgency || null
     })
   }
 
@@ -48,26 +91,112 @@ function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubm
 
       {copy.intro && <p className="entity-form__intro">{copy.intro}</p>}
 
+      <div className="entity-form__route">
+        <div className="entity-form__route-track" aria-hidden="true">
+          <span className="entity-form__route-dot" />
+          <span className="entity-form__route-line" />
+          <span className="entity-form__route-dot entity-form__route-dot--end" />
+        </div>
+        <div className="entity-form__route-fields">
+          <LocationFields
+            idPrefix="pickup-"
+            labelPrefix="Pickup"
+            city={form.pickup_city}
+            state={form.pickup_state}
+            onChange={({ city, state }) => setForm(prev => ({ ...prev, pickup_city: city, pickup_state: state }))}
+          />
+
+          <LocationFields
+            idPrefix="drop-"
+            labelPrefix="Drop"
+            city={form.drop_city}
+            state={form.drop_state}
+            cityPlaceholder="e.g. Chennai"
+            onChange={({ city, state }) => setForm(prev => ({ ...prev, drop_city: city, drop_state: state }))}
+          />
+        </div>
+      </div>
+
       {requestType === 'MACHINE_LIFTING' && (
         <CategoryPicker
           value={form.machine_category_id}
           onChange={(id) => setForm(prev => ({ ...prev, machine_category_id: id }))}
-          label="Machine to be moved"
+          label="Machine"
           required
         />
       )}
 
+      {requestType === 'SHOP_LIFTING' && (
+        <div className="field">
+          <label className="field__label" htmlFor="title">{copy.titleLabel}</label>
+          <input
+            id="title"
+            type="text"
+            value={form.title}
+            onChange={handleChange('title')}
+            placeholder={copy.titlePlaceholder}
+            maxLength={255}
+            required
+          />
+        </div>
+      )}
+
+      {requestType === 'MACHINE_LIFTING' && (
+        <div className="field">
+          <label className="field__label" htmlFor="approxWeight">Approximate weight</label>
+          <div className="entity-form__weight-row">
+            <input
+              id="approxWeight"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.approximate_weight}
+              onChange={handleChange('approximate_weight')}
+              placeholder="e.g. 6"
+            />
+            <div className="entity-form__chip-toggle">
+              {PACKERS_MOVERS_WEIGHT_UNITS.map(unit => (
+                <button
+                  type="button"
+                  key={unit}
+                  className={`entity-form__chip ${form.weight_unit === unit ? 'entity-form__chip--active' : ''}`}
+                  onClick={() => setForm(prev => ({ ...prev, weight_unit: unit }))}
+                >
+                  {PACKERS_MOVERS_WEIGHT_UNIT_LABELS[unit]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="field">
-        <label className="field__label" htmlFor="title">{copy.titleLabel}</label>
-        <input
-          id="title"
-          type="text"
-          value={form.title}
-          onChange={handleChange('title')}
-          placeholder={copy.titlePlaceholder}
-          maxLength={255}
-          required
-        />
+        <span className="field__label">Number of machines</span>
+        <div className="entity-form__stepper">
+          <button type="button" className="entity-form__stepper-btn" onClick={() => adjustQuantity(-1)} disabled={form.quantity <= 1} aria-label="Decrease number of machines">
+            &minus;
+          </button>
+          <span className="entity-form__stepper-value">{form.quantity}</span>
+          <button type="button" className="entity-form__stepper-btn" onClick={() => adjustQuantity(1)} aria-label="Increase number of machines">
+            +
+          </button>
+        </div>
+      </div>
+
+      <div className="field">
+        <span className="field__label">When do you need it?</span>
+        <div className="entity-form__chip-toggle">
+          {PACKERS_MOVERS_URGENCIES.map(value => (
+            <button
+              type="button"
+              key={value}
+              className={`entity-form__chip ${form.urgency === value ? 'entity-form__chip--active' : ''}`}
+              onClick={() => toggleUrgency(value)}
+            >
+              {PACKERS_MOVERS_URGENCY_LABELS[value]}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="field">
@@ -81,24 +210,7 @@ function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubm
         />
       </div>
 
-      <LocationFields
-        idPrefix="pickup-"
-        labelPrefix="Pickup"
-        city={form.pickup_city}
-        state={form.pickup_state}
-        onChange={({ city, state }) => setForm(prev => ({ ...prev, pickup_city: city, pickup_state: state }))}
-      />
-
-      <LocationFields
-        idPrefix="drop-"
-        labelPrefix="Drop"
-        city={form.drop_city}
-        state={form.drop_state}
-        cityPlaceholder="e.g. Chennai"
-        onChange={({ city, state }) => setForm(prev => ({ ...prev, drop_city: city, drop_state: state }))}
-      />
-
-      <div className="entity-form__actions">
+      <div className="entity-form__actions entity-form__actions--divided">
         <button type="button" className="btn btn--ghost btn--block" onClick={onCancel} disabled={saving}>
           Cancel
         </button>

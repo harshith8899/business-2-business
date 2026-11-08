@@ -120,3 +120,107 @@
   gap: var(--spacing-md);
   margin-top: var(--spacing-sm);
 }
+
+.entity-form__actions--divided {
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-steel-line);
+}
+
+/* Pickup/drop route card — groups the two locations with a from/to visual cue */
+.entity-form__route {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border: 1.5px solid var(--color-steel-line);
+  border-radius: var(--radius);
+  background: var(--color-paper-raised);
+}
+
+.entity-form__route-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.entity-form__route-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-packersmovers);
+  background: var(--color-paper);
+}
+
+.entity-form__route-dot--end {
+  border-radius: 2px;
+  background: var(--color-packersmovers);
+}
+
+.entity-form__route-line {
+  flex: 1;
+  width: 0;
+  min-height: 48px;
+  margin: 4px 0;
+  border-left: 1.5px dashed var(--color-steel-line);
+}
+
+.entity-form__route-fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.entity-form__route-fields input {
+  background: var(--color-paper);
+}
+
+/* Approximate weight value + unit toggle */
+.entity-form__weight-row {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: flex-start;
+}
+
+.entity-form__weight-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.entity-form__weight-row .entity-form__chip-toggle {
+  flex-wrap: nowrap;
+}
+
+/* Number-of-machines stepper */
+.entity-form__stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  border: 1.5px solid var(--color-steel-line);
+  border-radius: var(--radius);
+  padding: 8px var(--spacing-md);
+  width: fit-content;
+}
+
+.entity-form__stepper-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.entity-form__stepper-value {
+  min-width: 24px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+}

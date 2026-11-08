@@ -47,3 +47,9 @@ playwright/.cache/
 *.tmp
 *.temp
 .cache/
+
+
+.agents/
+
+.claude/
+skills-lock.json

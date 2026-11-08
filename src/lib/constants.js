@@ -105,6 +105,20 @@ export const PACKERS_MOVERS_REQUEST_TYPE_LABELS = {
   SHOP_LIFTING: 'Shop Shifting'
 }
 
+export const PACKERS_MOVERS_WEIGHT_UNITS = ['KG', 'TONNE']
+
+export const PACKERS_MOVERS_WEIGHT_UNIT_LABELS = {
+  KG: 'kg',
+  TONNE: 'tonne'
+}
+
+export const PACKERS_MOVERS_URGENCIES = ['THIS_WEEK', 'NEXT_2_WEEKS', 'FLEXIBLE']
+
+export const PACKERS_MOVERS_URGENCY_LABELS = {
+  THIS_WEEK: 'This week',
+  NEXT_2_WEEKS: 'Next 2 weeks',
+  FLEXIBLE: 'Flexible'
+}
 // business_service_capabilities.service_types / business_service_requirements.service_type
 // are free text validated against this static list (see 032_business_services.sql),
 // so new professions can be added without a migration.

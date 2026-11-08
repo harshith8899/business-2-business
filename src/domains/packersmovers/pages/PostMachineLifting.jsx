@@ -7,10 +7,8 @@ import '../../../pages/Post.css'
 
 const COPY = {
   intro: 'Tell movers which machine needs lifting — they’ll reach out with an offer.',
-  titleLabel: 'What needs lifting? *',
-  titlePlaceholder: 'e.g. Lathe machine, 2 tonnes',
-  descriptionLabel: 'More details',
-  descriptionPlaceholder: 'Weight, dimensions, access constraints…',
+  descriptionLabel: 'Notes (optional)',
+  descriptionPlaceholder: 'Floor level, access width, crane needed…',
   savingLabel: 'Posting…'
 }
 
