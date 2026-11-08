@@ -26,6 +26,8 @@ Migrations, in apply order:
 | 026 | `026_enquiries_packers_movers_references.sql` | Direct-contact + requirement-contact enquiry references for Packers & Movers |
 | 030 | `030_marketplace_property_section_enum.sql` | Adds `PROPERTY` to `marketplace_section` (separate file: a new enum value can't be used in the transaction that adds it) |
 | 031 | `031_marketplace_property_fields.sql` | `marketplace_listings.deal_type` / `.property_type` / `.area_sqft` — Property section attributes |
+| 032 | `032_business_services.sql` | `business_service_capabilities`, `business_service_requirements`, and their two enquiry reference columns (import-export / audit & tax services) |
+| 033 | `033_investors.sql` | `investor_capabilities`, `funding_requirements`, and their two enquiry reference columns (investors and projects seeking funding) |
 
 ---
 
@@ -51,11 +53,17 @@ auth.users (Supabase Auth)
       │        (via job_seeker_categories)                                │
       ├── packers_movers_capabilities (1:1, profile_id is PK) ──N:M── machine_categories
       │        (via packers_movers_capability_categories)                 │
+      ├── business_service_capabilities (1:1, profile_id is PK)            │
+      │        (service_types TEXT[] — no category join table)            │
+      ├── investor_capabilities (1:1, profile_id is PK)                    │
+      │        (sectors TEXT[] — no category join table)                  │
       │                                                                    │
       ├── service_requirements ──N:1── machine_categories                 │
       ├── jobwork_requirements ──N:1── machine_categories                 │
       ├── job_posts ──N:1(nullable)── machine_categories                  │
       ├── packers_movers_requirements ──N:1(nullable)── machine_categories│
+      ├── business_service_requirements (service_type TEXT)               │
+      ├── funding_requirements (free text only)                           │
       │        (nullable: only set when request_type = MACHINE_LIFTING)   │
       │                                                                    │
       └── enquiries (from_profile_id / to_profile_id) ────────────────────┘
@@ -64,7 +72,10 @@ auth.users (Supabase Auth)
                    jobwork_requirement_id | job_post_id |
                    service_capability_profile_id | jobwork_capability_profile_id |
                    job_seeker_profile_id | packers_movers_requirement_id |
-                   packers_movers_capability_profile_id
+                   packers_movers_capability_profile_id |
+                   business_service_requirement_id |
+                   business_service_capability_profile_id |
+                   funding_requirement_id | investor_capability_profile_id
 ```
 
 ---
@@ -83,7 +94,7 @@ auth.users (Supabase Auth)
 | `condition_type` | `NEW`, `USED` | `marketplace_listings.condition` |
 | `profile_status` | `ACTIVE`, `SUSPENDED` | `profiles.status` |
 | `interest_domain` | `marketplace`, `services`, `jobs`, `jobwork` | `profiles.interests` (added in `014_profile_onboarding.sql`) |
-| `marketplace_section` | `MACHINERY`, `TOOLS_ACCESSORIES`, `SCRAP`, `PROPERTY` | `marketplace_listings.section` (added in `019_marketplace_sections.sql`; `PROPERTY` in `029`) |
+| `marketplace_section` | `MACHINERY`, `TOOLS_ACCESSORIES`, `SCRAP`, `PROPERTY` | `marketplace_listings.section` (added in `019_marketplace_sections.sql`; `PROPERTY` in `030`) |
 | `property_deal_type` | `RENT`, `SALE` | `marketplace_listings.deal_type` (added in `031_marketplace_property_fields.sql`) |
 | `weight_unit_type` | `GM`, `KG` | `marketplace_listings.weight_unit` (added in `017_marketplace_sections.sql`) |
 | `packers_movers_request_type` | `MACHINE_LIFTING`, `SHOP_LIFTING` | `packers_movers_requirements.request_type` (added in `025_packers_movers.sql`) |
@@ -132,7 +143,7 @@ Seeded with a two-level taxonomy in `009_seed_machine_categories.sql` (24 top-le
 
 ### `marketplace_listings`
 
-Buy / Sell / Requirement listings, split into 4 browse sections: Machinery, Tools & Accessories, Scrap, Property (`section`, added in `019_marketplace_sections.sql`; Property in `029`/`030`).
+Buy / Sell / Requirement listings, split into 4 browse sections: Machinery, Tools & Accessories, Scrap, Property (`section`, added in `019_marketplace_sections.sql`; Property in `030`/`031`).
 
 | Column | Type | Notes |
 |---|---|---|
@@ -275,6 +286,30 @@ Indexed on `profile_id`, `machine_category_id`, `status`, `request_type`.
 
 **RLS:** any *authenticated* user can `SELECT` when `ACTIVE`; owner has full access.
 
+### `business_service_capabilities`
+
+Business profile for users offering business services (import-export advice/services, audit, tax), added in `032_business_services.sql`. Shaped like `service_capabilities` (`profile_id` PK, `title`, `description`, `city`, `state`, `is_active`) but with no machine categories — the services here aren't about machines. Instead `service_types TEXT[] NOT NULL` (at least one, `CHECK (cardinality(service_types) >= 1)`, GIN-indexed) lists what the provider offers, free text validated against `BUSINESS_SERVICE_TYPES` in `src/lib/constants.js` so new professions can be added without a migration. No verification/registration fields — providers describe themselves in free text, and the UI states that credentials are not verified.
+
+**RLS:** same pattern as `service_capabilities` — read requires an authenticated session plus `is_active = TRUE`; owner has full access.
+
+### `business_service_requirements`
+
+"I need an import-export / audit / tax service" posts, added in `032_business_services.sql`. Same shape as `service_requirements` except `service_type TEXT NOT NULL` (validated against `BUSINESS_SERVICE_TYPES`) replaces `machine_category_id`.
+
+**RLS:** any *authenticated* user can `SELECT` when `ACTIVE`; owner has full access.
+
+### `investor_capabilities`
+
+Profile for users who invest in new projects, added in `033_investors.sql`. Same shape as `business_service_capabilities` (`profile_id` PK, `title`, `description`, `city`, `state`, `is_active`) with `sectors TEXT[] NOT NULL` (at least one, GIN-indexed) in place of `service_types` — free text validated against `INVESTMENT_SECTORS` in `src/lib/constants.js`. No verification fields; the UI states that B2B doesn't verify projects or investors or give investment advice.
+
+**RLS:** read requires an authenticated session plus `is_active = TRUE`; owner has full access.
+
+### `funding_requirements`
+
+Projects seeking funding, added in `033_investors.sql`. Deliberately unstructured: `title` and `description` (free text, where the seeker enters the amount, stage, purpose and so on themselves), plus `city`/`state`, `status` and timestamps. No sector/stage/amount columns, and no `machine_category_id`.
+
+**RLS:** any *authenticated* user can `SELECT` when `ACTIVE`; owner has full access.
+
 ### `job_posts`
 
 Job vacancies posted by employers.
@@ -295,7 +330,7 @@ Job vacancies posted by employers.
 
 ### `enquiries`
 
-Cross-module enquiry/contact messages. A single table backs enquiries for all marketplace-like modules **and** direct contact with a service/job-work provider or job-seeker profile; exactly one of seven reference columns must be set.
+Cross-module enquiry/contact messages. A single table backs enquiries for all marketplace-like modules **and** direct contact with a service/job-work provider or job-seeker profile; exactly one of thirteen reference columns must be set.
 
 | Column | Type | Notes |
 |---|---|---|
@@ -311,11 +346,15 @@ Cross-module enquiry/contact messages. A single table backs enquiries for all ma
 | `job_seeker_profile_id` | `UUID` | FK → `job_seeker_profiles(profile_id)`, `ON DELETE CASCADE`, nullable — direct contact with a job seeker's profile, added in `013_enquiries_job_seeker_reference.sql` |
 | `packers_movers_requirement_id` | `UUID` | FK → `packers_movers_requirements(id)`, `ON DELETE CASCADE`, nullable — contacting a posted lifting requirement, added in `026_enquiries_packers_movers_references.sql` |
 | `packers_movers_capability_profile_id` | `UUID` | FK → `packers_movers_capabilities(profile_id)`, `ON DELETE CASCADE`, nullable — direct contact with a mover's profile, added in `026_enquiries_packers_movers_references.sql` |
+| `business_service_requirement_id` | `UUID` | FK → `business_service_requirements(id)`, `ON DELETE CASCADE`, nullable — contacting a posted business-service requirement, added in `032_business_services.sql` |
+| `business_service_capability_profile_id` | `UUID` | FK → `business_service_capabilities(profile_id)`, `ON DELETE CASCADE`, nullable — direct contact with a business-service provider's profile, added in `032_business_services.sql` |
+| `funding_requirement_id` | `UUID` | FK → `funding_requirements(id)`, `ON DELETE CASCADE`, nullable — contacting a project seeking funding, added in `033_investors.sql` |
+| `investor_capability_profile_id` | `UUID` | FK → `investor_capabilities(profile_id)`, `ON DELETE CASCADE`, nullable — direct contact with an investor's profile, added in `033_investors.sql` |
 | `message` | `TEXT` | required |
 | `is_read` | `BOOLEAN` | default `FALSE` |
 | `created_at` | `TIMESTAMPTZ` | indexed `DESC` |
 
-`CHECK` constraint `chk_exactly_one_reference` enforces that **exactly one** of the nine reference columns is non-null — an enquiry always targets exactly one listing/requirement/post/capability-profile/seeker-profile, never zero or multiple.
+`CHECK` constraint `chk_exactly_one_reference` enforces that **exactly one** of the thirteen reference columns is non-null — an enquiry always targets exactly one listing/requirement/post/capability-profile/seeker-profile, never zero or multiple.
 
 **RLS:** participants only. `SELECT` where the caller is sender or recipient. `INSERT` only as sender (`from_profile_id = auth.uid()`). `UPDATE` only by the recipient (`to_profile_id = auth.uid()`) — e.g. for marking `is_read`. No delete policy.
 
@@ -333,6 +372,10 @@ Note: there is no dedicated messages/conversation-thread table — `enquiries` i
 | `trg_jobwork_capabilities_updated_at` | `jobwork_capabilities` | `BEFORE UPDATE` | `update_updated_at_column()` |
 | `trg_job_seeker_profiles_updated_at` | `job_seeker_profiles` | `BEFORE UPDATE` | `update_updated_at_column()` |
 | `trg_packers_movers_capabilities_updated_at` | `packers_movers_capabilities` | `BEFORE UPDATE` | `update_updated_at_column()` |
+| `trg_business_service_capabilities_updated_at` | `business_service_capabilities` | `BEFORE UPDATE` | `update_updated_at_column()` |
+| `trg_business_service_requirements_updated_at` | `business_service_requirements` | `BEFORE UPDATE` | `update_updated_at_column()` |
+| `trg_investor_capabilities_updated_at` | `investor_capabilities` | `BEFORE UPDATE` | `update_updated_at_column()` |
+| `trg_funding_requirements_updated_at` | `funding_requirements` | `BEFORE UPDATE` | `update_updated_at_column()` |
 | `trg_marketplace_updated_at` | `marketplace_listings` | `BEFORE UPDATE` | `update_updated_at_column()` |
 | `trg_service_requirements_updated_at` | `service_requirements` | `BEFORE UPDATE` | `update_updated_at_column()` |
 | `trg_jobwork_requirements_updated_at` | `jobwork_requirements` | `BEFORE UPDATE` | `update_updated_at_column()` |
