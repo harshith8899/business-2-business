@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { DOMAINS } from '../lib/domains'
 import { SECTIONS, SECTION_LABELS, SECTION_PATH } from '../lib/constants'
+import SearchOverlay from '../components/SearchOverlay'
 import './BrowseHub.css'
 
 const ICONS = {
@@ -316,6 +317,7 @@ function BrowseHub() {
   const navigate = useNavigate()
   const { logout } = useAuth()
   const [active, setActive] = useState({ key: 'top', idx: 0, dy: 1, flow: 'fa' })
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const rail = RAIL(logout, navigate)
   const activeSection = rail.find(section => section.key === active.key)
@@ -362,7 +364,23 @@ function BrowseHub() {
   }
 
   return (
-    <div className="browse-hub">
+    <div className="explore">
+      <header className="explore__header">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <h1 className="h1" style={{ fontSize: 22 }}>Explore</h1>
+          <span className="ib" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+          </span>
+        </div>
+        <button type="button" className="explore__search" onClick={() => setSearchOpen(true)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+          <span>Search b2b</span>
+        </button>
+      </header>
+
+      {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
+
+      <div className="browse-hub">
       <nav className="browse-hub__rail" style={{ '--i': active.idx }}>
         <i className="browse-hub__rail-pill" style={{ '--accent': `var(--color-${activeSection.accent === 'ink' ? 'primary' : activeSection.accent})` }} />
         {rail.map(section => (
@@ -418,6 +436,7 @@ function BrowseHub() {
             ))}
           </div>
         )}
+      </div>
       </div>
     </div>
   )

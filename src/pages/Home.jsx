@@ -6,7 +6,7 @@ import { getEnquiryCounts } from '../lib/api/enquiries'
 import { getDomainActivity } from '../lib/api/activity'
 import { getMachineCategories } from '../lib/api/categories'
 import { DOMAINS, rankDomains } from '../lib/domains'
-import { formatLocation, formatRelativeDate } from '../lib/format'
+import { formatLocation, formatRelativeDate, getInitials } from '../lib/format'
 import SearchOverlay from '../components/SearchOverlay'
 import SponsoredListings from '../domains/marketplace/components/SponsoredListings'
 import './Home.css'
@@ -21,6 +21,13 @@ const POST_ICON = (
     <circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" />
   </svg>
 )
+
+function getGreeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
 
 // Only the 4 "primary" domains show on Home (same set as the old quicklink
 // grid, homeVisible !== false) — packers/movers, business services and
@@ -131,14 +138,43 @@ function Home() {
   const tab = HOME_TABS.find(t => t.key === activeTab) || HOME_TABS[0]
   const domain = DOMAINS[activeTab]
 
+  const displayName = profile?.company_name || user?.user_metadata?.full_name || 'Your business'
+  const locationLabel = formatLocation(profile || {})
+
   return (
     <div className="home">
+      <header className="home__header">
+        <div className="row g8">
+          <span className="logo">b</span>
+          <button type="button" className="home__location" onClick={() => navigate('/profile')}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+              <path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" />
+            </svg>
+            <span>{locationLabel}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+        </div>
+        <div className="row g8">
+          <span className="ib" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+          </span>
+          <button type="button" className="home__avatar" onClick={() => navigate('/profile')} aria-label="Your profile">
+            {getInitials(displayName)}
+          </button>
+        </div>
+      </header>
+
+      <h1 className="home__greeting">{getGreeting()},<br />{displayName}</h1>
+
       <button type="button" className="home__search" onClick={() => setSearchOpen(true)}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="m21 21-4.3-4.3" />
         </svg>
-        <span className="home__search-placeholder">{tab.searchPlaceholder}</span>
+        <span className="home__search-placeholder grow">{tab.searchPlaceholder}</span>
+        <span className="home__search-filter" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M4 7h9m4 0h3M4 17h3m4 0h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
+        </span>
       </button>
 
       {activity && (activity.activeListings > 0 || activity.unreadEnquiries > 0) && (

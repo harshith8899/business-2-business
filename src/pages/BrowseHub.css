@@ -1,23 +1,53 @@
-.browse-hub {
+/* Explore has no shared TopBar (it's a primary bottom-nav destination) —
+   .explore owns the full available height itself and lays out its own
+   header + the rail/panel row as flex children, so .browse-hub doesn't
+   need to know the header's exact pixel height. */
+.explore {
   display: flex;
-  /* Rail and panel each need an independent scroll region, which only works
-     if this container has a real height (not just min-height — the app's
-     other pages rely on window-level scroll, but this one needs the rail to
-     keep scrolling while the panel's own content stays put, and vice versa).
-     60px = TopBar, --bottomnav-height = BottomNav at mobile widths. */
-  height: calc(100vh - 60px - var(--bottomnav-height));
-  height: calc(100dvh - 60px - var(--bottomnav-height));
+  flex-direction: column;
+  height: calc(100vh - var(--bottomnav-height));
+  height: calc(100dvh - var(--bottomnav-height));
   overflow: hidden;
-  background: var(--color-paper);
 }
 
 @media (min-width: 768px) {
-  .browse-hub {
-    /* BottomNav becomes a left sidebar at this width, not stacked below —
-       only TopBar's height needs subtracting. */
-    height: calc(100vh - 60px);
-    height: calc(100dvh - 60px);
+  .explore {
+    /* BottomNav becomes a left sidebar at this width, not stacked below. */
+    height: 100vh;
+    height: 100dvh;
   }
+}
+
+.explore__header {
+  flex-shrink: 0;
+  padding: 16px 20px 12px;
+  background: #fff;
+  border-bottom: 1px solid var(--color-line-soft);
+}
+
+.explore__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 0 16px;
+  height: 46px;
+  border-radius: 999px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line-soft);
+  color: var(--color-steel);
+  font-size: 14px;
+  text-align: left;
+}
+
+.browse-hub {
+  display: flex;
+  /* Rail and panel each need an independent scroll region within the
+     remaining space below .explore__header. */
+  flex: 1;
+  min-height: 0;
+  background: var(--color-paper);
 }
 
 .browse-hub__rail {
