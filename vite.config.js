@@ -7,6 +7,10 @@ export default defineConfig({
      VitePWA({
       registerType: 'autoUpdate',
 
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}']
+      },
+
       manifest: {
         name: 'B2B',
         short_name: 'B2B',
