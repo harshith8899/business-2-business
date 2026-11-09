@@ -61,6 +61,9 @@ jobs:
           E2E_USER1_PASSWORD: ${{ secrets.E2E_USER1_PASSWORD }}
           E2E_USER2_EMAIL: ${{ secrets.E2E_USER2_EMAIL }}
           E2E_USER2_PASSWORD: ${{ secrets.E2E_USER2_PASSWORD }}
+          # Lets specs clean up their own e2e-test-* rows afterward (e2e/helpers/cleanup.js)
+          # instead of accumulating in the live project. Never bundled into the client.
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
       - name: Upload Playwright report
         if: failure()

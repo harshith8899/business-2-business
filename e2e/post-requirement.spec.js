@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import { login, testUsers, hasUser } from './helpers/auth.js'
 import { testTitle } from './helpers/testData.js'
+import { cleanupTestRows } from './helpers/cleanup.js'
+
+test.afterEach(async () => {
+  await cleanupTestRows('marketplace_listings')
+})
 
 test('a logged-in user can post a requirement and lands on its detail page', async ({ page }) => {
   test.skip(!hasUser(testUsers.primary), 'E2E_USER1_EMAIL / E2E_USER1_PASSWORD not set')

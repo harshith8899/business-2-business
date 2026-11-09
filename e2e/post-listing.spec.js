@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import { login, testUsers, hasUser } from './helpers/auth.js'
 import { testTitle } from './helpers/testData.js'
+import { cleanupTestRows } from './helpers/cleanup.js'
+
+test.afterEach(async () => {
+  await cleanupTestRows('marketplace_listings')
+})
 
 // Scrap section is used because it has no CategoryPicker dependency, keeping
 // the flow deterministic without needing to seed/know real category ids.
