@@ -123,10 +123,12 @@ function RAIL(logout, navigate) {
       accent: 'ink',
       icon: RAIL_ICONS.top,
       tiles: [
-        { label: 'Placeholder 1', icon: ICONS.placeholder, placeholder: true },
-        { label: 'Placeholder 2', icon: ICONS.placeholder, placeholder: true },
-        { label: 'Placeholder 3', icon: ICONS.placeholder, placeholder: true },
-        { label: 'Placeholder 4', icon: ICONS.placeholder, placeholder: true }
+        { label: 'Browse listings', icon: ICONS.browse, to: '/marketplace' },
+        { label: 'Post a requirement', icon: ICONS.post, to: '/marketplace/requirements/new' },
+        { label: 'Find a provider', icon: ICONS.browse, to: '/services' },
+        { label: 'Browse jobs', icon: ICONS.browse, to: '/jobs' },
+        { label: 'Find a vendor', icon: ICONS.browse, to: '/job-work' },
+        { label: 'Find a mover', icon: ICONS.browse, to: '/packers-movers' }
       ]
     },
     ...marketplaceRailItems,
@@ -313,10 +315,20 @@ function RAIL(logout, navigate) {
 function BrowseHub() {
   const navigate = useNavigate()
   const { logout } = useAuth()
-  const [activeKey, setActiveKey] = useState('top')
+  const [active, setActive] = useState({ key: 'top', idx: 0, dy: 1, flow: 'fa' })
 
   const rail = RAIL(logout, navigate)
-  const activeSection = rail.find(section => section.key === activeKey)
+  const activeSection = rail.find(section => section.key === active.key)
+
+  const handleRailClick = (key) => {
+    const idx = rail.findIndex(section => section.key === key)
+    setActive(prev => ({
+      key,
+      idx,
+      dy: idx >= prev.idx ? 1 : -1,
+      flow: prev.flow === 'fa' ? 'fb' : 'fa'
+    }))
+  }
 
   const handleTile = (tile) => {
     if (tile.placeholder) return
@@ -329,12 +341,14 @@ function BrowseHub() {
 
   return (
     <div className="browse-hub">
-      <nav className="browse-hub__rail">
+      <nav className="browse-hub__rail" style={{ '--i': active.idx }}>
+        <i className="browse-hub__rail-pill" style={{ '--accent': `var(--color-${activeSection.accent === 'ink' ? 'primary' : activeSection.accent})` }} />
         {rail.map(section => (
           <button
             key={section.key}
-            className={`browse-hub__rail-item browse-hub__rail-item--${section.accent}${activeKey === section.key ? ' browse-hub__rail-item--active' : ''}`}
-            onClick={() => setActiveKey(section.key)}
+            className={`browse-hub__rail-item browse-hub__rail-item--${section.accent}${active.key === section.key ? ' browse-hub__rail-item--active' : ''}`}
+            onClick={() => handleRailClick(section.key)}
+            aria-pressed={active.key === section.key}
           >
             <span className="browse-hub__rail-icon">{section.icon}</span>
             <span className="browse-hub__rail-label">{section.label}</span>
@@ -342,14 +356,14 @@ function BrowseHub() {
         ))}
       </nav>
 
-      <div className="browse-hub__panel">
-        <h2 className="browse-hub__panel-title">{activeSection.label}</h2>
+      <div className="browse-hub__panel" style={{ '--dy': active.dy }}>
+        <h2 className={`browse-hub__panel-title ${active.flow}`}>{activeSection.label}</h2>
 
         {activeSection.groups ? (
           activeSection.groups.map(group => (
             <div key={group.question} className="browse-hub__group">
               <p className="browse-hub__question">{group.question}</p>
-              <div className="browse-hub__tiles">
+              <div className={`browse-hub__tiles ${active.flow}`}>
                 {group.tiles.map(tile => (
                   <button
                     key={tile.label}
@@ -364,7 +378,7 @@ function BrowseHub() {
             </div>
           ))
         ) : (
-          <div className="browse-hub__tiles">
+          <div className={`browse-hub__tiles ${active.flow}`}>
             {activeSection.tiles.map(tile => (
               <button
                 key={tile.label}
