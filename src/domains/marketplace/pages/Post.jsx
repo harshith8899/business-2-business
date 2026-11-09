@@ -42,7 +42,7 @@ function Post({ section = 'MACHINERY' }) {
         }
       }
 
-      navigate(`/marketplace/${listing.id}`, { state: { notice } })
+      navigate(`/marketplace/sell/done/${listing.id}`, { state: { notice } })
     } catch (err) {
       console.error('Error creating listing:', err)
       setError(err.message || 'Failed to create listing')
