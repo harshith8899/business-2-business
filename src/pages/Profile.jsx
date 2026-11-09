@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { getInitials } from '../lib/format'
 import './Profile.css'
 
 function Profile() {
@@ -64,7 +65,7 @@ function Profile() {
     <div className="profile">
       <div className="profile__container">
         <div className="profile__header">
-          <div className="profile__avatar">{displayName.charAt(0).toUpperCase()}</div>
+          <div className="profile__avatar">{getInitials(displayName)}</div>
           <div>
             <h1 className="profile__name">{displayName}</h1>
             <p className="profile__email">{user?.email}</p>
