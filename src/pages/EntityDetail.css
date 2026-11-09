@@ -18,7 +18,7 @@
 
 .entity-detail__header {
   padding-bottom: var(--spacing-lg);
-  border-bottom: 1.5px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-line-soft);
   margin-bottom: var(--spacing-lg);
   display: flex;
   flex-wrap: wrap;
@@ -29,10 +29,10 @@
 .entity-detail__category {
   width: 100%;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   margin-top: 4px;
 }
 
@@ -45,7 +45,7 @@
 .entity-detail__location {
   width: 100%;
   font-size: 14px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   margin-top: 4px;
 }
 
@@ -72,22 +72,21 @@
 
 .entity-detail__tag {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-ink);
   background: var(--color-paper-raised);
-  border-radius: 12px;
+  border-radius: 999px;
   padding: 5px 12px;
 }
 
 .entity-detail__contact {
   padding: var(--spacing-md);
-  background: var(--color-paper-raised);
-  border-left: 3px solid var(--color-ink);
-  border-radius: var(--radius);
+  background: var(--color-primary-tint);
+  border-radius: var(--radius-lg);
 }
 
 .entity-detail__contact-name {
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 2px;
 }
 

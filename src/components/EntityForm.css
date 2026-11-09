@@ -6,7 +6,7 @@
 
 .entity-form__intro {
   font-size: 13px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   line-height: 1.5;
   margin-top: -4px;
 }
@@ -18,18 +18,21 @@
 }
 
 .entity-form__chip {
-  padding: 9px 16px;
-  border: 1.5px solid var(--color-steel-line);
-  border-radius: 16px;
+  height: 38px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-steel-line);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-ink);
 }
 
 .entity-form__chip--active {
-  background: var(--color-ink);
-  color: var(--color-paper);
-  border-color: var(--color-ink);
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: none;
 }
 
 .entity-form__spec-suggestions {
@@ -39,14 +42,14 @@
 .entity-form__spec-hint {
   display: block;
   font-size: 12px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   margin-bottom: var(--spacing-sm);
 }
 
 .entity-form__spec-custom-input input {
-  padding: 9px 14px;
+  padding: 0 14px;
   border: 1.5px dashed var(--color-steel-line);
-  border-radius: 16px;
+  border-radius: 999px;
   font-size: 13px;
   width: 120px;
 }
@@ -69,7 +72,7 @@
   position: relative;
   width: 72px;
   height: 72px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--color-paper-raised);
 }
@@ -88,7 +91,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--color-ink);
-  color: var(--color-paper);
+  color: #fff;
   font-size: 14px;
   line-height: 1;
   display: flex;
@@ -99,11 +102,11 @@
 .entity-form__photo-add {
   width: 72px;
   height: 72px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1.5px dashed var(--color-steel-line);
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,7 +126,7 @@
 
 .entity-form__actions--divided {
   padding-top: var(--spacing-lg);
-  border-top: 1px solid var(--color-steel-line);
+  border-top: 1px solid var(--color-line-soft);
 }
 
 /* Pickup/drop route card — groups the two locations with a from/to visual cue */
@@ -131,9 +134,9 @@
   display: flex;
   gap: var(--spacing-md);
   padding: var(--spacing-md);
-  border: 1.5px solid var(--color-steel-line);
-  border-radius: var(--radius);
-  background: var(--color-paper-raised);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  background: #fff;
 }
 
 .entity-form__route-track {
@@ -196,12 +199,13 @@
 
 /* Number-of-machines stepper */
 .entity-form__stepper {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--spacing-lg);
+  height: 52px;
   border: 1.5px solid var(--color-steel-line);
-  border-radius: var(--radius);
-  padding: 8px var(--spacing-md);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  overflow: hidden;
   width: fit-content;
 }
 
@@ -209,18 +213,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 52px;
+  height: 100%;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   color: var(--color-ink);
 }
 
 .entity-form__stepper-value {
-  min-width: 24px;
+  min-width: 40px;
   text-align: center;
-  font-family: var(--font-mono);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }

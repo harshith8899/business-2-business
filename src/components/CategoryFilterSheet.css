@@ -11,23 +11,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 11px 13px;
+  padding: 0 13px;
   min-height: var(--tap-target);
-  border: 1.5px solid var(--color-ink);
-  border-radius: var(--radius);
-  background: var(--color-paper-raised);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--color-steel-line);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .category-filter-sheet__trigger-label {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -39,16 +37,16 @@
 
 .category-filter-sheet__trigger-chevron {
   flex-shrink: 0;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 .category-filter-sheet__clear {
   flex-shrink: 0;
   width: var(--tap-target);
   min-height: var(--tap-target);
-  border: 1.5px solid var(--color-steel-line);
-  border-radius: var(--radius);
-  color: var(--color-ink-soft);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-steel-line);
+  color: var(--color-steel);
   font-size: 15px;
 }
 
@@ -57,7 +55,7 @@
 .category-filter-sheet__backdrop {
   position: fixed;
   inset: 0;
-  background: var(--color-scrim-subtle);
+  background: var(--color-scrim);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease;
@@ -76,9 +74,9 @@
   bottom: 0;
   max-width: 640px;
   margin: 0 auto;
-  background: var(--color-paper-raised);
-  border-top: 1.5px solid var(--color-ink);
-  border-radius: 10px 10px 0 0;
+  background: #fff;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 -12px 40px rgba(11, 19, 48, 0.2);
   max-height: 78vh;
   transform: translateY(100%);
   transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -92,7 +90,7 @@
 }
 
 .category-filter-sheet__handle {
-  width: 36px;
+  width: 40px;
   height: 4px;
   border-radius: 2px;
   background: var(--color-steel-line);
@@ -105,29 +103,28 @@
   align-items: center;
   justify-content: space-between;
   padding: 6px var(--spacing-md) 10px;
-  border-bottom: 1px solid var(--color-steel-line);
+  border-bottom: 1px solid var(--color-line-soft);
   flex-shrink: 0;
 }
 
 .category-filter-sheet__head h3 {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 .category-filter-sheet__close {
   font-size: 16px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   padding: 4px 8px;
 }
 
 .category-filter-sheet__hint {
   padding: 8px var(--spacing-md) 2px;
   font-size: 11px;
-  color: var(--color-ink-faint);
+  color: var(--color-steel);
   line-height: 1.5;
   flex-shrink: 0;
 }
@@ -138,7 +135,7 @@
 }
 
 .category-filter-sheet__row-wrap {
-  border-bottom: 1px solid var(--color-paper-raised);
+  border-bottom: 1px solid var(--color-line-soft);
 }
 
 .category-filter-sheet__row {
@@ -172,7 +169,7 @@
 }
 
 .category-filter-sheet__row-main--active .category-filter-sheet__radio {
-  border-color: var(--color-ink);
+  border-color: var(--color-primary);
 }
 
 .category-filter-sheet__row-main--active .category-filter-sheet__radio::after {
@@ -180,22 +177,21 @@
   position: absolute;
   inset: 3px;
   border-radius: 50%;
-  background: var(--color-ink);
+  background: var(--color-primary);
 }
 
 .category-filter-sheet__row-name {
   flex: 1;
-  font-weight: 500;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .category-filter-sheet__row-hint {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--color-ink-faint);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-steel);
   flex-shrink: 0;
 }
 
@@ -208,7 +204,7 @@
 .category-filter-sheet__chevron {
   display: inline-block;
   font-size: 16px;
-  color: var(--color-ink-faint);
+  color: var(--color-steel);
   transition: transform 160ms ease;
 }
 
@@ -235,7 +231,7 @@
 
 .category-filter-sheet__child--active {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .category-filter-sheet__dot {
@@ -247,6 +243,6 @@
 }
 
 .category-filter-sheet__child--active .category-filter-sheet__dot {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
 }
