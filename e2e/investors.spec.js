@@ -1,10 +1,15 @@
 import { test, expect } from '@playwright/test'
 import { login, testUsers, hasUser } from './helpers/auth.js'
 import { testTitle } from './helpers/testData.js'
+import { cleanupTestRows } from './helpers/cleanup.js'
 
 test.beforeEach(async ({ page }) => {
   test.skip(!hasUser(testUsers.primary), 'E2E_USER1_EMAIL / E2E_USER1_PASSWORD not set')
   await login(page, testUsers.primary)
+})
+
+test.afterEach(async () => {
+  await cleanupTestRows('funding_requirements')
 })
 
 test('a logged-in user can post a funding requirement and lands on its detail page', async ({ page }) => {

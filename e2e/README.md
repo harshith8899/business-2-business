@@ -4,9 +4,13 @@ Covers the critical flows from issue #17: login/register, post a listing, post a
 send an enquiry, browse/filter.
 
 These tests run against the same Supabase project configured in the app's `.env` — there is
-no local/dockerized Supabase stack in this repo. Test-created data (users, listings, enquiries)
-is prefixed with `e2e-test-` (see `e2e/helpers/testData.js`) so it's identifiable and safe to
-clean up periodically from the Supabase dashboard.
+no local/dockerized Supabase stack in this repo. Test-created data (listings, requirements,
+enquiries) is prefixed with `e2e-test-` (see `e2e/helpers/testData.js`) and deleted again in
+each spec's `afterEach` via `e2e/helpers/cleanup.js`, which needs `SUPABASE_SERVICE_ROLE_KEY`
+(see `.env.e2e.example`) — the same key the RLS suite uses, never bundled into the client.
+Without that key set, cleanup silently no-ops (consistent with this suite's skip-not-fail
+pattern for missing credentials) and rows accumulate — identifiable by the `e2e-test-` prefix
+if a manual sweep from the Supabase dashboard is ever needed.
 
 ## One-time setup: test accounts
 
