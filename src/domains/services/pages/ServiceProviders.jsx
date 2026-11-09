@@ -22,13 +22,19 @@ function ServiceProviders() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ categoryIds, search, excludeProfileId }) => getServiceProviders({ categoryIds, search, excludeProfileId })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search service providers…"
         emptyMessage="No providers match these filters."
         getItemKey={provider => provider.profile_id}
         onItemClick={provider => navigate(`/services/providers/${provider.profile_id}`)}
-        renderItem={provider => <ProviderCard provider={provider} />}
+        renderItem={provider => (
+          <ProviderCard
+            provider={provider}
+            onEnquire={() => navigate(`/services/providers/${provider.profile_id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
       />
 

@@ -26,12 +26,18 @@ function JobWorkRequirements() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ categoryIds, search, excludeProfileId }) => getJobWorkRequirements({ categoryIds, search, excludeProfileId })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search job work requirements…"
         emptyMessage="No requirements match these filters."
         onItemClick={requirement => navigate(`/job-work/requirements/${requirement.id}`)}
-        renderItem={requirement => <RequirementCard item={requirement} />}
+        renderItem={requirement => (
+          <RequirementCard
+            item={requirement}
+            onEnquire={() => navigate(`/job-work/requirements/${requirement.id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
       />
 

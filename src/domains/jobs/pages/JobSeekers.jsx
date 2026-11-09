@@ -26,13 +26,19 @@ function JobSeekers() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ categoryIds, search, excludeProfileId }) => getJobSeekers({ categoryIds, search, excludeProfileId })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search job seekers…"
         emptyMessage="No job seekers match these filters."
         getItemKey={seeker => seeker.profile_id}
         onItemClick={seeker => navigate(`/jobs/seekers/${seeker.profile_id}`)}
-        renderItem={seeker => <SeekerCard seeker={seeker} />}
+        renderItem={seeker => (
+          <SeekerCard
+            seeker={seeker}
+            onEnquire={() => navigate(`/jobs/seekers/${seeker.profile_id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
       />
 

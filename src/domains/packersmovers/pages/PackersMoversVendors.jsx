@@ -22,13 +22,19 @@ function PackersMoversVendors() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ categoryIds, search, excludeProfileId }) => getPackersMoversVendors({ categoryIds, search, excludeProfileId })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search packers & movers…"
         emptyMessage="No movers match these filters."
         getItemKey={vendor => vendor.profile_id}
         onItemClick={vendor => navigate(`/packers-movers/vendors/${vendor.profile_id}`)}
-        renderItem={vendor => <ProviderCard provider={vendor} />}
+        renderItem={vendor => (
+          <ProviderCard
+            provider={vendor}
+            onEnquire={() => navigate(`/packers-movers/vendors/${vendor.profile_id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
       />
 

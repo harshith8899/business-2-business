@@ -11,6 +11,29 @@
   margin-bottom: var(--spacing-md);
 }
 
+.browse-grid__chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  margin-top: var(--spacing-sm);
+}
+
+.browse-grid__chips::-webkit-scrollbar {
+  display: none;
+}
+
+.browse-grid__chips .chip {
+  flex-shrink: 0;
+}
+
+.browse-grid__count {
+  font-size: 13px;
+  color: var(--color-steel);
+  margin-bottom: var(--spacing-sm);
+}
+
 .browse-grid__content {
   margin-top: var(--spacing-sm);
 }
@@ -70,10 +93,30 @@
   .browse-grid__grid {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .browse-grid__grid--list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (min-width: 1024px) {
   .browse-grid__grid {
     grid-template-columns: repeat(4, 1fr);
   }
+
+  .browse-grid__grid--list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* List layout — single column of wide rows, used for no-photo "entity"
+   cards (providers, requirements, seekers) instead of the photo-grid above. */
+.browse-grid__grid--list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.browse-grid__item--list {
+  padding: 14px;
 }

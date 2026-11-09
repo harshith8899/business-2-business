@@ -29,12 +29,18 @@ function PackersMoversRequirements() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ categoryIds, search, excludeProfileId, requestType }) => getPackersMoversRequirements({ categoryIds, search, excludeProfileId, requestType })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search lifting requirements…"
         emptyMessage="No requirements match these filters."
         onItemClick={requirement => navigate(`/packers-movers/requirements/${requirement.id}`)}
-        renderItem={requirement => <RequirementCard item={requirement} />}
+        renderItem={requirement => (
+          <RequirementCard
+            item={requirement}
+            onEnquire={() => navigate(`/packers-movers/requirements/${requirement.id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
         extraFilters={{ requestType }}
         renderExtraFilter={

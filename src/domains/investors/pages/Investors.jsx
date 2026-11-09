@@ -26,13 +26,19 @@ function Investors() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ search, excludeProfileId, sector }) => getInvestors({ search, excludeProfileId, sector })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search investors…"
         emptyMessage="No investors match these filters."
         getItemKey={investor => investor.profile_id}
         onItemClick={investor => navigate(`/investors/profiles/${investor.profile_id}`)}
-        renderItem={investor => <ProviderCard provider={investor} />}
+        renderItem={investor => (
+          <ProviderCard
+            provider={investor}
+            onEnquire={() => navigate(`/investors/profiles/${investor.profile_id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
         showCategoryFilter={false}
         extraFilters={extraFilters}

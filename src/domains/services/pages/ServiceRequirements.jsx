@@ -26,12 +26,18 @@ function ServiceRequirements() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ categoryIds, search, excludeProfileId }) => getServiceRequirements({ categoryIds, search, excludeProfileId })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search repair requirements…"
         emptyMessage="No requirements match these filters."
         onItemClick={requirement => navigate(`/services/requirements/${requirement.id}`)}
-        renderItem={requirement => <RequirementCard item={requirement} />}
+        renderItem={requirement => (
+          <RequirementCard
+            item={requirement}
+            onEnquire={() => navigate(`/services/requirements/${requirement.id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
       />
 

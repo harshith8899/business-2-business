@@ -5,14 +5,20 @@ import SkeletonCard from './SkeletonCard'
 import './BrowseGrid.css'
 
 const SKELETON_COUNT = 6
+const SKELETON_COUNT_LIST = 4
 
 /**
  * Generic category-filterable, searchable browse grid. Caller owns the data
  * fetch (`fetchItems`), navigation (`onItemClick`), and card content
  * (`renderItem`) — this component owns category drill-down, debounced
  * search, and loading/error/empty states only.
+ *
+ * `layout="grid"` (default) is for photo-forward cards (marketplace
+ * listings). `layout="list"` is for no-photo "entity" cards (providers,
+ * requirements, seekers) — a single column of wide rows instead of a
+ * multi-column grid.
  */
-function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMessage, getItemKey = item => item.id, onItemClick, renderItem, initialSearch = '', showCategoryFilter = true, extraFilters, renderExtraFilter, hasImage = false }) {
+function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMessage, getItemKey = item => item.id, onItemClick, renderItem, initialSearch = '', showCategoryFilter = true, extraFilters, renderExtraFilter, hasImage = false, layout = 'grid' }) {
   const [categories, setCategories] = useState([])
   const [categoryTree, setCategoryTree] = useState([])
   const [activeTopId, setActiveTopId] = useState(null)
@@ -87,12 +93,36 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
       {renderExtraFilter}
 
       {showCategoryFilter && (
-        <CategoryFilterSheet
-          categoryTree={categoryTree}
-          activeTopId={activeTopId}
-          activeSubId={activeSubId}
-          onSelect={handleCategorySelect}
-        />
+        <>
+          <CategoryFilterSheet
+            categoryTree={categoryTree}
+            activeTopId={activeTopId}
+            activeSubId={activeSubId}
+            onSelect={handleCategorySelect}
+          />
+
+          {categoryTree.length > 0 && (
+            <div className="browse-grid__chips">
+              <button
+                type="button"
+                className={`chip${!activeTopId ? ' chip--active' : ''}`}
+                onClick={() => handleCategorySelect(null, null)}
+              >
+                All
+              </button>
+              {categoryTree.map(top => (
+                <button
+                  key={top.id}
+                  type="button"
+                  className={`chip${activeTopId === top.id ? ' chip--active' : ''}`}
+                  onClick={() => handleCategorySelect(top.id, null)}
+                >
+                  {top.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       <div className="browse-grid__content">
@@ -103,10 +133,14 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
           </div>
         )}
 
+        {!loading && items.length > 0 && (
+          <p className="browse-grid__count">{items.length} result{items.length === 1 ? '' : 's'}</p>
+        )}
+
         {loading ? (
-          <div className="browse-grid__grid" aria-hidden="true">
-            {Array.from({ length: SKELETON_COUNT }, (_, i) => (
-              <div key={i} className="browse-grid__item browse-grid__item--skeleton">
+          <div className={`browse-grid__grid${layout === 'list' ? ' browse-grid__grid--list' : ''}`} aria-hidden="true">
+            {Array.from({ length: layout === 'list' ? SKELETON_COUNT_LIST : SKELETON_COUNT }, (_, i) => (
+              <div key={i} className={`browse-grid__item browse-grid__item--skeleton${layout === 'list' ? ' browse-grid__item--list' : ''}`}>
                 <SkeletonCard hasImage={hasImage} />
               </div>
             ))}
@@ -114,11 +148,11 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
         ) : items.length === 0 ? (
           <div className="browse-grid__empty">{emptyMessage}</div>
         ) : (
-          <div className="browse-grid__grid">
+          <div className={`browse-grid__grid${layout === 'list' ? ' browse-grid__grid--list' : ''}`}>
             {items.map(item => (
               <article
                 key={getItemKey(item)}
-                className="browse-grid__item"
+                className={`browse-grid__item${layout === 'list' ? ' browse-grid__item--list' : ''}`}
                 onClick={() => onItemClick(item)}
               >
                 {renderItem(item)}

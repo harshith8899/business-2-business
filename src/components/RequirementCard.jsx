@@ -4,10 +4,10 @@ import './RequirementCard.css'
 /**
  * Inner card content for entities with no price/image (service/job-work
  * requirements, and later job posts) — category, title, location, posted
- * date, and a short description snippet. The wrapping clickable card
- * container is rendered by BrowseGrid.
+ * date, a short description snippet, and an inline Enquire action. The
+ * wrapping clickable card container is rendered by BrowseGrid.
  */
-function RequirementCard({ item }) {
+function RequirementCard({ item, onEnquire }) {
   return (
     <div className="requirement-card__content">
       <div className="requirement-card__top">
@@ -25,6 +25,21 @@ function RequirementCard({ item }) {
       <h3 className="requirement-card__title">{item.title}</h3>
       <p className="requirement-card__location">{formatLocation(item)}</p>
       {item.description && <p className="requirement-card__desc">{item.description}</p>}
+
+      {onEnquire && (
+        <>
+          <hr className="requirement-card__divider" />
+          <div className="requirement-card__footer">
+            <button
+              type="button"
+              className="btn btn--sm btn--primary"
+              onClick={(e) => { e.stopPropagation(); onEnquire() }}
+            >
+              Enquire
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }
