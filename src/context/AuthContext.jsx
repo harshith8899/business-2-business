@@ -68,19 +68,32 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const register = async (email, password, fullName) => {
+  const register = async (email, password, fullName, companyName) => {
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           data: {
-            full_name: fullName
+            full_name: fullName,
+            company_name: companyName
           }
         }
       })
 
       if (error) throw error
+
+      // If signUp returned a session (no email confirmation required), the
+      // profiles row already exists (handle_new_user trigger) so we can set
+      // company_name right away. If email confirmation is required there's
+      // no session yet — the user can still set it later from Profile.
+      if (data.session && companyName) {
+        try {
+          await updateProfileRequest(data.user.id, { company_name: companyName })
+        } catch (profileError) {
+          console.error('Error setting company name on signup:', profileError)
+        }
+      }
 
       // Note: User might need to verify email before being able to login
       // depending on your Supabase settings
