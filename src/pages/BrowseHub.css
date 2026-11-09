@@ -127,13 +127,8 @@
 
 .browse-hub__tiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-md) var(--spacing-sm);
-}
-
-.browse-hub__group .browse-hub__tiles {
-  grid-template-columns: repeat(auto-fill, minmax(84px, 96px));
-  justify-content: start;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
 }
 
 /* Fade/slide-in on section change — two identically-shaped keyframes under
@@ -158,54 +153,136 @@
   to { opacity: 1; transform: none; }
 }
 
-.browse-hub__tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
+/* Tile accent — one domain color per section, set once on the grid and
+   inherited by every tile/icon/decoration inside it. */
+.browse-hub__tiles {
+  --accent: var(--color-primary);
 }
 
-.browse-hub__tile-icon {
-  --accent: var(--color-primary);
+.browse-hub__tiles--marketplace { --accent: var(--color-marketplace); }
+.browse-hub__tiles--services { --accent: var(--color-services); }
+.browse-hub__tiles--jobs { --accent: var(--color-jobs); }
+.browse-hub__tiles--jobwork { --accent: var(--color-jobwork); }
+.browse-hub__tiles--packersmovers { --accent: var(--color-packersmovers); }
+.browse-hub__tiles--businessservices { --accent: var(--color-businessservices); }
+.browse-hub__tiles--investors { --accent: var(--color-investors); }
+
+.browse-hub__tile {
+  position: relative;
+  overflow: hidden;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, #fff);
-  border: 1px solid var(--color-line-soft);
+  align-items: flex-end;
+  min-height: 104px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  text-align: left;
+  background: color-mix(in srgb, var(--accent) 7%, #fff);
+  color: var(--color-ink);
   transition: background-color 0.4s ease, box-shadow 0.4s ease;
 }
 
-.browse-hub__tile-icon--marketplace { --accent: var(--color-marketplace); }
-.browse-hub__tile-icon--services { --accent: var(--color-services); }
-.browse-hub__tile-icon--jobs { --accent: var(--color-jobs); }
-.browse-hub__tile-icon--jobwork { --accent: var(--color-jobwork); }
-.browse-hub__tile-icon--packersmovers { --accent: var(--color-packersmovers); }
-.browse-hub__tile-icon--businessservices { --accent: var(--color-businessservices); }
-.browse-hub__tile-icon--investors { --accent: var(--color-investors); }
+.browse-hub__tile--wide {
+  grid-column: 1 / -1;
+  min-height: 84px;
+}
+
+.browse-hub__tile-icon {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+  z-index: 1;
+}
+
+.browse-hub__tile-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.7;
+}
 
 .browse-hub__tile-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-ink);
-  line-height: 1.3;
+  position: relative;
+  z-index: 1;
+  max-width: 72%;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: inherit;
+}
+
+/* Decorative drifting circles behind the label */
+.browse-hub__tile::before,
+.browse-hub__tile::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.browse-hub__tile::before {
+  width: 84px;
+  height: 84px;
+  right: -26px;
+  top: -34px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  animation: browse-hub-tile-drift-a 7s ease-in-out infinite;
+}
+
+.browse-hub__tile::after {
+  width: 38px;
+  height: 38px;
+  left: 16px;
+  bottom: -14px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  animation: browse-hub-tile-drift-b 9s ease-in-out infinite;
+}
+
+.browse-hub__tile--tint1 { background: color-mix(in srgb, var(--accent) 11%, #fff); }
+.browse-hub__tile--tint2 { background: color-mix(in srgb, var(--accent) 15%, #fff); }
+
+.browse-hub__tile--solid {
+  background: var(--accent);
+  color: #fff;
+}
+
+.browse-hub__tile--solid .browse-hub__tile-icon { color: rgba(255, 255, 255, 0.78); }
+.browse-hub__tile--solid::before { background: rgba(255, 255, 255, 0.14); }
+.browse-hub__tile--solid::after { background: rgba(255, 255, 255, 0.1); }
+
+.browse-hub__tile--outline {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.browse-hub__tile--outline-strong {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+@keyframes browse-hub-tile-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-7px, 8px) scale(1.1); }
+}
+
+@keyframes browse-hub-tile-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8px, -6px) scale(0.9); }
 }
 
 .browse-hub__tile--placeholder {
   cursor: default;
+  background: var(--color-paper-raised);
+  color: var(--color-steel);
+}
+
+.browse-hub__tile--placeholder::before,
+.browse-hub__tile--placeholder::after {
+  display: none;
 }
 
 .browse-hub__tile--placeholder .browse-hub__tile-icon {
-  color: var(--color-steel);
-  background: var(--color-paper-raised);
-  border-style: dashed;
-}
-
-.browse-hub__tile--placeholder .browse-hub__tile-label {
   color: var(--color-steel);
 }
 
@@ -229,6 +306,11 @@
   .browse-hub__panel-title.fb,
   .browse-hub__tiles.fa,
   .browse-hub__tiles.fb {
+    animation: none;
+  }
+
+  .browse-hub__tile::before,
+  .browse-hub__tile::after {
     animation: none;
   }
 }
