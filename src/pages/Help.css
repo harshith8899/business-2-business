@@ -15,7 +15,7 @@
 
 .help__subtitle {
   font-size: 14px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   margin-top: 4px;
   margin-bottom: var(--spacing-lg);
 }
@@ -27,18 +27,22 @@
 }
 
 .help__item {
-  --accent: var(--color-ink);
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-steel-line);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius);
+  --accent: var(--color-primary);
+  --accent-tint: var(--color-primary-tint);
+  background: #fff;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
   overflow: hidden;
 }
 
-.help__item--marketplace { --accent: var(--color-marketplace); }
-.help__item--services { --accent: var(--color-services); }
-.help__item--jobs { --accent: var(--color-jobs); }
-.help__item--jobwork { --accent: var(--color-jobwork); }
+.help__item--marketplace { --accent: var(--color-marketplace); --accent-tint: var(--color-marketplace-tint); }
+.help__item--services { --accent: var(--color-services); --accent-tint: var(--color-services-tint); }
+.help__item--jobs { --accent: var(--color-jobs); --accent-tint: var(--color-jobs-tint); }
+.help__item--jobwork { --accent: var(--color-jobwork); --accent-tint: var(--color-jobwork-tint); }
+.help__item--packersmovers { --accent: var(--color-packersmovers); --accent-tint: var(--color-packersmovers-tint); }
+.help__item--businessservices { --accent: var(--color-businessservices); --accent-tint: var(--color-businessservices-tint); }
+.help__item--investors { --accent: var(--color-investors); --accent-tint: var(--color-investors-tint); }
 
 .help__item-header {
   display: flex;
@@ -51,20 +55,27 @@
 }
 
 .help__item-icon {
-  color: var(--accent);
   flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-tint);
+  color: var(--accent);
 }
 
 .help__item-title {
   flex: 1;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-ink);
 }
 
 .help__item-chevron {
   flex-shrink: 0;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   transition: transform var(--transition);
 }
 

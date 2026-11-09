@@ -14,10 +14,10 @@
   align-items: center;
   gap: var(--spacing-md);
   padding: var(--spacing-lg);
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-steel-line);
-  border-left: 3px solid var(--color-marketplace);
-  border-radius: var(--radius);
+  background: #fff;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
   margin-bottom: var(--spacing-lg);
 }
 
@@ -26,25 +26,25 @@
   height: 56px;
   border-radius: 50%;
   background: var(--color-ink);
-  color: var(--color-paper);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
   font-size: 22px;
+  font-weight: 800;
   flex-shrink: 0;
 }
 
 .profile__name {
   font-size: 18px;
-  text-transform: none;
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .profile__email {
   font-size: 13px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   margin-top: 2px;
 }
 
@@ -53,16 +53,19 @@
 }
 
 .profile__section-title {
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   margin-bottom: var(--spacing-md);
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 .profile__menu {
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-steel-line);
-  border-radius: var(--radius);
+  background: #fff;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
   overflow: hidden;
 }
 
@@ -72,9 +75,10 @@
   justify-content: space-between;
   width: 100%;
   padding: var(--spacing-md);
-  border-bottom: 1px solid var(--color-steel-line);
+  border-bottom: 1px solid var(--color-line-soft);
   text-align: left;
   font-size: 15px;
+  font-weight: 600;
   min-height: var(--tap-target);
   transition: background-color var(--transition);
 }
@@ -91,7 +95,7 @@
   margin-top: var(--spacing-md);
   padding: var(--spacing-md);
   background: var(--color-paper-raised);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
