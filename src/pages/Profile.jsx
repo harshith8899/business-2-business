@@ -64,6 +64,8 @@ function Profile() {
   return (
     <div className="profile">
       <div className="profile__container">
+        <h1 className="profile__title">Profile</h1>
+
         <div className="profile__header">
           <div className="profile__avatar">{getInitials(displayName)}</div>
           <div>

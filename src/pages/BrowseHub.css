@@ -20,9 +20,16 @@
 
 .explore__header {
   flex-shrink: 0;
-  padding: 16px 20px 12px;
+  padding: 16px 16px 12px;
   background: #fff;
   border-bottom: 1px solid var(--color-line-soft);
+}
+
+/* Matches the title size/weight used by Enquiries and Profile — the other
+   3 bottom-nav primary screens all share this page-title treatment; only
+   Home renders its own hub-style header instead. */
+.explore__title {
+  font-size: 24px;
 }
 
 .explore__search {
