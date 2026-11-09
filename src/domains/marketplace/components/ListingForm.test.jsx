@@ -42,8 +42,8 @@ describe('ListingForm', () => {
     await user.type(screen.getByLabelText(/Description/), '  Good condition  ')
     await user.clear(screen.getByLabelText(/Price/))
     await user.type(screen.getByLabelText(/Price/), '15000')
-    await user.clear(screen.getByLabelText(/Quantity/))
-    await user.type(screen.getByLabelText(/Quantity/), '3')
+    await user.click(screen.getByRole('button', { name: 'Increase quantity' }))
+    await user.click(screen.getByRole('button', { name: 'Increase quantity' }))
 
     await user.click(screen.getByRole('button', { name: 'Post Listing' }))
 
@@ -65,7 +65,6 @@ describe('ListingForm', () => {
     const { onSubmit } = renderForm()
 
     await user.type(screen.getByLabelText(/Title/), 'Scrap Copper')
-    await user.clear(screen.getByLabelText(/Quantity/))
     await user.click(screen.getByRole('button', { name: 'Post Listing' }))
 
     const [payload] = onSubmit.mock.calls[0]

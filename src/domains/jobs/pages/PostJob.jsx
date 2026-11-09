@@ -57,13 +57,19 @@ function PostJob() {
           error={error}
           extraFields={
             <div className="field">
-              <label className="field__label" htmlFor="jobCategory">Role type</label>
-              <select id="jobCategory" value={jobCategory} onChange={(e) => setJobCategory(e.target.value)}>
-                <option value="">Select a role type (optional)</option>
+              <span className="field__label">Role type</span>
+              <div className="entity-form__chip-toggle">
                 {JOB_CATEGORIES.map(category => (
-                  <option key={category} value={category}>{category}</option>
+                  <button
+                    key={category}
+                    type="button"
+                    className={`entity-form__chip ${jobCategory === category ? 'entity-form__chip--active' : ''}`}
+                    onClick={() => setJobCategory(prev => prev === category ? '' : category)}
+                  >
+                    {category}
+                  </button>
                 ))}
-              </select>
+              </div>
             </div>
           }
         />

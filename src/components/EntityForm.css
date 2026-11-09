@@ -56,10 +56,51 @@
 
 .entity-form__toggle {
   display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
   font-size: 14px;
+  font-weight: 600;
   color: var(--color-ink);
+}
+
+/* Restyle the native checkbox as a pill switch, same visual as the
+   standalone .switch primitive — kept as a real checkbox (not a
+   separate element) so existing checked/onChange wiring needs no change. */
+.entity-form__toggle input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--color-steel-line);
+  flex-shrink: 0;
+  margin: 0;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.entity-form__toggle input[type="checkbox"]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.25);
+  transition: left var(--transition);
+}
+
+.entity-form__toggle input[type="checkbox"]:checked {
+  background: var(--color-primary);
+}
+
+.entity-form__toggle input[type="checkbox"]:checked::after {
+  left: 23px;
 }
 
 .entity-form__photos {
@@ -81,6 +122,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.entity-form__photo-cover {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 9px;
 }
 
 .entity-form__photo-remove {
@@ -121,7 +171,20 @@
 .entity-form__actions {
   display: flex;
   gap: var(--spacing-md);
-  margin-top: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
+  position: sticky;
+  bottom: var(--bottomnav-height);
+  z-index: 5;
+  padding: 12px 0;
+  background: #fff;
+  border-top: 1px solid var(--color-line-soft);
+  box-shadow: 0 -4px 16px rgba(11, 19, 48, 0.06);
+}
+
+@media (min-width: 768px) {
+  .entity-form__actions {
+    bottom: 0;
+  }
 }
 
 .entity-form__actions--divided {

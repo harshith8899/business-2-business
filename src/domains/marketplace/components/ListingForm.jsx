@@ -256,7 +256,14 @@ function ListingForm({ section = 'MACHINERY', intent, copy: baseCopy, initialVal
     <form onSubmit={handleSubmit} className="entity-form">
       {(error || formError) && <div className="banner">{error || formError}</div>}
 
-      {copy.intro && <p className="entity-form__intro">{copy.intro}</p>}
+      {copy.intro && (
+        <div className="note">
+          <span className="note__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+          </span>
+          <p className="note__body">{copy.intro}</p>
+        </div>
+      )}
 
       {section === 'MACHINERY' && (
         <CategoryPicker
@@ -413,9 +420,10 @@ function ListingForm({ section = 'MACHINERY', intent, copy: baseCopy, initialVal
       <div className="field">
         <span className="field__label">Photos</span>
         <div className="entity-form__photos">
-          {keptImages.map(image => (
+          {keptImages.map((image, i) => (
             <div className="entity-form__photo" key={image.id}>
               <img src={getListingImageUrl(image.storage_path)} alt="" />
+              {i === 0 && <span className="tag entity-form__photo-cover">Cover</span>}
               <button
                 type="button"
                 className="entity-form__photo-remove"
@@ -426,9 +434,10 @@ function ListingForm({ section = 'MACHINERY', intent, copy: baseCopy, initialVal
               </button>
             </div>
           ))}
-          {newImages.map(image => (
+          {newImages.map((image, i) => (
             <div className="entity-form__photo" key={image.previewUrl}>
               <img src={image.previewUrl} alt="" />
+              {keptImages.length === 0 && i === 0 && <span className="tag entity-form__photo-cover">Cover</span>}
               <button
                 type="button"
                 className="entity-form__photo-remove"
@@ -553,16 +562,26 @@ function ListingForm({ section = 'MACHINERY', intent, copy: baseCopy, initialVal
 
         {section !== 'PROPERTY' && (
           <div className="field">
-            <label className="field__label" htmlFor="quantity">{copy.quantityLabel}</label>
-            <input
-              id="quantity"
-              type="number"
-              className="input--mono"
-              value={form.quantity}
-              onChange={handleChange('quantity')}
-              min="1"
-              step="1"
-            />
+            <span className="field__label">{copy.quantityLabel}</span>
+            <div className="entity-form__stepper">
+              <button
+                type="button"
+                className="entity-form__stepper-btn"
+                onClick={() => setForm(prev => ({ ...prev, quantity: String(Math.max(1, (parseInt(prev.quantity, 10) || 1) - 1)) }))}
+                aria-label="Decrease quantity"
+              >
+                −
+              </button>
+              <span className="entity-form__stepper-value">{form.quantity || 1}</span>
+              <button
+                type="button"
+                className="entity-form__stepper-btn"
+                onClick={() => setForm(prev => ({ ...prev, quantity: String((parseInt(prev.quantity, 10) || 1) + 1) }))}
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -46,7 +46,14 @@ function FundingRequirementForm({ copy, initialValues, onSubmit, onCancel, submi
     <form onSubmit={handleSubmit} className="entity-form">
       {error && <div className="banner">{error}</div>}
 
-      {copy.intro && <p className="entity-form__intro">{copy.intro}</p>}
+      {copy.intro && (
+        <div className="note">
+          <span className="note__icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+          </span>
+          <p className="note__body">{copy.intro}</p>
+        </div>
+      )}
 
       <div className="field">
         <label className="field__label" htmlFor="title">{copy.titleLabel}</label>
