@@ -95,11 +95,26 @@ function ListingDetail() {
   const isRequirement = listing.intent === 'REQUIREMENT'
   const images = getOrderedImages(listing.listing_images)
 
+  const handleShare = () => {
+    const shareData = { title: listing.title, url: window.location.href }
+    if (navigator.share) {
+      navigator.share(shareData).catch(() => {})
+    } else {
+      navigator.clipboard.writeText(window.location.href)
+    }
+  }
+
   return (
     <div className="listing-detail">
       <div className="listing-detail__layout">
         <div className="listing-detail__gallery">
           <ListingGallery images={images} alt={listing.title} />
+          <button type="button" className="listing-detail__share" onClick={handleShare} aria-label="Share listing">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+              <circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" />
+              <path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6" />
+            </svg>
+          </button>
         </div>
 
         <div className="listing-detail__content">

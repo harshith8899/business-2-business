@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getInvestor } from '../api/investorCapabilities'
 import { createEnquiry } from '../../../lib/api/enquiries'
-import { formatLocation } from '../../../lib/format'
+import { formatLocation, getInitials } from '../../../lib/format'
 import { INVESTORS_DISCLAIMER } from '../../../lib/constants'
 import EnquiryComposer from '../../../components/EnquiryComposer'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
@@ -12,6 +12,7 @@ import '../../../pages/EntityDetail.css'
 function InvestorDetail() {
   const { profileId } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const [investor, setInvestor] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -78,18 +79,24 @@ function InvestorDetail() {
     <div className="entity-detail">
       <div className="entity-detail__content">
         <div className="entity-detail__header">
-          <span className="stamp stamp--solid stamp--investors">Investor</span>
-          <h1 className="entity-detail__title">{investor.title}</h1>
-          <p className="entity-detail__location">{formatLocation(investor)}</p>
+          <span className="entity-detail__avatar">{getInitials(investor.title)}</span>
+          <div className="entity-detail__heading">
+            <span className="stamp stamp--solid stamp--investors">Investor</span>
+            <h1 className="entity-detail__title">{investor.title}</h1>
+            <p className="entity-detail__location">{formatLocation(investor)}</p>
+          </div>
         </div>
 
         <div className="entity-detail__section">
           <h2 className="entity-detail__section-title">Sectors of interest</h2>
-          <div className="entity-detail__tags">
+          <ul className="checklist">
             {investor.sectors.map(sector => (
-              <span key={sector} className="entity-detail__tag">{sector}</span>
+              <li key={sector}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                {sector}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         {investor.description && (
@@ -110,7 +117,9 @@ function InvestorDetail() {
         </div>
 
         <p className="entity-form__intro">{INVESTORS_DISCLAIMER}</p>
+      </div>
 
+      <div className="sticky-bar">
         {isOwner ? (
           <div className="entity-detail__owner-actions">
             <button className="btn btn--ghost btn--block" onClick={() => navigate('/investors/profile/setup')}>
@@ -127,6 +136,7 @@ function InvestorDetail() {
             sent={enquirySent}
             sentMessage="Message sent — the investor will get in touch."
             error={enquiryError}
+            autoOpen={!!location.state?.openEnquiry}
           />
         )}
       </div>

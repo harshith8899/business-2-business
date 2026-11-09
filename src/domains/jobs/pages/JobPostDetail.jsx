@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getJobPost, deleteJobPost } from '../api/jobPosts'
 import { createEnquiry } from '../../../lib/api/enquiries'
-import { formatLocation } from '../../../lib/format'
+import { formatLocation, getInitials } from '../../../lib/format'
 import EnquiryComposer from '../../../components/EnquiryComposer'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
@@ -11,6 +11,7 @@ import '../../../pages/EntityDetail.css'
 function JobPostDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const [jobPost, setJobPost] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -92,15 +93,18 @@ function JobPostDetail() {
     <div className="entity-detail">
       <div className="entity-detail__content">
         <div className="entity-detail__header">
-          <span className="stamp stamp--solid stamp--jobs">Job Post</span>
-          {jobPost.job_category && (
-            <span className="stamp stamp--muted">{jobPost.job_category}</span>
-          )}
-          {jobPost.machine_categories?.name && (
-            <span className="entity-detail__category mono">{jobPost.machine_categories.name}</span>
-          )}
-          <h1 className="entity-detail__title">{jobPost.title}</h1>
-          <p className="entity-detail__location">{formatLocation(jobPost)}</p>
+          <span className="entity-detail__avatar">{getInitials(jobPost.title)}</span>
+          <div className="entity-detail__heading">
+            <span className="stamp stamp--solid stamp--jobs">Job Post</span>
+            {jobPost.job_category && (
+              <span className="stamp stamp--muted">{jobPost.job_category}</span>
+            )}
+            {jobPost.machine_categories?.name && (
+              <span className="entity-detail__category mono">{jobPost.machine_categories.name}</span>
+            )}
+            <h1 className="entity-detail__title">{jobPost.title}</h1>
+            <p className="entity-detail__location">{formatLocation(jobPost)}</p>
+          </div>
         </div>
 
         {jobPost.description && (
@@ -117,7 +121,9 @@ function JobPostDetail() {
             <p className="entity-detail__contact-meta">{formatLocation(jobPost.profiles || {})}</p>
           </div>
         </div>
+      </div>
 
+      <div className="sticky-bar">
         {!isOwner && (
           <EnquiryComposer
             placeholder="Hi, I'm interested in this role. Here's a bit about me…"
@@ -128,6 +134,7 @@ function JobPostDetail() {
             sent={enquirySent}
             sentMessage="Application sent — the employer will get in touch."
             error={enquiryError}
+            autoOpen={!!location.state?.openEnquiry}
           />
         )}
 

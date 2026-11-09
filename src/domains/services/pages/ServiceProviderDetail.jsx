@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getServiceProvider } from '../api/serviceCapabilities'
 import { createEnquiry } from '../../../lib/api/enquiries'
-import { formatLocation } from '../../../lib/format'
+import { formatLocation, getInitials } from '../../../lib/format'
 import EnquiryComposer from '../../../components/EnquiryComposer'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
@@ -11,6 +11,7 @@ import '../../../pages/EntityDetail.css'
 function ServiceProviderDetail() {
   const { profileId } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const [provider, setProvider] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -78,19 +79,25 @@ function ServiceProviderDetail() {
     <div className="entity-detail">
       <div className="entity-detail__content">
         <div className="entity-detail__header">
-          <span className="stamp stamp--solid stamp--services">Service Provider</span>
-          <h1 className="entity-detail__title">{provider.title}</h1>
-          <p className="entity-detail__location">{formatLocation(provider)}</p>
+          <span className="entity-detail__avatar">{getInitials(provider.title)}</span>
+          <div className="entity-detail__heading">
+            <span className="stamp stamp--solid stamp--services">Service Provider</span>
+            <h1 className="entity-detail__title">{provider.title}</h1>
+            <p className="entity-detail__location">{formatLocation(provider)}</p>
+          </div>
         </div>
 
         {categories.length > 0 && (
           <div className="entity-detail__section">
             <h2 className="entity-detail__section-title">Categories covered</h2>
-            <div className="entity-detail__tags">
+            <ul className="checklist">
               {categories.map(name => (
-                <span key={name} className="entity-detail__tag">{name}</span>
+                <li key={name}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  {name}
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
@@ -110,7 +117,9 @@ function ServiceProviderDetail() {
             )}
           </div>
         </div>
+      </div>
 
+      <div className="sticky-bar">
         {isOwner ? (
           <div className="entity-detail__owner-actions">
             <button className="btn btn--ghost btn--block" onClick={() => navigate('/services/provider/setup')}>
@@ -127,6 +136,7 @@ function ServiceProviderDetail() {
             sent={enquirySent}
             sentMessage="Message sent — the provider will get in touch."
             error={enquiryError}
+            autoOpen={!!location.state?.openEnquiry}
           />
         )}
       </div>

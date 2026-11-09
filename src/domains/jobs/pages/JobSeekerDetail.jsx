@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getJobSeeker } from '../api/jobSeekerProfiles'
 import { createEnquiry } from '../../../lib/api/enquiries'
-import { formatLocation } from '../../../lib/format'
+import { formatLocation, getInitials } from '../../../lib/format'
 import EnquiryComposer from '../../../components/EnquiryComposer'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
@@ -11,6 +11,7 @@ import '../../../pages/EntityDetail.css'
 function JobSeekerDetail() {
   const { profileId } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const [seeker, setSeeker] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -78,22 +79,28 @@ function JobSeekerDetail() {
     <div className="entity-detail">
       <div className="entity-detail__content">
         <div className="entity-detail__header">
-          <span className="stamp stamp--solid stamp--jobs">Job Seeker</span>
-          <h1 className="entity-detail__title">{seeker.headline}</h1>
-          <p className="entity-detail__location">
-            {formatLocation(seeker)}
-            {seeker.experience_years > 0 && ` · ${seeker.experience_years} yr${seeker.experience_years === 1 ? '' : 's'} experience`}
-          </p>
+          <span className="entity-detail__avatar">{getInitials(seeker.headline)}</span>
+          <div className="entity-detail__heading">
+            <span className="stamp stamp--solid stamp--jobs">Job Seeker</span>
+            <h1 className="entity-detail__title">{seeker.headline}</h1>
+            <p className="entity-detail__location">
+              {formatLocation(seeker)}
+              {seeker.experience_years > 0 && ` · ${seeker.experience_years} yr${seeker.experience_years === 1 ? '' : 's'} experience`}
+            </p>
+          </div>
         </div>
 
         {categories.length > 0 && (
           <div className="entity-detail__section">
             <h2 className="entity-detail__section-title">Skills / categories</h2>
-            <div className="entity-detail__tags">
+            <ul className="checklist">
               {categories.map(name => (
-                <span key={name} className="entity-detail__tag">{name}</span>
+                <li key={name}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  {name}
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
@@ -110,7 +117,9 @@ function JobSeekerDetail() {
             <a href={seeker.resume_url} target="_blank" rel="noreferrer">{seeker.resume_url}</a>
           </div>
         )}
+      </div>
 
+      <div className="sticky-bar">
         {isOwner ? (
           <div className="entity-detail__owner-actions">
             <button className="btn btn--ghost btn--block" onClick={() => navigate('/jobs/seeker/setup')}>
@@ -127,6 +136,7 @@ function JobSeekerDetail() {
             sent={enquirySent}
             sentMessage="Message sent — the candidate will get in touch."
             error={enquiryError}
+            autoOpen={!!location.state?.openEnquiry}
           />
         )}
       </div>

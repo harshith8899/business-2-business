@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getPackersMoversRequirement, deletePackersMoversRequirement } from '../api/packersMoversRequirements'
 import { createEnquiry } from '../../../lib/api/enquiries'
+import { getInitials } from '../../../lib/format'
 import {
   PACKERS_MOVERS_REQUEST_TYPE_LABELS,
   PACKERS_MOVERS_WEIGHT_UNIT_LABELS,
@@ -19,6 +20,7 @@ function formatLocationPair(city, state) {
 function PackersMoversRequirementDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const routerLocation = useLocation()
   const { user } = useAuth()
   const [requirement, setRequirement] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -100,11 +102,14 @@ function PackersMoversRequirementDetail() {
     <div className="entity-detail">
       <div className="entity-detail__content">
         <div className="entity-detail__header">
-          <span className="stamp stamp--solid stamp--packersmovers">{PACKERS_MOVERS_REQUEST_TYPE_LABELS[requirement.request_type]}</span>
-          {requirement.machine_categories?.name && (
-            <span className="entity-detail__category mono">{requirement.machine_categories.name}</span>
-          )}
-          <h1 className="entity-detail__title">{requirement.title}</h1>
+          <span className="entity-detail__avatar">{getInitials(requirement.title)}</span>
+          <div className="entity-detail__heading">
+            <span className="stamp stamp--solid stamp--packersmovers">{PACKERS_MOVERS_REQUEST_TYPE_LABELS[requirement.request_type]}</span>
+            {requirement.machine_categories?.name && (
+              <span className="entity-detail__category mono">{requirement.machine_categories.name}</span>
+            )}
+            <h1 className="entity-detail__title">{requirement.title}</h1>
+          </div>
         </div>
 
         <div className="entity-detail__section">
@@ -144,6 +149,9 @@ function PackersMoversRequirementDetail() {
           </div>
         </div>
 
+      </div>
+
+      <div className="sticky-bar">
         {!isOwner && (
           <EnquiryComposer
             placeholder="Hi, I can help move this. Here's what I'd suggest…"
@@ -154,6 +162,7 @@ function PackersMoversRequirementDetail() {
             sent={enquirySent}
             sentMessage="Response sent — they'll get in touch."
             error={enquiryError}
+            autoOpen={!!routerLocation.state?.openEnquiry}
           />
         )}
 

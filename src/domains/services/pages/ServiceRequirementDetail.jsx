@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getServiceRequirement, deleteServiceRequirement } from '../api/serviceRequirements'
 import { createEnquiry } from '../../../lib/api/enquiries'
-import { formatLocation } from '../../../lib/format'
+import { formatLocation, getInitials } from '../../../lib/format'
 import EnquiryComposer from '../../../components/EnquiryComposer'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
@@ -11,6 +11,7 @@ import '../../../pages/EntityDetail.css'
 function ServiceRequirementDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const [requirement, setRequirement] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -92,12 +93,15 @@ function ServiceRequirementDetail() {
     <div className="entity-detail">
       <div className="entity-detail__content">
         <div className="entity-detail__header">
-          <span className="stamp stamp--solid stamp--services">Repair Requirement</span>
-          {requirement.machine_categories?.name && (
-            <span className="entity-detail__category mono">{requirement.machine_categories.name}</span>
-          )}
-          <h1 className="entity-detail__title">{requirement.title}</h1>
-          <p className="entity-detail__location">{formatLocation(requirement)}</p>
+          <span className="entity-detail__avatar">{getInitials(requirement.title)}</span>
+          <div className="entity-detail__heading">
+            <span className="stamp stamp--solid stamp--services">Repair Requirement</span>
+            {requirement.machine_categories?.name && (
+              <span className="entity-detail__category mono">{requirement.machine_categories.name}</span>
+            )}
+            <h1 className="entity-detail__title">{requirement.title}</h1>
+            <p className="entity-detail__location">{formatLocation(requirement)}</p>
+          </div>
         </div>
 
         {requirement.description && (
@@ -114,7 +118,9 @@ function ServiceRequirementDetail() {
             <p className="entity-detail__contact-meta">{formatLocation(requirement.profiles || {})}</p>
           </div>
         </div>
+      </div>
 
+      <div className="sticky-bar">
         {!isOwner && (
           <EnquiryComposer
             placeholder="Hi, I can help with this. Here's what I'd suggest…"
@@ -125,6 +131,7 @@ function ServiceRequirementDetail() {
             sent={enquirySent}
             sentMessage="Response sent — they'll get in touch."
             error={enquiryError}
+            autoOpen={!!location.state?.openEnquiry}
           />
         )}
 

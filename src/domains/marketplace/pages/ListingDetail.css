@@ -17,6 +17,26 @@
   flex-direction: column;
 }
 
+.listing-detail__gallery {
+  position: relative;
+}
+
+.listing-detail__share {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(11, 19, 48, 0.18);
+}
+
 .listing-detail__content {
   padding: var(--spacing-lg) var(--spacing-md);
 }

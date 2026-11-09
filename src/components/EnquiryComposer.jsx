@@ -7,8 +7,8 @@ import './EnquiryComposer.css'
  * textarea, or a confirmation banner once sent. Caller owns the actual
  * enquiry creation and controls `sending`/`sent`.
  */
-function EnquiryComposer({ placeholder, ctaLabel, sendLabel = 'Send', sendingLabel = 'Sending…', onSubmit, sending, sent, sentMessage, error }) {
-  const [showForm, setShowForm] = useState(false)
+function EnquiryComposer({ placeholder, ctaLabel, sendLabel = 'Send', sendingLabel = 'Sending…', onSubmit, sending, sent, sentMessage, error, autoOpen = false }) {
+  const [showForm, setShowForm] = useState(autoOpen)
   const [message, setMessage] = useState('')
 
   const handleSubmit = (e) => {
