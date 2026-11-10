@@ -20,6 +20,7 @@ function JobPostDetail() {
   const [enquirySent, setEnquirySent] = useState(false)
   const [enquiryError, setEnquiryError] = useState('')
   const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     loadJobPost()
@@ -65,12 +66,14 @@ function JobPostDetail() {
     if (!confirmed) return
 
     setDeleteError('')
+    setDeleting(true)
     try {
       await deleteJobPost(id)
       navigate('/jobs')
     } catch (err) {
       console.error('Error deleting job post:', err)
       setDeleteError('Failed to delete job post. Please try again.')
+      setDeleting(false)
     }
   }
 
@@ -141,11 +144,11 @@ function JobPostDetail() {
         {isOwner && (
           <div className="entity-detail__owner-actions">
             {deleteError && <div className="banner">{deleteError}</div>}
-            <button className="btn btn--ghost btn--block" onClick={() => navigate(`/jobs/edit/${id}`)}>
+            <button className="btn btn--ghost btn--block" onClick={() => navigate(`/jobs/edit/${id}`)} disabled={deleting}>
               Edit job post
             </button>
-            <button className="btn btn--danger btn--block" onClick={handleDelete}>
-              Delete
+            <button className="btn btn--danger btn--block" onClick={handleDelete} disabled={deleting}>
+              {deleting ? 'Deleting…' : 'Delete'}
             </button>
           </div>
         )}

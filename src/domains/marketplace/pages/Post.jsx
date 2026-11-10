@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { createListing } from '../api/listings'
 import { uploadListingImages } from '../api/listingImages'
 import { useAuth } from '../../../context/AuthContext'
-import ListingForm, { SELL_COPY } from '../components/ListingForm'
+import ListingForm, { SELL_COPY, listingDraftKey } from '../components/ListingForm'
+import { clearDraft } from '../../../lib/formDraft'
 import { SECTION_LABELS, SECTION_PATH } from '../../../lib/constants'
 import '../../../pages/Post.css'
 
@@ -42,6 +43,7 @@ function Post({ section = 'MACHINERY' }) {
         }
       }
 
+      clearDraft(listingDraftKey('SELL', section))
       navigate(`/marketplace/sell/done/${listing.id}`, { state: { notice } })
     } catch (err) {
       console.error('Error creating listing:', err)

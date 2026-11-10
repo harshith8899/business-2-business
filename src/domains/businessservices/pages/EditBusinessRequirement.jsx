@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { getBusinessServiceRequirement, updateBusinessServiceRequirement } from '../api/businessServicesRequirements'
 import { useAuth } from '../../../context/AuthContext'
 import BusinessServiceRequirementForm, { REQUIREMENT_COPY } from '../components/BusinessServiceRequirementForm'
+import FormSkeleton from '../../../components/FormSkeleton'
 import '../../../pages/Post.css'
 
 function EditBusinessRequirement() {
@@ -57,7 +58,7 @@ function EditBusinessRequirement() {
   if (loading) {
     return (
       <div className="post">
-        <div className="post__container">Loading…</div>
+        <div className="post__container"><FormSkeleton /></div>
       </div>
     )
   }

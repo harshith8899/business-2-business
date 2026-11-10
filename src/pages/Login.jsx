@@ -11,22 +11,37 @@ const PILLS = [
   { label: 'Movers', color: '#FBBF24' }
 ]
 
+function validateField(field, value) {
+  if (field === 'email') {
+    if (!value.trim()) return 'Enter your email address.'
+    if (!/\S+@\S+\.\S+/.test(value)) return 'Enter a valid email address.'
+  }
+  if (field === 'password') {
+    if (!value) return 'Enter your password.'
+  }
+  return ''
+}
+
 function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
 
+  const handleBlur = (field, value) => () => {
+    setFieldErrors(prev => ({ ...prev, [field]: validateField(field, value) }))
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
 
-    if (!email || !password) {
-      setError('Please fill in all fields')
-      return
-    }
+    const errors = { email: validateField('email', email), password: validateField('password', password) }
+    setFieldErrors(errors)
+    if (errors.email || errors.password) return
 
     setLoading(true)
     try {
@@ -75,11 +90,15 @@ function Login() {
               <input
                 id="email"
                 type="email"
+                autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: validateField('email', e.target.value) })) }}
+                onBlur={handleBlur('email', email)}
                 placeholder="you@company.com"
+                aria-invalid={!!fieldErrors.email}
               />
             </div>
+            {fieldErrors.email && <p className="field__error">{fieldErrors.email}</p>}
           </div>
 
           <div className="field">
@@ -92,11 +111,15 @@ function Login() {
               <input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => { setPassword(e.target.value); if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: validateField('password', e.target.value) })) }}
+                onBlur={handleBlur('password', password)}
                 placeholder="Enter your password"
+                aria-invalid={!!fieldErrors.password}
               />
             </div>
+            {fieldErrors.password && <p className="field__error">{fieldErrors.password}</p>}
           </div>
 
           <button type="submit" className="btn btn--primary btn--block" disabled={loading}>

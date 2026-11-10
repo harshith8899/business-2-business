@@ -27,13 +27,27 @@ export const REQUIREMENT_COPY = {
  */
 function BusinessServiceRequirementForm({ copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const handleChange = (field) => (e) => {
     setForm(prev => ({ ...prev, [field]: e.target.value }))
+    if (fieldErrors[field] && e.target.value.trim()) setFieldErrors(prev => ({ ...prev, [field]: '' }))
+  }
+
+  const handleBlur = (field, message) => () => {
+    setFieldErrors(prev => ({ ...prev, [field]: form[field].trim() ? '' : message }))
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    const errors = {
+      service_type: form.service_type.trim() ? '' : 'Select a service.',
+      title: form.title.trim() ? '' : 'Enter what you need help with.'
+    }
+    setFieldErrors(errors)
+    if (errors.service_type || errors.title) return
+
     onSubmit({
       service_type: form.service_type,
       title: form.title.trim(),
@@ -62,13 +76,15 @@ function BusinessServiceRequirementForm({ copy, initialValues, onSubmit, onCance
           id="service_type"
           value={form.service_type}
           onChange={handleChange('service_type')}
-          required
+          onBlur={handleBlur('service_type', 'Select a service.')}
+          aria-invalid={!!fieldErrors.service_type}
         >
           <option value="">Select a service</option>
           {BUSINESS_SERVICE_TYPES.map(type => (
             <option key={type} value={type}>{type}</option>
           ))}
         </select>
+        {fieldErrors.service_type && <p className="field__error">{fieldErrors.service_type}</p>}
       </div>
 
       <div className="field">
@@ -78,10 +94,12 @@ function BusinessServiceRequirementForm({ copy, initialValues, onSubmit, onCance
           type="text"
           value={form.title}
           onChange={handleChange('title')}
+          onBlur={handleBlur('title', 'Enter what you need help with.')}
           placeholder={copy.titlePlaceholder}
           maxLength={255}
-          required
+          aria-invalid={!!fieldErrors.title}
         />
+        {fieldErrors.title && <p className="field__error">{fieldErrors.title}</p>}
       </div>
 
       <div className="field">

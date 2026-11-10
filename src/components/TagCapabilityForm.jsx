@@ -25,9 +25,15 @@ const EMPTY_FORM = {
 function TagCapabilityForm({ options, selectedLabel, emptyError, disclaimer, copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
   const [pickError, setPickError] = useState('')
+  const [titleError, setTitleError] = useState('')
 
   const handleChange = (field) => (e) => {
     setForm(prev => ({ ...prev, [field]: e.target.value }))
+    if (field === 'title' && titleError && e.target.value.trim()) setTitleError('')
+  }
+
+  const handleTitleBlur = () => {
+    setTitleError(form.title.trim() ? '' : 'Enter a name.')
   }
 
   const toggleOption = (option) => {
@@ -42,6 +48,12 @@ function TagCapabilityForm({ options, selectedLabel, emptyError, disclaimer, cop
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    if (!form.title.trim()) {
+      setTitleError('Enter a name.')
+      return
+    }
+    setTitleError('')
 
     if (form.selected.length === 0) {
       setPickError(emptyError)
@@ -96,10 +108,12 @@ function TagCapabilityForm({ options, selectedLabel, emptyError, disclaimer, cop
           type="text"
           value={form.title}
           onChange={handleChange('title')}
+          onBlur={handleTitleBlur}
           placeholder={copy.titlePlaceholder}
           maxLength={255}
-          required
+          aria-invalid={!!titleError}
         />
+        {titleError && <p className="field__error">{titleError}</p>}
       </div>
 
       <div className="field">

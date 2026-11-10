@@ -3,6 +3,29 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import './Login.css'
 
+function validateField(field, value, values = {}) {
+  switch (field) {
+    case 'companyName':
+      return value.trim() ? '' : 'Enter your company name.'
+    case 'name':
+      return value.trim() ? '' : 'Enter your name.'
+    case 'email':
+      if (!value.trim()) return 'Enter your email address.'
+      if (!/\S+@\S+\.\S+/.test(value)) return 'Enter a valid email address.'
+      return ''
+    case 'password':
+      if (!value) return 'Enter a password.'
+      if (value.length < 8) return 'Use at least 8 characters.'
+      return ''
+    case 'confirmPassword':
+      if (!value) return 'Re-enter your password.'
+      if (value !== values.password) return 'Passwords do not match.'
+      return ''
+    default:
+      return ''
+  }
+}
+
 function Register() {
   const [formData, setFormData] = useState({
     companyName: '',
@@ -11,7 +34,9 @@ function Register() {
     password: '',
     confirmPassword: ''
   })
+  const [fieldErrors, setFieldErrors] = useState({})
   const [agreedToTerms, setAgreedToTerms] = useState(false)
+  const [termsError, setTermsError] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { register } = useAuth()
@@ -21,20 +46,16 @@ function Register() {
     e.preventDefault()
     setError('')
 
-    if (!formData.companyName || !formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
-      setError('Please fill in all fields')
-      return
+    const errors = {}
+    for (const field of ['companyName', 'name', 'email', 'password', 'confirmPassword']) {
+      errors[field] = validateField(field, formData[field], formData)
     }
+    setFieldErrors(errors)
 
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match')
-      return
-    }
-
-    if (!agreedToTerms) {
-      setError('Please agree to the Terms of Use and Privacy Policy')
-      return
-    }
+    const hasFieldError = Object.values(errors).some(Boolean)
+    const termsMissing = !agreedToTerms
+    setTermsError(termsMissing ? 'Please agree to the Terms of Use and Privacy Policy.' : '')
+    if (hasFieldError || termsMissing) return
 
     setLoading(true)
     try {
@@ -48,7 +69,22 @@ function Register() {
   }
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+    const { name, value } = e.target
+    const next = { ...formData, [name]: value }
+    setFormData(next)
+
+    setFieldErrors(prev => {
+      if (!prev[name] && !(name === 'password' && prev.confirmPassword)) return prev
+      const updated = { ...prev }
+      if (prev[name]) updated[name] = validateField(name, value, next)
+      // Re-check confirmPassword too when password changes, since its error depends on both.
+      if (name === 'password' && prev.confirmPassword) updated.confirmPassword = validateField('confirmPassword', next.confirmPassword, next)
+      return updated
+    })
+  }
+
+  const handleBlur = (field) => () => {
+    setFieldErrors(prev => ({ ...prev, [field]: validateField(field, formData[field], formData) }))
   }
 
   return (
@@ -78,11 +114,15 @@ function Register() {
                 id="companyName"
                 name="companyName"
                 type="text"
+                autoComplete="organization"
                 value={formData.companyName}
                 onChange={handleChange}
+                onBlur={handleBlur('companyName')}
                 placeholder="Acme Fabrication"
+                aria-invalid={!!fieldErrors.companyName}
               />
             </div>
+            {fieldErrors.companyName && <p className="field__error">{fieldErrors.companyName}</p>}
           </div>
 
           <div className="field">
@@ -96,11 +136,15 @@ function Register() {
                 id="name"
                 name="name"
                 type="text"
+                autoComplete="name"
                 value={formData.name}
                 onChange={handleChange}
+                onBlur={handleBlur('name')}
                 placeholder="Full name"
+                aria-invalid={!!fieldErrors.name}
               />
             </div>
+            {fieldErrors.name && <p className="field__error">{fieldErrors.name}</p>}
           </div>
 
           <div className="field">
@@ -114,11 +158,15 @@ function Register() {
                 id="email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 value={formData.email}
                 onChange={handleChange}
+                onBlur={handleBlur('email')}
                 placeholder="you@company.com"
+                aria-invalid={!!fieldErrors.email}
               />
             </div>
+            {fieldErrors.email && <p className="field__error">{fieldErrors.email}</p>}
           </div>
 
           <div className="field">
@@ -132,11 +180,15 @@ function Register() {
                 id="password"
                 name="password"
                 type="password"
+                autoComplete="new-password"
                 value={formData.password}
                 onChange={handleChange}
+                onBlur={handleBlur('password')}
                 placeholder="At least 8 characters"
+                aria-invalid={!!fieldErrors.password}
               />
             </div>
+            {fieldErrors.password && <p className="field__error">{fieldErrors.password}</p>}
           </div>
 
           <div className="field">
@@ -150,21 +202,33 @@ function Register() {
                 id="confirmPassword"
                 name="confirmPassword"
                 type="password"
+                autoComplete="new-password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
+                onBlur={handleBlur('confirmPassword')}
                 placeholder="••••••••"
+                aria-invalid={!!fieldErrors.confirmPassword}
               />
             </div>
+            {fieldErrors.confirmPassword && <p className="field__error">{fieldErrors.confirmPassword}</p>}
           </div>
 
-          <label className="auth-register__terms">
-            <input
-              type="checkbox"
-              checked={agreedToTerms}
-              onChange={(e) => setAgreedToTerms(e.target.checked)}
-            />
-            <p className="p">I agree to the <span className="link">Terms of Use</span> and <span className="link">Privacy Policy</span>.</p>
-          </label>
+          <div className="field">
+            <label className="auth-register__terms">
+              <input
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(e) => { setAgreedToTerms(e.target.checked); if (termsError) setTermsError('') }}
+              />
+              <p className="p">
+                I agree to the{' '}
+                <a href="#/terms" className="link" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Terms of Use</a>
+                {' '}and{' '}
+                <a href="#/privacy" className="link" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Privacy Policy</a>.
+              </p>
+            </label>
+            {termsError && <p className="field__error">{termsError}</p>}
+          </div>
         </form>
 
         <div className="note" style={{ marginTop: 20 }}>

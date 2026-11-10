@@ -4,6 +4,7 @@ import { getJobPost, updateJobPost } from '../api/jobPosts'
 import { useAuth } from '../../../context/AuthContext'
 import { JOB_CATEGORIES } from '../../../lib/constants'
 import EntityRequirementForm from '../../../components/EntityRequirementForm'
+import FormSkeleton from '../../../components/FormSkeleton'
 import '../../../pages/Post.css'
 
 const COPY = {
@@ -68,7 +69,7 @@ function EditJobPost() {
   if (loading) {
     return (
       <div className="post">
-        <div className="post__container">Loading…</div>
+        <div className="post__container"><FormSkeleton /></div>
       </div>
     )
   }

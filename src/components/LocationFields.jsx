@@ -62,11 +62,11 @@ function LocationFields({ city, state, onChange, idPrefix = '', labelPrefix = ''
       <div className="field__row">
         <div className="field">
           <label className="field__label" htmlFor={id('city')}>{label('City')}</label>
-          <input id={id('city')} type="text" value={city} onChange={(e) => onChange({ city: e.target.value, state })} placeholder={cityPlaceholder} />
+          <input id={id('city')} type="text" autoComplete="address-level2" value={city} onChange={(e) => onChange({ city: e.target.value, state })} placeholder={cityPlaceholder} />
         </div>
         <div className="field">
           <label className="field__label" htmlFor={id('state')}>{label('State')}</label>
-          <input id={id('state')} type="text" value={state} onChange={(e) => onChange({ city, state: e.target.value })} placeholder={statePlaceholder} />
+          <input id={id('state')} type="text" autoComplete="address-level1" value={state} onChange={(e) => onChange({ city, state: e.target.value })} placeholder={statePlaceholder} />
         </div>
       </div>
     </>

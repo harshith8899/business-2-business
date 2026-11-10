@@ -23,6 +23,8 @@ function ListingDetail() {
   const [enquirySent, setEnquirySent] = useState(false)
   const [enquiryError, setEnquiryError] = useState('')
   const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [linkCopied, setLinkCopied] = useState(false)
   const [notice] = useState(location.state?.notice || '')
 
   useEffect(() => {
@@ -69,12 +71,14 @@ function ListingDetail() {
     if (!confirmed) return
 
     setDeleteError('')
+    setDeleting(true)
     try {
       await deleteListing(id, listing.listing_images)
       navigate('/dashboard')
     } catch (err) {
       console.error('Error deleting listing:', err)
       setDeleteError('Failed to delete listing. Please try again.')
+      setDeleting(false)
     }
   }
 
@@ -101,6 +105,8 @@ function ListingDetail() {
       navigator.share(shareData).catch(() => {})
     } else {
       navigator.clipboard.writeText(window.location.href)
+      setLinkCopied(true)
+      setTimeout(() => setLinkCopied(false), 2000)
     }
   }
 
@@ -109,11 +115,17 @@ function ListingDetail() {
       <div className="listing-detail__layout">
         <div className="listing-detail__gallery">
           <ListingGallery images={images} alt={listing.title} />
-          <button type="button" className="listing-detail__share" onClick={handleShare} aria-label="Share listing">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-              <circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" />
-              <path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6" />
-            </svg>
+          <button type="button" className="listing-detail__share" onClick={handleShare} aria-label={linkCopied ? 'Link copied' : 'Share listing'}>
+            {linkCopied ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                <circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" />
+                <path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6" />
+              </svg>
+            )}
           </button>
         </div>
 
@@ -211,17 +223,18 @@ function ListingDetail() {
               sent={enquirySent}
               sentMessage={isRequirement ? 'Response sent — the buyer will get in touch.' : 'Enquiry sent — the seller will get in touch.'}
               error={enquiryError}
+              autoOpen={!!location.state?.openEnquiry}
             />
           )}
 
           {isOwner && (
             <div className="listing-detail__owner-actions">
               {deleteError && <div className="banner">{deleteError}</div>}
-              <button className="btn btn--ghost btn--block" onClick={() => navigate(`/marketplace/post/edit/${id}`)}>
+              <button className="btn btn--ghost btn--block" onClick={() => navigate(`/marketplace/post/edit/${id}`)} disabled={deleting}>
                 {isRequirement ? 'Edit requirement' : 'Edit listing'}
               </button>
-              <button className="btn btn--danger btn--block" onClick={handleDelete}>
-                Delete
+              <button className="btn btn--danger btn--block" onClick={handleDelete} disabled={deleting}>
+                {deleting ? 'Deleting…' : 'Delete'}
               </button>
             </div>
           )}

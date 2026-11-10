@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createPackersMoversRequirement } from '../api/packersMoversRequirements'
 import { useAuth } from '../../../context/AuthContext'
-import PackersMoversRequirementForm from '../../../components/PackersMoversRequirementForm'
+import PackersMoversRequirementForm, { packersMoversDraftKey } from '../../../components/PackersMoversRequirementForm'
+import { clearDraft } from '../../../lib/formDraft'
 import '../../../pages/Post.css'
 
 const COPY = {
@@ -26,6 +27,7 @@ function PostShopLifting() {
 
     try {
       const requirement = await createPackersMoversRequirement({ ...data, request_type: 'SHOP_LIFTING', profile_id: user.id })
+      clearDraft(packersMoversDraftKey('SHOP_LIFTING'))
       navigate(`/packers-movers/requirements/${requirement.id}`)
     } catch (err) {
       console.error('Error posting requirement:', err)

@@ -92,6 +92,7 @@ function ListingGallery({ images, alt }) {
               type="button"
               className={`listing-gallery__thumb ${index === activeIndex ? 'listing-gallery__thumb--active' : ''}`}
               onClick={() => scrollToIndex(index)}
+              aria-label={`View image ${index + 1}`}
             >
               <img src={getListingImageUrl(image.storage_path)} alt="" />
             </button>

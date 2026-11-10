@@ -8,7 +8,7 @@ import { DASHBOARD_DOMAIN_CONFIG } from './domainDashboardConfig'
  * visibility check), so what shows is driven by what the user has done,
  * not a fixed set of sections.
  */
-function DomainSection({ domainKey, records, capability, onDeleteRecord, onToggleAdvertise }) {
+function DomainSection({ domainKey, records, capability, onDeleteRecord, onToggleAdvertise, deletingId }) {
   const navigate = useNavigate()
   const domain = DOMAINS[domainKey]
   const config = DASHBOARD_DOMAIN_CONFIG[domainKey]
@@ -47,39 +47,46 @@ function DomainSection({ domainKey, records, capability, onDeleteRecord, onToggl
         )
       ) : (
         <div className="dashboard__listings">
-          {records.map(record => (
-            <div key={record.id} className="listing-row">
-              <div className="listing-row__main" onClick={() => navigate(config.viewRecordPath(record.id))}>
-                <div className="listing-row__badges">
-                  {config.recordBadge && <span className="stamp stamp--ink">{config.recordBadge(record)}</span>}
-                  <span className={`stamp ${record.status === 'ACTIVE' ? 'stamp--positive' : 'stamp--muted'}`}>
-                    {record.status === 'ACTIVE' ? 'Active' : 'Inactive'}
-                  </span>
+          {records.map(record => {
+            const isDeleting = deletingId === record.id
+            return (
+              <div key={record.id} className="listing-row">
+                <div className="listing-row__main" onClick={() => navigate(config.viewRecordPath(record.id))}>
+                  <div className="listing-row__badges">
+                    {config.recordBadge && <span className="stamp stamp--ink">{config.recordBadge(record)}</span>}
+                    <span className={`stamp ${record.status === 'ACTIVE' ? 'stamp--positive' : 'stamp--muted'}`}>
+                      {record.status === 'ACTIVE' ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
+                  <h3 className="listing-row__title">{record.title}</h3>
+                  <p className="listing-row__meta mono">{config.recordMeta(record)}</p>
                 </div>
-                <h3 className="listing-row__title">{record.title}</h3>
-                <p className="listing-row__meta mono">{config.recordMeta(record)}</p>
-              </div>
-              <div className="listing-row__actions">
-                {config.canAdvertise?.(record) && (
+                <div className="listing-row__actions">
+                  {config.canAdvertise?.(record) && (
+                    <button
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => onToggleAdvertise(record)}
+                      disabled={isDeleting}
+                    >
+                      {record.is_advertised ? 'Un-boost' : 'Boost this post'}
+                    </button>
+                  )}
                   <button
                     className="btn btn--ghost btn--sm"
-                    onClick={() => onToggleAdvertise(record)}
+                    onClick={() => navigate(config.editRecordPath(record.id))}
+                    disabled={isDeleting}
                   >
-                    {record.is_advertised ? 'Un-boost' : 'Boost this post'}
+                    Edit
                   </button>
-                )}
-                <button
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => navigate(config.editRecordPath(record.id))}
-                >
-                  Edit
-                </button>
-                <button className="btn btn--danger btn--sm" onClick={() => onDeleteRecord(record)}>
-                  Delete
-                </button>
+                </div>
+                <div className="listing-row__danger-zone">
+                  <button className="btn btn--danger btn--sm" onClick={() => onDeleteRecord(record)} disabled={isDeleting}>
+                    {isDeleting ? 'Deleting…' : 'Delete'}
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { createListing } from '../api/listings'
 import { uploadListingImages } from '../api/listingImages'
 import { useAuth } from '../../../context/AuthContext'
-import ListingForm, { REQUIREMENT_COPY } from '../components/ListingForm'
+import ListingForm, { REQUIREMENT_COPY, listingDraftKey } from '../components/ListingForm'
+import { clearDraft } from '../../../lib/formDraft'
 import { SECTION_LABELS } from '../../../lib/constants'
 import '../../../pages/Post.css'
 
@@ -39,6 +40,7 @@ function PostRequirement({ section = 'MACHINERY' }) {
         }
       }
 
+      clearDraft(listingDraftKey('REQUIREMENT', section))
       navigate(`/marketplace/${listing.id}`, { state: { notice } })
     } catch (err) {
       console.error('Error posting requirement:', err)

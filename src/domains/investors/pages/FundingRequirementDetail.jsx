@@ -21,6 +21,7 @@ function FundingRequirementDetail() {
   const [enquirySent, setEnquirySent] = useState(false)
   const [enquiryError, setEnquiryError] = useState('')
   const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     loadRequirement()
@@ -66,12 +67,14 @@ function FundingRequirementDetail() {
     if (!confirmed) return
 
     setDeleteError('')
+    setDeleting(true)
     try {
       await deleteFundingRequirement(id)
       navigate('/investors/requirements')
     } catch (err) {
       console.error('Error deleting requirement:', err)
       setDeleteError('Failed to delete requirement. Please try again.')
+      setDeleting(false)
     }
   }
 
@@ -138,11 +141,11 @@ function FundingRequirementDetail() {
         {isOwner && (
           <div className="entity-detail__owner-actions">
             {deleteError && <div className="banner">{deleteError}</div>}
-            <button className="btn btn--ghost btn--block" onClick={() => navigate(`/investors/requirements/edit/${id}`)}>
+            <button className="btn btn--ghost btn--block" onClick={() => navigate(`/investors/requirements/edit/${id}`)} disabled={deleting}>
               Edit project
             </button>
-            <button className="btn btn--danger btn--block" onClick={handleDelete}>
-              Delete
+            <button className="btn btn--danger btn--block" onClick={handleDelete} disabled={deleting}>
+              {deleting ? 'Deleting…' : 'Delete'}
             </button>
           </div>
         )}
