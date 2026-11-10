@@ -25,6 +25,8 @@ test('a second user can send an enquiry on another user\'s listing', async ({ br
   const title = testTitle('Enquiry target')
   await posterPage.getByLabel('Title *').fill(title)
   await posterPage.getByRole('button', { name: 'Post listing' }).click()
+  await expect(posterPage).toHaveURL(/\/#\/marketplace\/sell\/done\/[0-9a-f-]+$/)
+  await posterPage.getByText(title, { exact: true }).click()
   await expect(posterPage).toHaveURL(/\/#\/marketplace\/[0-9a-f-]+$/)
   const listingUrl = posterPage.url()
   await posterContext.close()

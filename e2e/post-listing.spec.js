@@ -21,6 +21,9 @@ test('a logged-in user can post a sell listing and lands on its detail page', as
   await page.getByLabel('Price (INR)').fill('1500')
   await page.getByRole('button', { name: 'Post listing' }).click()
 
+  await expect(page).toHaveURL(/\/#\/marketplace\/sell\/done\/[0-9a-f-]+$/)
+  await page.getByText(title, { exact: true }).click()
+
   await expect(page).toHaveURL(/\/#\/marketplace\/[0-9a-f-]+$/)
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
 })
@@ -38,6 +41,9 @@ test('a logged-in user can post a Property listing and lands on its detail page'
   await page.getByLabel('Property type *').selectOption('Warehouse')
   await page.getByLabel('Monthly rent (INR)').fill('25000')
   await page.getByRole('button', { name: 'Post listing' }).click()
+
+  await expect(page).toHaveURL(/\/#\/marketplace\/sell\/done\/[0-9a-f-]+$/)
+  await page.getByText(title, { exact: true }).click()
 
   await expect(page).toHaveURL(/\/#\/marketplace\/[0-9a-f-]+$/)
   await expect(page.getByRole('heading', { name: title })).toBeVisible()

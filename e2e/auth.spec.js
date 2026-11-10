@@ -5,8 +5,9 @@ import { testTitle } from './helpers/testData.js'
 test.describe('Registration', () => {
   test('creating an account with mismatched passwords is rejected client-side', async ({ page }) => {
     await page.goto('/#/register')
-    await page.getByLabel('Full name').fill(testTitle('user'))
-    await page.getByLabel('Email').fill('mismatch@example.com')
+    await page.getByLabel('Company name').fill('Acme E2E Co')
+    await page.getByLabel('Your name').fill(testTitle('user'))
+    await page.getByLabel('Work email').fill('mismatch@example.com')
     await page.getByLabel('Password', { exact: true }).fill('password123')
     await page.getByLabel('Confirm password').fill('different123')
     await page.getByRole('button', { name: /Create account/ }).click()
