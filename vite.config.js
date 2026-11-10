@@ -40,7 +40,7 @@ export default defineConfig({
       }
     })
   ],
-  base: '/b2b/',
+  base: process.env.VERCEL ? '/' : '/b2b/',
   server: {
     port: 3000,
     open: true
