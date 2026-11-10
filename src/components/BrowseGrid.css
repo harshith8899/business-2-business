@@ -42,6 +42,10 @@
   padding: var(--spacing-xl) var(--spacing-md);
   text-align: center;
   color: var(--color-steel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
 }
 
 .browse-grid__item--skeleton {
@@ -71,6 +75,11 @@
   box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
   transition: box-shadow var(--transition), transform var(--transition);
   text-align: left;
+}
+
+.browse-grid__item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) {

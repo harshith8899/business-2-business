@@ -26,8 +26,8 @@
   top: var(--spacing-sm);
   right: var(--spacing-sm);
   z-index: 1;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #fff;
   color: var(--color-ink);
@@ -144,6 +144,7 @@
 
 .listing-detail__owner-actions {
   display: flex;
+  flex-direction: column;
   gap: var(--spacing-md);
 }
 

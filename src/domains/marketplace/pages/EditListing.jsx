@@ -5,6 +5,7 @@ import { uploadListingImages, deleteListingImages } from '../api/listingImages'
 import { useAuth } from '../../../context/AuthContext'
 import ListingForm, { SELL_COPY, REQUIREMENT_COPY } from '../components/ListingForm'
 import { SECTION_LABELS } from '../../../lib/constants'
+import FormSkeleton from '../../../components/FormSkeleton'
 import '../../../pages/Post.css'
 
 function EditListing() {
@@ -80,7 +81,9 @@ function EditListing() {
   if (loading) {
     return (
       <div className="post">
-        <div className="post__container">Loading…</div>
+        <div className="post__container">
+          <FormSkeleton />
+        </div>
       </div>
     )
   }

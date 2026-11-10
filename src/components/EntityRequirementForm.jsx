@@ -13,13 +13,26 @@ const EMPTY_FORM = {
 
 function EntityRequirementForm({ categoryRequired = true, copy, initialValues, onSubmit, onCancel, submitLabel, saving, error, extraFields }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
+  const [titleError, setTitleError] = useState('')
 
   const handleChange = (field) => (e) => {
     setForm(prev => ({ ...prev, [field]: e.target.value }))
+    if (field === 'title' && titleError && e.target.value.trim()) setTitleError('')
+  }
+
+  const handleTitleBlur = () => {
+    setTitleError(form.title.trim() ? '' : 'Enter a title.')
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    if (!form.title.trim()) {
+      setTitleError('Enter a title.')
+      return
+    }
+    setTitleError('')
+
     onSubmit({
       machine_category_id: form.machine_category_id || null,
       title: form.title.trim(),
@@ -55,10 +68,12 @@ function EntityRequirementForm({ categoryRequired = true, copy, initialValues, o
           type="text"
           value={form.title}
           onChange={handleChange('title')}
+          onBlur={handleTitleBlur}
           placeholder={copy.titlePlaceholder}
           maxLength={255}
-          required
+          aria-invalid={!!titleError}
         />
+        {titleError && <p className="field__error">{titleError}</p>}
       </div>
 
       {extraFields}

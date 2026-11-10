@@ -32,6 +32,7 @@ function Dashboard() {
   const [error, setError] = useState('')
   const [deleteError, setDeleteError] = useState('')
   const [advertiseError, setAdvertiseError] = useState('')
+  const [deletingId, setDeletingId] = useState(null)
 
   const loadDashboard = useCallback(async () => {
     setLoading(true)
@@ -108,12 +109,15 @@ function Dashboard() {
     if (!confirmed) return
 
     setDeleteError('')
+    setDeletingId(record.id)
     try {
       await DASHBOARD_DOMAIN_CONFIG[domainKey].deleteRecord(record)
       await loadDashboard()
     } catch (err) {
       console.error('Error deleting record:', err)
       setDeleteError('Failed to delete. Please try again.')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -190,6 +194,7 @@ function Dashboard() {
                   capability={domainData[key].capability}
                   onDeleteRecord={record => handleDeleteRecord(key, record)}
                   onToggleAdvertise={record => handleToggleAdvertise(key, record)}
+                  deletingId={deletingId}
                 />
               ))
             )}

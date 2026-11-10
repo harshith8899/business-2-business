@@ -41,6 +41,7 @@ function MarketplaceGrid({ section = 'MACHINERY', intent, initialSearch }) {
       initialSearch={initialSearch}
       showCategoryFilter={section !== 'SCRAP' && !isProperty}
       extraFilters={isProperty ? extraFilters : undefined}
+      onClearFilters={isProperty ? () => { setDealType(''); setPropertyType('') } : undefined}
       renderExtraFilter={isProperty ? (
         <div className="field__row">
           <select

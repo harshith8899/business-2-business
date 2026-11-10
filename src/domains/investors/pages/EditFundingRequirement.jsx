@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { getFundingRequirement, updateFundingRequirement } from '../api/fundingRequirements'
 import { useAuth } from '../../../context/AuthContext'
 import FundingRequirementForm, { FUNDING_COPY } from '../components/FundingRequirementForm'
+import FormSkeleton from '../../../components/FormSkeleton'
 import '../../../pages/Post.css'
 
 function EditFundingRequirement() {
@@ -57,7 +58,7 @@ function EditFundingRequirement() {
   if (loading) {
     return (
       <div className="post">
-        <div className="post__container">Loading…</div>
+        <div className="post__container"><FormSkeleton /></div>
       </div>
     )
   }

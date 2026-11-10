@@ -27,13 +27,27 @@ export const FUNDING_COPY = {
  */
 function FundingRequirementForm({ copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const handleChange = (field) => (e) => {
     setForm(prev => ({ ...prev, [field]: e.target.value }))
+    if (fieldErrors[field] && e.target.value.trim()) setFieldErrors(prev => ({ ...prev, [field]: '' }))
+  }
+
+  const handleBlur = (field, message) => () => {
+    setFieldErrors(prev => ({ ...prev, [field]: form[field].trim() ? '' : message }))
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    const errors = {
+      title: form.title.trim() ? '' : 'Enter a project title.',
+      description: form.description.trim() ? '' : 'Describe your project.'
+    }
+    setFieldErrors(errors)
+    if (errors.title || errors.description) return
+
     onSubmit({
       title: form.title.trim(),
       description: form.description.trim() || null,
@@ -62,10 +76,12 @@ function FundingRequirementForm({ copy, initialValues, onSubmit, onCancel, submi
           type="text"
           value={form.title}
           onChange={handleChange('title')}
+          onBlur={handleBlur('title', 'Enter a project title.')}
           placeholder={copy.titlePlaceholder}
           maxLength={255}
-          required
+          aria-invalid={!!fieldErrors.title}
         />
+        {fieldErrors.title && <p className="field__error">{fieldErrors.title}</p>}
       </div>
 
       <div className="field">
@@ -74,10 +90,12 @@ function FundingRequirementForm({ copy, initialValues, onSubmit, onCancel, submi
           id="description"
           value={form.description}
           onChange={handleChange('description')}
+          onBlur={handleBlur('description', 'Describe your project.')}
           placeholder={copy.descriptionPlaceholder}
           rows={8}
-          required
+          aria-invalid={!!fieldErrors.description}
         />
+        {fieldErrors.description && <p className="field__error">{fieldErrors.description}</p>}
       </div>
 
       <div className="field__row">

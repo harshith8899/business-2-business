@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { getJobWorkRequirement, updateJobWorkRequirement } from '../api/jobworkRequirements'
 import { useAuth } from '../../../context/AuthContext'
 import EntityRequirementForm from '../../../components/EntityRequirementForm'
+import FormSkeleton from '../../../components/FormSkeleton'
 import '../../../pages/Post.css'
 
 const COPY = {
@@ -65,7 +66,7 @@ function EditJobWorkRequirement() {
   if (loading) {
     return (
       <div className="post">
-        <div className="post__container">Loading…</div>
+        <div className="post__container"><FormSkeleton /></div>
       </div>
     )
   }

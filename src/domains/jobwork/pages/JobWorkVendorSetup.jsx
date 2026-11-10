@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getMyJobWorkCapability, saveJobWorkCapability } from '../api/jobworkCapabilities'
 import CapabilityProfileForm from '../../../components/CapabilityProfileForm'
+import FormSkeleton from '../../../components/FormSkeleton'
 import '../../../pages/Post.css'
 
 const COPY = {
@@ -59,7 +60,7 @@ function JobWorkVendorSetup() {
   if (loading) {
     return (
       <div className="post">
-        <div className="post__container">Loading…</div>
+        <div className="post__container"><FormSkeleton /></div>
       </div>
     )
   }

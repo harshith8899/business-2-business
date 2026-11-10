@@ -8,6 +8,7 @@ import {
   PACKERS_MOVERS_URGENCIES,
   PACKERS_MOVERS_URGENCY_LABELS
 } from '../lib/constants'
+import { loadDraft, saveDraft, clearDraft } from '../lib/formDraft'
 import './EntityForm.css'
 
 const EMPTY_FORM = {
@@ -38,9 +39,21 @@ const EMPTY_FORM = {
  * the category picker doubles as the title source. Shop Lifting keeps a
  * manual title since it has no category to derive one from.
  */
+export function packersMoversDraftKey(requestType) {
+  return `draft:packersmovers:${requestType}`
+}
+
 function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
-  const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
+  const isNewEntry = !initialValues
+  const draftKey = packersMoversDraftKey(requestType)
+
+  const [form, setForm] = useState(() => {
+    const merged = { ...EMPTY_FORM, ...initialValues }
+    if (isNewEntry) Object.assign(merged, loadDraft(draftKey))
+    return merged
+  })
   const [categories, setCategories] = useState([])
+  const [titleError, setTitleError] = useState('')
 
   useEffect(() => {
     if (requestType !== 'MACHINE_LIFTING') return
@@ -49,8 +62,18 @@ function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubm
       .catch(err => console.error('Error loading categories:', err))
   }, [requestType])
 
+  useEffect(() => {
+    if (!isNewEntry) return
+    saveDraft(draftKey, form)
+  }, [isNewEntry, draftKey, form])
+
   const handleChange = (field) => (e) => {
     setForm(prev => ({ ...prev, [field]: e.target.value }))
+    if (field === 'title' && titleError && e.target.value.trim()) setTitleError('')
+  }
+
+  const handleTitleBlur = () => {
+    setTitleError(form.title.trim() ? '' : 'Enter a title.')
   }
 
   const adjustQuantity = (delta) => {
@@ -63,6 +86,12 @@ function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubm
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    if (requestType === 'SHOP_LIFTING' && !form.title.trim()) {
+      setTitleError('Enter a title.')
+      return
+    }
+    setTitleError('')
 
     const hasWeight = requestType === 'MACHINE_LIFTING' && form.approximate_weight !== ''
     const categoryName = categories.find(c => c.id === form.machine_category_id)?.name
@@ -141,10 +170,12 @@ function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubm
             type="text"
             value={form.title}
             onChange={handleChange('title')}
+            onBlur={handleTitleBlur}
             placeholder={copy.titlePlaceholder}
             maxLength={255}
-            required
+            aria-invalid={!!titleError}
           />
+          {titleError && <p className="field__error">{titleError}</p>}
         </div>
       )}
 
@@ -178,13 +209,13 @@ function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubm
       )}
 
       <div className="field">
-        <span className="field__label">Number of machines</span>
+        <span className="field__label">{requestType === 'MACHINE_LIFTING' ? 'Number of machines' : 'Number of items'}</span>
         <div className="entity-form__stepper">
-          <button type="button" className="entity-form__stepper-btn" onClick={() => adjustQuantity(-1)} disabled={form.quantity <= 1} aria-label="Decrease number of machines">
+          <button type="button" className="entity-form__stepper-btn" onClick={() => adjustQuantity(-1)} disabled={form.quantity <= 1} aria-label={requestType === 'MACHINE_LIFTING' ? 'Decrease number of machines' : 'Decrease number of items'}>
             &minus;
           </button>
           <span className="entity-form__stepper-value">{form.quantity}</span>
-          <button type="button" className="entity-form__stepper-btn" onClick={() => adjustQuantity(1)} aria-label="Increase number of machines">
+          <button type="button" className="entity-form__stepper-btn" onClick={() => adjustQuantity(1)} aria-label={requestType === 'MACHINE_LIFTING' ? 'Increase number of machines' : 'Increase number of items'}>
             +
           </button>
         </div>
@@ -218,7 +249,12 @@ function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubm
       </div>
 
       <div className="entity-form__actions entity-form__actions--divided">
-        <button type="button" className="btn btn--ghost btn--block" onClick={onCancel} disabled={saving}>
+        <button
+          type="button"
+          className="btn btn--ghost btn--block"
+          onClick={() => { if (isNewEntry) clearDraft(draftKey); onCancel() }}
+          disabled={saving}
+        >
           Cancel
         </button>
         <button type="submit" className="btn btn--primary btn--block" disabled={saving}>

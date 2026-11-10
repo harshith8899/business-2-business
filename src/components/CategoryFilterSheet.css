@@ -89,6 +89,12 @@
   transform: translateY(0);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .category-filter-sheet {
+    transition: none;
+  }
+}
+
 .category-filter-sheet__handle {
   width: 40px;
   height: 4px;

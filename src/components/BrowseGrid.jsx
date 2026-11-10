@@ -18,7 +18,7 @@ const SKELETON_COUNT_LIST = 4
  * requirements, seekers) — a single column of wide rows instead of a
  * multi-column grid.
  */
-function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMessage, getItemKey = item => item.id, onItemClick, renderItem, initialSearch = '', showCategoryFilter = true, extraFilters, renderExtraFilter, hasImage = false, layout = 'grid' }) {
+function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMessage, getItemKey = item => item.id, onItemClick, renderItem, initialSearch = '', showCategoryFilter = true, extraFilters, renderExtraFilter, onClearFilters, hasImage = false, layout = 'grid' }) {
   const [categories, setCategories] = useState([])
   const [categoryTree, setCategoryTree] = useState([])
   const [activeTopId, setActiveTopId] = useState(null)
@@ -78,6 +78,15 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
   const handleCategorySelect = (topId, subId) => {
     setActiveTopId(topId)
     setActiveSubId(subId)
+  }
+
+  const hasActiveFilter = !!search || !!activeTopId || !!activeSubId || !!onClearFilters
+  const handleClearFilters = () => {
+    setSearchInput('')
+    setSearch('')
+    setActiveTopId(null)
+    setActiveSubId(null)
+    onClearFilters?.()
   }
 
   return (
@@ -146,14 +155,29 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="browse-grid__empty">{emptyMessage}</div>
+          <div className="browse-grid__empty">
+            <p>{emptyMessage}</p>
+            {hasActiveFilter && (
+              <button type="button" className="btn btn--ghost btn--sm" onClick={handleClearFilters}>
+                Clear filters
+              </button>
+            )}
+          </div>
         ) : (
           <div className={`browse-grid__grid${layout === 'list' ? ' browse-grid__grid--list' : ''}`}>
             {items.map(item => (
               <article
                 key={getItemKey(item)}
                 className={`browse-grid__item${layout === 'list' ? ' browse-grid__item--list' : ''}`}
+                role="button"
+                tabIndex={0}
                 onClick={() => onItemClick(item)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onItemClick(item)
+                  }
+                }}
               >
                 {renderItem(item)}
               </article>

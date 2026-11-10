@@ -21,13 +21,25 @@ const EMPTY_FORM = {
 function CapabilityProfileForm({ copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
   const [categoryError, setCategoryError] = useState('')
+  const [titleError, setTitleError] = useState('')
 
   const handleChange = (field) => (e) => {
     setForm(prev => ({ ...prev, [field]: e.target.value }))
+    if (field === 'title' && titleError && e.target.value.trim()) setTitleError('')
+  }
+
+  const handleTitleBlur = () => {
+    setTitleError(form.title.trim() ? '' : 'Enter a name.')
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    if (!form.title.trim()) {
+      setTitleError('Enter a name.')
+      return
+    }
+    setTitleError('')
 
     if (form.categoryIds.length === 0) {
       setCategoryError('Select at least one category.')
@@ -65,10 +77,12 @@ function CapabilityProfileForm({ copy, initialValues, onSubmit, onCancel, submit
           type="text"
           value={form.title}
           onChange={handleChange('title')}
+          onBlur={handleTitleBlur}
           placeholder={copy.titlePlaceholder}
           maxLength={255}
-          required
+          aria-invalid={!!titleError}
         />
+        {titleError && <p className="field__error">{titleError}</p>}
       </div>
 
       <div className="field">

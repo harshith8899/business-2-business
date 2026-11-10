@@ -144,6 +144,14 @@
   justify-content: flex-end;
 }
 
+.listing-row__danger-zone {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-sm);
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--color-line-soft);
+}
+
 .dashboard__actions {
   display: grid;
   grid-template-columns: 1fr;

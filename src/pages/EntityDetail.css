@@ -111,6 +111,7 @@
 
 .entity-detail__owner-actions {
   display: flex;
+  flex-direction: column;
   gap: var(--spacing-md);
 }
 

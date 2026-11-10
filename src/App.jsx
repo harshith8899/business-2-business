@@ -3,6 +3,8 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Terms from './pages/Terms'
+import Privacy from './pages/Privacy'
 import Home from './pages/Home'
 import BrowseHub from './pages/BrowseHub'
 import Browse from './domains/marketplace/pages/Browse'
@@ -83,6 +85,8 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
 
           <Route element={<PrivateRoute><Layout /></PrivateRoute>}>
             <Route path="/" element={<Home />} />

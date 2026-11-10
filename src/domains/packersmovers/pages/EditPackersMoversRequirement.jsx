@@ -4,6 +4,7 @@ import { getPackersMoversRequirement, updatePackersMoversRequirement } from '../
 import { useAuth } from '../../../context/AuthContext'
 import { PACKERS_MOVERS_REQUEST_TYPE_LABELS } from '../../../lib/constants'
 import PackersMoversRequirementForm from '../../../components/PackersMoversRequirementForm'
+import FormSkeleton from '../../../components/FormSkeleton'
 import '../../../pages/Post.css'
 
 function EditPackersMoversRequirement() {
@@ -58,7 +59,7 @@ function EditPackersMoversRequirement() {
   if (loading) {
     return (
       <div className="post">
-        <div className="post__container">Loading…</div>
+        <div className="post__container"><FormSkeleton /></div>
       </div>
     )
   }

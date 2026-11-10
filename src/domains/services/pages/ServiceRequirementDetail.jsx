@@ -20,6 +20,7 @@ function ServiceRequirementDetail() {
   const [enquirySent, setEnquirySent] = useState(false)
   const [enquiryError, setEnquiryError] = useState('')
   const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     loadRequirement()
@@ -65,12 +66,14 @@ function ServiceRequirementDetail() {
     if (!confirmed) return
 
     setDeleteError('')
+    setDeleting(true)
     try {
       await deleteServiceRequirement(id)
       navigate('/services/requirements')
     } catch (err) {
       console.error('Error deleting requirement:', err)
       setDeleteError('Failed to delete requirement. Please try again.')
+      setDeleting(false)
     }
   }
 
@@ -138,11 +141,11 @@ function ServiceRequirementDetail() {
         {isOwner && (
           <div className="entity-detail__owner-actions">
             {deleteError && <div className="banner">{deleteError}</div>}
-            <button className="btn btn--ghost btn--block" onClick={() => navigate(`/services/requirements/edit/${id}`)}>
+            <button className="btn btn--ghost btn--block" onClick={() => navigate(`/services/requirements/edit/${id}`)} disabled={deleting}>
               Edit requirement
             </button>
-            <button className="btn btn--danger btn--block" onClick={handleDelete}>
-              Delete
+            <button className="btn btn--danger btn--block" onClick={handleDelete} disabled={deleting}>
+              {deleting ? 'Deleting…' : 'Delete'}
             </button>
           </div>
         )}
