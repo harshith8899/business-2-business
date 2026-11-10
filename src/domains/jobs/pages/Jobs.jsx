@@ -25,12 +25,18 @@ function Jobs() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ categoryIds, search, excludeProfileId, jobCategory }) => getJobPosts({ categoryIds, search, excludeProfileId, jobCategory })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search job posts…"
         emptyMessage="No job posts match these filters."
         onItemClick={jobPost => navigate(`/jobs/${jobPost.id}`)}
-        renderItem={jobPost => <RequirementCard item={jobPost} />}
+        renderItem={jobPost => (
+          <RequirementCard
+            item={jobPost}
+            onEnquire={() => navigate(`/jobs/${jobPost.id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
         extraFilters={{ jobCategory }}
         renderExtraFilter={

@@ -10,6 +10,9 @@ import BrowseRequirements from './domains/marketplace/pages/BrowseRequirements'
 import Post from './domains/marketplace/pages/Post'
 import PostRequirement from './domains/marketplace/pages/PostRequirement'
 import EditListing from './domains/marketplace/pages/EditListing'
+import SellDone from './domains/marketplace/pages/SellDone'
+import Categories from './domains/marketplace/pages/Categories'
+import CategoryDetail from './domains/marketplace/pages/CategoryDetail'
 import Dashboard from './pages/Dashboard'
 import Enquiries from './pages/Enquiries'
 import Profile from './pages/Profile'
@@ -104,6 +107,10 @@ function App() {
             <Route path="/marketplace/tools-accessories/sell/new" element={<Post section="TOOLS_ACCESSORIES" />} />
             <Route path="/marketplace/scrap/sell/new" element={<Post section="SCRAP" />} />
             <Route path="/marketplace/property/sell/new" element={<Post section="PROPERTY" />} />
+            <Route path="/marketplace/sell/done/:id" element={<SellDone />} />
+
+            <Route path="/marketplace/categories" element={<Categories />} />
+            <Route path="/marketplace/categories/:categoryId" element={<CategoryDetail />} />
 
             <Route path="/marketplace/post/edit/:id" element={<EditListing />} />
             <Route path="/marketplace/:id" element={<ListingDetail />} />

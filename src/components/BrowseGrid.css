@@ -11,6 +11,29 @@
   margin-bottom: var(--spacing-md);
 }
 
+.browse-grid__chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  margin-top: var(--spacing-sm);
+}
+
+.browse-grid__chips::-webkit-scrollbar {
+  display: none;
+}
+
+.browse-grid__chips .chip {
+  flex-shrink: 0;
+}
+
+.browse-grid__count {
+  font-size: 13px;
+  color: var(--color-steel);
+  margin-bottom: var(--spacing-sm);
+}
+
 .browse-grid__content {
   margin-top: var(--spacing-sm);
 }
@@ -18,7 +41,7 @@
 .browse-grid__empty {
   padding: var(--spacing-xl) var(--spacing-md);
   text-align: center;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 .browse-grid__item--skeleton {
@@ -40,22 +63,25 @@
 }
 
 .browse-grid__item {
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-steel-line);
-  border-radius: var(--radius);
+  background: #fff;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   cursor: pointer;
-  transition: box-shadow var(--transition);
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
+  transition: box-shadow var(--transition), transform var(--transition);
   text-align: left;
 }
 
 @media (hover: hover) {
   .browse-grid__item:hover {
-    box-shadow: 2px 2px 0 var(--color-ink);
+    box-shadow: 0 6px 16px rgba(11, 19, 48, 0.1);
+    transform: translateY(-1px);
   }
 
   .browse-grid__item--skeleton:hover {
-    box-shadow: none;
+    box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
+    transform: none;
   }
 }
 
@@ -67,10 +93,30 @@
   .browse-grid__grid {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .browse-grid__grid--list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (min-width: 1024px) {
   .browse-grid__grid {
     grid-template-columns: repeat(4, 1fr);
   }
+
+  .browse-grid__grid--list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* List layout — single column of wide rows, used for no-photo "entity"
+   cards (providers, requirements, seekers) instead of the photo-grid above. */
+.browse-grid__grid--list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.browse-grid__item--list {
+  padding: 14px;
 }

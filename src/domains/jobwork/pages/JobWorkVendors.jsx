@@ -22,13 +22,19 @@ function JobWorkVendors() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ categoryIds, search, excludeProfileId }) => getJobWorkVendors({ categoryIds, search, excludeProfileId })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search job-work vendors…"
         emptyMessage="No vendors match these filters."
         getItemKey={vendor => vendor.profile_id}
         onItemClick={vendor => navigate(`/job-work/vendors/${vendor.profile_id}`)}
-        renderItem={vendor => <ProviderCard provider={vendor} />}
+        renderItem={vendor => (
+          <ProviderCard
+            provider={vendor}
+            onEnquire={() => navigate(`/job-work/vendors/${vendor.profile_id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
       />
 

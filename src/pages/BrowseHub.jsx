@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { DOMAINS } from '../lib/domains'
 import { SECTIONS, SECTION_LABELS, SECTION_PATH } from '../lib/constants'
+import SearchOverlay from '../components/SearchOverlay'
 import './BrowseHub.css'
 
 const ICONS = {
@@ -123,10 +124,12 @@ function RAIL(logout, navigate) {
       accent: 'ink',
       icon: RAIL_ICONS.top,
       tiles: [
-        { label: 'Placeholder 1', icon: ICONS.placeholder, placeholder: true },
-        { label: 'Placeholder 2', icon: ICONS.placeholder, placeholder: true },
-        { label: 'Placeholder 3', icon: ICONS.placeholder, placeholder: true },
-        { label: 'Placeholder 4', icon: ICONS.placeholder, placeholder: true }
+        { label: 'Browse listings', icon: ICONS.browse, to: '/marketplace' },
+        { label: 'Post a requirement', icon: ICONS.post, to: '/marketplace/requirements/new' },
+        { label: 'Find a provider', icon: ICONS.browse, to: '/services' },
+        { label: 'Browse jobs', icon: ICONS.browse, to: '/jobs' },
+        { label: 'Find a vendor', icon: ICONS.browse, to: '/job-work' },
+        { label: 'Find a mover', icon: ICONS.browse, to: '/packers-movers' }
       ]
     },
     ...marketplaceRailItems,
@@ -313,10 +316,21 @@ function RAIL(logout, navigate) {
 function BrowseHub() {
   const navigate = useNavigate()
   const { logout } = useAuth()
-  const [activeKey, setActiveKey] = useState('top')
+  const [active, setActive] = useState({ key: 'top', idx: 0, dy: 1, flow: 'fa' })
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const rail = RAIL(logout, navigate)
-  const activeSection = rail.find(section => section.key === activeKey)
+  const activeSection = rail.find(section => section.key === active.key)
+
+  const handleRailClick = (key) => {
+    const idx = rail.findIndex(section => section.key === key)
+    setActive(prev => ({
+      key,
+      idx,
+      dy: idx >= prev.idx ? 1 : -1,
+      flow: prev.flow === 'fa' ? 'fb' : 'fa'
+    }))
+  }
 
   const handleTile = (tile) => {
     if (tile.placeholder) return
@@ -327,14 +341,54 @@ function BrowseHub() {
     }
   }
 
+  // Matches the handoff's tile-fill logic: the first tile of the first
+  // ("demand") group gets a solid accent fill, every tile in the second
+  // ("supply") group gets an outline (stronger on its first tile), and the
+  // rest cycle through three tint intensities for visual variety. The last
+  // tile of an odd-length group spans the full row.
+  const tileClassName = (groupIndex, tileIndexInGroup, globalIndex, groupLength) => {
+    const classes = ['browse-hub__tile']
+    const isFirstInGroup = tileIndexInGroup === 0
+    if (groupIndex === 0 && isFirstInGroup) {
+      classes.push('browse-hub__tile--solid')
+    } else if (groupIndex > 0) {
+      classes.push('browse-hub__tile--outline')
+      if (isFirstInGroup) classes.push('browse-hub__tile--outline-strong')
+    } else {
+      classes.push(`browse-hub__tile--tint${globalIndex % 3}`)
+    }
+    if (groupLength % 2 === 1 && tileIndexInGroup === groupLength - 1) {
+      classes.push('browse-hub__tile--wide')
+    }
+    return classes.join(' ')
+  }
+
   return (
-    <div className="browse-hub">
-      <nav className="browse-hub__rail">
+    <div className="explore">
+      <header className="explore__header">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <h1 className="explore__title">Explore</h1>
+          <span className="ib" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+          </span>
+        </div>
+        <button type="button" className="explore__search" onClick={() => setSearchOpen(true)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+          <span>Search b2b</span>
+        </button>
+      </header>
+
+      {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
+
+      <div className="browse-hub">
+      <nav className="browse-hub__rail" style={{ '--i': active.idx }}>
+        <i className="browse-hub__rail-pill" style={{ '--accent': `var(--color-${activeSection.accent === 'ink' ? 'primary' : activeSection.accent})` }} />
         {rail.map(section => (
           <button
             key={section.key}
-            className={`browse-hub__rail-item browse-hub__rail-item--${section.accent}${activeKey === section.key ? ' browse-hub__rail-item--active' : ''}`}
-            onClick={() => setActiveKey(section.key)}
+            className={`browse-hub__rail-item browse-hub__rail-item--${section.accent}${active.key === section.key ? ' browse-hub__rail-item--active' : ''}`}
+            onClick={() => handleRailClick(section.key)}
+            aria-pressed={active.key === section.key}
           >
             <span className="browse-hub__rail-icon">{section.icon}</span>
             <span className="browse-hub__rail-label">{section.label}</span>
@@ -342,41 +396,47 @@ function BrowseHub() {
         ))}
       </nav>
 
-      <div className="browse-hub__panel">
-        <h2 className="browse-hub__panel-title">{activeSection.label}</h2>
+      <div className="browse-hub__panel" style={{ '--dy': active.dy }}>
+        <h2 className={`browse-hub__panel-title ${active.flow}`}>{activeSection.label}</h2>
 
-        {activeSection.groups ? (
-          activeSection.groups.map(group => (
+        {activeSection.groups ? (() => {
+          let globalIndex = 0
+          return activeSection.groups.map((group, groupIndex) => (
             <div key={group.question} className="browse-hub__group">
               <p className="browse-hub__question">{group.question}</p>
-              <div className="browse-hub__tiles">
-                {group.tiles.map(tile => (
-                  <button
-                    key={tile.label}
-                    className="browse-hub__tile"
-                    onClick={() => handleTile(tile)}
-                  >
-                    <span className={`browse-hub__tile-icon browse-hub__tile-icon--${activeSection.accent}`}>{tile.icon}</span>
-                    <span className="browse-hub__tile-label">{tile.label}</span>
-                  </button>
-                ))}
+              <div className={`browse-hub__tiles browse-hub__tiles--${activeSection.accent} ${active.flow}`}>
+                {group.tiles.map((tile, tileIndexInGroup) => {
+                  const className = tileClassName(groupIndex, tileIndexInGroup, globalIndex, group.tiles.length)
+                  globalIndex++
+                  return (
+                    <button
+                      key={tile.label}
+                      className={className}
+                      onClick={() => handleTile(tile)}
+                    >
+                      <span className="browse-hub__tile-icon">{tile.icon}</span>
+                      <span className="browse-hub__tile-label">{tile.label}</span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
           ))
-        ) : (
-          <div className="browse-hub__tiles">
-            {activeSection.tiles.map(tile => (
+        })() : (
+          <div className={`browse-hub__tiles browse-hub__tiles--${activeSection.accent} ${active.flow}`}>
+            {activeSection.tiles.map((tile, tileIndex) => (
               <button
                 key={tile.label}
-                className={`browse-hub__tile${tile.placeholder ? ' browse-hub__tile--placeholder' : ''}`}
+                className={tile.placeholder ? 'browse-hub__tile browse-hub__tile--placeholder' : tileClassName(0, tileIndex, tileIndex, activeSection.tiles.length)}
                 onClick={() => handleTile(tile)}
               >
-                <span className={`browse-hub__tile-icon browse-hub__tile-icon--${activeSection.accent}`}>{tile.icon}</span>
+                <span className="browse-hub__tile-icon">{tile.icon}</span>
                 <span className="browse-hub__tile-label">{tile.label}</span>
               </button>
             ))}
           </div>
         )}
+      </div>
       </div>
     </div>
   )

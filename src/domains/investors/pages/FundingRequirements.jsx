@@ -26,12 +26,18 @@ function FundingRequirements() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ search, excludeProfileId }) => getFundingRequirements({ search, excludeProfileId })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search projects…"
         emptyMessage="No projects match these filters."
         onItemClick={requirement => navigate(`/investors/requirements/${requirement.id}`)}
-        renderItem={requirement => <RequirementCard item={requirement} />}
+        renderItem={requirement => (
+          <RequirementCard
+            item={requirement}
+            onEnquire={() => navigate(`/investors/requirements/${requirement.id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
         showCategoryFilter={false}
       />

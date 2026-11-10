@@ -10,9 +10,12 @@ function EntityDetailSkeleton() {
     <div className="entity-detail" aria-hidden="true">
       <div className="entity-detail__content">
         <div className="entity-detail__header">
-          <Skeleton style={{ width: 90, height: 20 }} />
-          <Skeleton style={{ width: '80%', height: 26, marginTop: 8 }} />
-          <Skeleton style={{ width: '45%', height: 14, marginTop: 8 }} />
+          <Skeleton style={{ width: 56, height: 56, borderRadius: '50%', flexShrink: 0 }} />
+          <div style={{ flex: 1 }}>
+            <Skeleton style={{ width: 90, height: 20 }} />
+            <Skeleton style={{ width: '80%', height: 26, marginTop: 8 }} />
+            <Skeleton style={{ width: '45%', height: 14, marginTop: 8 }} />
+          </div>
         </div>
 
         <div className="entity-detail__section">

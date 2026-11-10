@@ -1,0 +1,43 @@
+.category-detail {
+  background: var(--color-paper);
+  min-height: 100%;
+}
+
+.category-detail__title {
+  flex: 1;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.category-detail__body {
+  padding: var(--spacing-md);
+}
+
+.category-detail__chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.category-detail__chips::-webkit-scrollbar {
+  display: none;
+}
+
+.category-detail__chips .chip {
+  flex-shrink: 0;
+}
+
+.category-detail__seg {
+  margin: var(--spacing-md) 0;
+}
+
+@media (min-width: 640px) {
+  .category-detail__body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--spacing-xl) var(--spacing-lg);
+  }
+}

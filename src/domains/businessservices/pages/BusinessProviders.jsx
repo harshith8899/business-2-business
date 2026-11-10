@@ -26,13 +26,19 @@ function BusinessProviders() {
       </div>
 
       <BrowseGrid
+        layout="list"
         fetchItems={({ search, excludeProfileId, serviceType }) => getBusinessServiceProviders({ search, excludeProfileId, serviceType })}
         excludeProfileId={user?.id}
         searchPlaceholder="Search import-export, audit, tax…"
         emptyMessage="No providers match these filters."
         getItemKey={provider => provider.profile_id}
         onItemClick={provider => navigate(`/business-services/providers/${provider.profile_id}`)}
-        renderItem={provider => <ProviderCard provider={provider} />}
+        renderItem={provider => (
+          <ProviderCard
+            provider={provider}
+            onEnquire={() => navigate(`/business-services/providers/${provider.profile_id}`, { state: { openEnquiry: true } })}
+          />
+        )}
         initialSearch={searchParams.get('search') || ''}
         showCategoryFilter={false}
         extraFilters={extraFilters}

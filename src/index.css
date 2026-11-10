@@ -1,42 +1,65 @@
 :root {
-  /* Color — engineering paper + ink, with functional section-code accents */
-  --color-paper: #f0f0eb;
-  --color-paper-raised: #e4e5dc;
-  --color-ink: #1c1c1a;
-  --color-ink-soft: rgba(28, 28, 26, 0.62);
-  --color-ink-faint: rgba(28, 28, 26, 0.5);
-  --color-steel: #83857d;
-  --color-steel-line: #868781;
+  /* Color — Royal Navy: one primary brand color, muted domain tints reserved
+     for small accents (header icon chip, tags, rail pill, tile fills) only.
+     Buttons/links/focus/nav stay primary navy everywhere, never recolored
+     per domain. */
+  --color-paper: #F5F6FA;
+  --color-paper-raised: #EAEDF5;
+  --color-ink: #0B1330;
+  --color-ink-soft: rgba(11, 19, 48, 0.62);
+  --color-ink-faint: rgba(11, 19, 48, 0.5);
+  --color-steel: #5B6270;
+  --color-steel-line: #D5D9E3;
+  --color-line-soft: #E6E8EF;
 
-  --color-marketplace: #c9861f;
-  --color-marketplace-ink: #7a5316;
-  --color-services: #1f6f72;
-  --color-jobs: #ab4c18;
-  --color-jobwork: #3c6e47;
-  --color-packersmovers: #2d5f8a;
-  --color-businessservices: #6b4a8a;
-  --color-investors: #8a2d4f;
+  --color-primary: #1E3A8A;
+  --color-primary-tint: #E6ECFA;
+  --color-primary-ink: #172F70;
 
-  --color-danger: #b3261e;
-  --color-positive: #3c6e47;
+  /* Marketplace has no distinct domain color of its own — it is primary navy. */
+  --color-marketplace: #1E3A8A;
+  --color-marketplace-tint: #E6ECFA;
+  --color-marketplace-ink: #172F70;
+  --color-services: #1F7A8C;
+  --color-services-tint: #E3F1F5;
+  --color-services-ink: #14505C;
+  --color-jobs: #4F46B5;
+  --color-jobs-tint: #ECEBF8;
+  --color-jobs-ink: #36307E;
+  --color-jobwork: #3F6A94;
+  --color-jobwork-tint: #E4ECF5;
+  --color-jobwork-ink: #2A4866;
+  /* Packers & movers shares the services teal by design. */
+  --color-packersmovers: #1F7A8C;
+  --color-packersmovers-tint: #E3F1F5;
+  --color-packersmovers-ink: #14505C;
+  --color-businessservices: #8A5A22;
+  --color-businessservices-tint: #F4EBD9;
+  --color-businessservices-ink: #4A3312;
+  --color-investors: #2D764C;
+  --color-investors-tint: #E1F4E9;
+  --color-investors-ink: #1C4A2F;
+
+  --color-danger: #9B1C1C;
+  --color-positive: #0B5F3B;
 
   /* RGB triplets, for rgba() blends that need an alpha the solid token can't express */
-  --color-paper-rgb: 240, 240, 235;
-  --color-ink-rgb: 28, 28, 26;
-  --color-danger-rgb: 179, 38, 30;
-  --color-positive-rgb: 60, 110, 71;
+  --color-paper-rgb: 245, 246, 250;
+  --color-ink-rgb: 11, 19, 48;
+  --color-danger-rgb: 155, 28, 28;
+  --color-positive-rgb: 11, 95, 59;
 
   /* Overlay surfaces */
-  --color-scrim: rgba(28, 28, 26, 0.5);
-  --color-scrim-subtle: rgba(28, 28, 26, 0.35);
+  --color-scrim: rgba(11, 19, 48, 0.52);
+  --color-scrim-subtle: rgba(11, 19, 48, 0.35);
   --color-shimmer: rgba(255, 255, 255, 0.55);
 
-  /* Typography */
-  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
-  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', 'SF Mono', 'Courier New', monospace;
+  /* Typography — one family throughout, weight carries the hierarchy */
+  --font-display: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Spacing */
+  /* Spacing — 4pt grid */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
@@ -44,9 +67,19 @@
   --spacing-xl: 32px;
 
   /* Shape */
-  --radius: 3px;
+  --radius: 12px;
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
   --tap-target: 44px;
-  --transition: 150ms ease;
+  --transition: 180ms cubic-bezier(.2, .8, .2, 1);
+
+  /* BottomNav's actual rendered height at mobile widths (6px top pad + 14px
+     bottom pad + 52px min-height item + border) — sticky bars below this
+     breakpoint must offset by this amount or they collide with BottomNav,
+     which is itself position:sticky;bottom:0 as an independent flex sibling. */
+  --bottomnav-height: 77px;
 }
 
 * {
@@ -81,24 +114,28 @@ body {
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 
-h1 { font-size: 36px; }
-h2 { font-size: 28px; }
-h3 { font-size: 22px; }
-h4 { font-size: 18px; }
-h5 { font-size: 16px; }
-h6 { font-size: 14px; }
+h1 { font-size: 28px; letter-spacing: -0.025em; }
+h2 { font-size: 18px; letter-spacing: -0.015em; line-height: 1.25; }
+h3 { font-size: 16px; }
+h4 { font-size: 15px; }
+h5 { font-size: 14px; }
+h6 { font-size: 12px; }
 
 /* Links */
 a {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary-ink);
 }
 
 /* Buttons */
@@ -120,23 +157,27 @@ button:disabled {
 /* Input Fields */
 input, textarea, select {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--color-ink);
-  background: var(--color-paper);
+  background: #fff;
   border: 1.5px solid var(--color-steel-line);
-  border-radius: var(--radius);
-  padding: 12px;
+  border-radius: var(--radius-sm);
+  padding: 0 16px;
+  min-height: 52px;
   width: 100%;
   outline: none;
-  transition: border-color var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 input::placeholder, textarea::placeholder {
-  color: var(--color-ink-faint);
+  color: var(--color-steel);
+  font-weight: 500;
 }
 
 input:focus, textarea:focus, select:focus {
-  border-color: var(--color-ink);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-tint);
 }
 
 input.input--mono, .input--mono input {
@@ -145,7 +186,31 @@ input.input--mono, .input--mono input {
 
 textarea {
   resize: vertical;
-  min-height: 100px;
+  min-height: 112px;
+  padding: 14px 16px;
+  line-height: 1.5;
+}
+
+select {
+  appearance: none;
+}
+
+/* Icon-prefixed input wrapper */
+.field__input-icon {
+  position: relative;
+}
+
+.field__input-icon svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-steel);
+  pointer-events: none;
+}
+
+.field__input-icon input {
+  padding-left: 46px;
 }
 
 /* Images */
@@ -165,111 +230,104 @@ ul, ol {
    ========================================================================== */
 
 .eyebrow {
-  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 .mono {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .divider {
   border: none;
-  border-top: 1px solid var(--color-steel-line);
+  border-top: 1px solid var(--color-line-soft);
 }
 
-/* Stamp badges — the app's status/intent motif, styled like an ink approval stamp */
+/* Stamp badges — the app's status/intent/domain pill motif */
 .stamp {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px;
-  border: 1.5px solid currentColor;
-  border-radius: 3px;
-  font-family: var(--font-mono);
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transform: rotate(-2deg);
+  font-weight: 800;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  line-height: 1.6;
+  line-height: 1;
+  background: var(--stamp-tint, var(--color-paper-raised));
+  color: var(--stamp-accent);
 }
 
-.stamp--ink { --stamp-accent: var(--color-ink); color: var(--stamp-accent); }
-.stamp--muted { --stamp-accent: var(--color-steel); color: var(--stamp-accent); }
-.stamp--marketplace { --stamp-accent: var(--color-marketplace-ink); color: var(--stamp-accent); }
-.stamp--services { --stamp-accent: var(--color-services); color: var(--stamp-accent); }
-.stamp--jobs { --stamp-accent: var(--color-jobs); color: var(--stamp-accent); }
-.stamp--jobwork { --stamp-accent: var(--color-jobwork); color: var(--stamp-accent); }
-.stamp--packersmovers { --stamp-accent: var(--color-packersmovers); color: var(--stamp-accent); }
-.stamp--businessservices { --stamp-accent: var(--color-businessservices); color: var(--stamp-accent); }
-.stamp--investors { --stamp-accent: var(--color-investors); color: var(--stamp-accent); }
-.stamp--danger { --stamp-accent: var(--color-danger); color: var(--stamp-accent); }
-.stamp--positive { --stamp-accent: var(--color-positive); color: var(--stamp-accent); }
+.stamp--ink { --stamp-accent: var(--color-ink); --stamp-tint: var(--color-paper-raised); }
+.stamp--muted { --stamp-accent: var(--color-steel); --stamp-tint: var(--color-paper-raised); }
+.stamp--marketplace { --stamp-accent: var(--color-marketplace-ink); --stamp-tint: var(--color-marketplace-tint); }
+.stamp--services { --stamp-accent: var(--color-services-ink); --stamp-tint: var(--color-services-tint); }
+.stamp--jobs { --stamp-accent: var(--color-jobs-ink); --stamp-tint: var(--color-jobs-tint); }
+.stamp--jobwork { --stamp-accent: var(--color-jobwork-ink); --stamp-tint: var(--color-jobwork-tint); }
+.stamp--packersmovers { --stamp-accent: var(--color-packersmovers-ink); --stamp-tint: var(--color-packersmovers-tint); }
+.stamp--businessservices { --stamp-accent: var(--color-businessservices-ink); --stamp-tint: var(--color-businessservices-tint); }
+.stamp--investors { --stamp-accent: var(--color-investors-ink); --stamp-tint: var(--color-investors-tint); }
+.stamp--danger { --stamp-accent: var(--color-danger); --stamp-tint: rgba(var(--color-danger-rgb), 0.12); }
+.stamp--positive { --stamp-accent: var(--color-positive); --stamp-tint: rgba(var(--color-positive-rgb), 0.12); }
 
 .stamp--solid {
   background: var(--stamp-accent);
-  border-color: var(--stamp-accent);
-  color: var(--color-paper);
+  color: #fff;
 }
 
-/* Buttons */
+/* Buttons — always filled, no hover-invert; weight carries the hierarchy */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 22px;
+  padding: 0 22px;
   min-height: var(--tap-target);
-  border: 1.5px solid var(--color-ink);
-  border-radius: var(--radius);
+  height: 50px;
+  border: none;
+  border-radius: var(--radius-md);
   font-family: var(--font-body);
   font-size: 15px;
-  font-weight: 600;
-  background: transparent;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  background: #fff;
   color: var(--color-ink);
-  transition: background-color var(--transition), color var(--transition), opacity var(--transition), border-color var(--transition);
+  box-shadow: inset 0 0 0 1.5px var(--color-steel-line);
+  white-space: nowrap;
+  transition: background-color var(--transition), color var(--transition), opacity var(--transition), box-shadow var(--transition);
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  opacity: 0.9;
 }
 
 .btn--primary {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.btn--primary:hover:not(:disabled) {
-  opacity: 0.85;
-  background: var(--color-ink);
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: none;
 }
 
 .btn--ghost {
-  border-color: var(--color-steel-line);
+  background: #fff;
   color: var(--color-ink);
-}
-
-.btn--ghost:hover:not(:disabled) {
-  background: var(--color-paper-raised);
-  color: var(--color-ink);
-  border-color: var(--color-steel-line);
+  box-shadow: inset 0 0 0 1.5px var(--color-steel-line);
 }
 
 .btn--danger {
-  border-color: var(--color-danger);
+  background: rgba(var(--color-danger-rgb), 0.12);
   color: var(--color-danger);
-}
-
-.btn--danger:hover:not(:disabled) {
-  background: var(--color-danger);
-  color: var(--color-paper);
+  box-shadow: none;
 }
 
 .btn--block {
@@ -277,9 +335,11 @@ ul, ol {
 }
 
 .btn--sm {
-  padding: 8px 14px;
-  min-height: 36px;
-  font-size: 13px;
+  padding: 0 16px;
+  height: 40px;
+  min-height: 40px;
+  font-size: 14px;
+  border-radius: var(--radius-sm);
 }
 
 /* Form field wrapper */
@@ -290,12 +350,9 @@ ul, ol {
 }
 
 .field__label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
 }
 
 .field__row {
@@ -306,7 +363,7 @@ ul, ol {
 
 .field__hint {
   font-size: 13px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 .field__error {
@@ -317,20 +374,329 @@ ul, ol {
 /* Banner (error/empty states) */
 .banner {
   padding: var(--spacing-md);
-  border: 1.5px solid var(--color-danger);
-  border-radius: var(--radius);
+  border: none;
+  border-radius: var(--radius-lg);
   color: var(--color-danger);
   font-size: 14px;
-  background: rgba(var(--color-danger-rgb), 0.06);
+  background: rgba(var(--color-danger-rgb), 0.08);
 }
 
 .banner--positive {
-  border-color: var(--color-positive);
   color: var(--color-positive);
-  background: rgba(var(--color-positive-rgb), 0.07);
+  background: rgba(var(--color-positive-rgb), 0.08);
+}
+
+/* Card */
+.card {
+  background: #fff;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
+}
+
+/* Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--color-steel-line);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.chip--on {
+  background: var(--color-ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+.chip--active {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: none;
+}
+
+.chip--tint {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-ink);
+  box-shadow: none;
+}
+
+/* Tags — same pill shape as .stamp, for inline status/intent labels */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  background: var(--color-primary-tint);
+  color: var(--color-primary-ink);
+}
+
+.tag--neutral { background: var(--color-paper-raised); color: var(--color-steel); }
+.tag--positive { background: rgba(var(--color-positive-rgb), 0.12); color: var(--color-positive); }
+.tag--warning { background: #FFF0D1; color: #7A4A00; }
+.tag--danger { background: rgba(var(--color-danger-rgb), 0.12); color: var(--color-danger); }
+.tag--solid { background: var(--color-ink); color: #fff; }
+
+/* Segmented control */
+.seg {
+  display: flex;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+  gap: 4px;
+}
+
+.seg__item {
+  flex: 1;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-steel);
+}
+
+.seg__item--on {
+  background: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 1px 3px rgba(11, 19, 48, 0.14);
+}
+
+/* Note — icon chip + two-line text callout, used for tips/hints on forms */
+.note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-tint);
+}
+
+.note--warning {
+  background: #FFF4DB;
+}
+
+.note__icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: var(--color-primary-ink);
+}
+
+.note__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.note__body {
+  font-size: 13px;
+  color: var(--color-ink-soft);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+/* Switch — pill toggle, visual only; wire onto the same checked/onChange a checkbox would use */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--color-steel-line);
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color var(--transition);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.25);
+  transition: left var(--transition);
+}
+
+.switch--on {
+  background: var(--color-primary);
+}
+
+.switch--on::after {
+  left: 23px;
+}
+
+/* Checklist — checkmark list, used on detail pages */
+.checklist {
+  display: flex;
+  flex-direction: column;
+}
+
+.checklist li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  padding: 6px 0;
+  color: var(--color-ink);
+}
+
+.checklist li svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
+  margin-top: 1px;
+  stroke-width: 2.6;
+  flex-shrink: 0;
+}
+
+/* Key-value grid — 2-col bordered grid of label/value cells */
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--color-line-soft);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.kv-grid__item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  background: #fff;
+}
+
+.kv-grid__item dt {
+  font-size: 12px;
+  color: var(--color-steel);
+}
+
+.kv-grid__item dd {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Sticky bottom action bar — pin to the bottom of a scrolling screen without
+   colliding with BottomNav's own position:sticky;bottom:0 at mobile widths. */
+.sticky-bar {
+  position: sticky;
+  bottom: var(--bottomnav-height);
+  z-index: 5;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #fff;
+  border-top: 1px solid var(--color-line-soft);
+  box-shadow: 0 -4px 16px rgba(11, 19, 48, 0.06);
+}
+
+@media (min-width: 768px) {
+  .sticky-bar {
+    bottom: 0;
+  }
+}
+
+/* Plain header bar + circular icon button — for screens outside the main
+   app shell (no TopBar/BottomNav), e.g. auth pages. */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  min-height: 60px;
+  flex-shrink: 0;
+}
+
+.ib {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid var(--color-line-soft);
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+
+.ib__pip {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  border: 2px solid #fff;
+}
+
+/* Brand mark */
+.logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--color-primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  flex-shrink: 0;
 }
 
 /* Utility Classes */
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.g8 {
+  gap: 8px;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

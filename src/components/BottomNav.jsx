@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import './BottomNav.css'
 
-const TABS = [
+const LEFT_TABS = [
   {
     to: '/',
     label: 'Home',
@@ -17,13 +17,14 @@ const TABS = [
     label: 'Explore',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
+        <circle cx="12" cy="12" r="9" />
+        <path d="M15.5 8.5l-2 5-5 2 2-5z" />
       </svg>
     )
-  },
+  }
+]
+
+const RIGHT_TABS = [
   {
     to: '/enquiries',
     label: 'Enquiries',
@@ -45,20 +46,24 @@ const TABS = [
   }
 ]
 
+function NavTab({ tab }) {
+  return (
+    <NavLink
+      to={tab.to}
+      end={tab.to === '/'}
+      className={({ isActive }) => `bottomnav__item${isActive ? ' bottomnav__item--active' : ''}`}
+    >
+      <span className="bottomnav__icon">{tab.icon}</span>
+      <span className="bottomnav__label">{tab.label}</span>
+    </NavLink>
+  )
+}
+
 function BottomNav() {
   return (
     <nav className="bottomnav">
-      {TABS.map(tab => (
-        <NavLink
-          key={tab.to}
-          to={tab.to}
-          end={tab.to === '/'}
-          className={({ isActive }) => `bottomnav__item${isActive ? ' bottomnav__item--active' : ''}`}
-        >
-          <span className="bottomnav__icon">{tab.icon}</span>
-          <span className="bottomnav__label">{tab.label}</span>
-        </NavLink>
-      ))}
+      {LEFT_TABS.map(tab => <NavTab key={tab.to} tab={tab} />)}
+      {RIGHT_TABS.map(tab => <NavTab key={tab.to} tab={tab} />)}
     </nav>
   )
 }

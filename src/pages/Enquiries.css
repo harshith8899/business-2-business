@@ -15,7 +15,7 @@
 }
 
 .enquiries__sidebar-header {
-  border-bottom: 1.5px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-line-soft);
   padding: var(--spacing-md) var(--spacing-md) 0;
 }
 
@@ -26,29 +26,26 @@
 
 .enquiries__tabs {
   display: flex;
-  gap: var(--spacing-md);
+  gap: var(--spacing-lg);
 }
 
 .enquiries__tab {
   padding: var(--spacing-sm) 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-steel);
   border-bottom: 2px solid transparent;
 }
 
 .enquiries__tab--active {
   color: var(--color-ink);
-  border-bottom-color: var(--color-ink);
+  border-bottom-color: var(--color-primary);
 }
 
 .enquiries__state {
   padding: var(--spacing-xl) var(--spacing-md);
   text-align: center;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
@@ -65,7 +62,7 @@
   align-items: flex-start;
   gap: var(--spacing-sm);
   padding: var(--spacing-md);
-  border-bottom: 1px solid var(--color-steel-line);
+  border-bottom: 1px solid var(--color-line-soft);
   width: 100%;
   text-align: left;
   position: relative;
@@ -90,19 +87,19 @@
 }
 
 .enquiry-item__name {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 14px;
 }
 
 .enquiry-item__time {
   font-size: 11px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 .enquiry-item__listing {
   font-size: 12px;
-  font-weight: 600;
-  color: var(--color-marketplace-ink);
+  font-weight: 700;
+  color: var(--color-primary-ink);
   margin-bottom: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -111,7 +108,7 @@
 
 .enquiry-item__preview {
   font-size: 13px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -121,7 +118,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--color-marketplace);
+  background: var(--color-primary);
   flex-shrink: 0;
   margin-top: 6px;
 }
@@ -140,7 +137,7 @@
 
 .enquiries__header {
   padding: var(--spacing-md);
-  border-bottom: 1.5px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-line-soft);
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
@@ -159,14 +156,13 @@
 
 .enquiries__header-title {
   font-size: 17px;
-  text-transform: none;
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .enquiries__header-subtitle {
   font-size: 13px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   margin-top: 2px;
 }
 
@@ -181,12 +177,11 @@
 }
 
 .enquiries__detail-label {
-  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   margin-bottom: var(--spacing-sm);
 }
 
@@ -198,7 +193,7 @@
 
 .enquiries__detail-meta {
   font-size: 12px;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 .enquiries__empty {
@@ -206,7 +201,7 @@
   display: none;
   align-items: center;
   justify-content: center;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
 }
 
 @media (min-width: 768px) {
@@ -214,7 +209,7 @@
   .enquiries--detail-open .enquiries__sidebar {
     display: flex;
     width: 340px;
-    border-right: 1.5px solid var(--color-ink);
+    border-right: 1px solid var(--color-line-soft);
     flex-shrink: 0;
   }
 

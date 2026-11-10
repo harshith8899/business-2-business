@@ -12,7 +12,7 @@
   align-items: center;
   gap: 10px;
   padding: max(var(--spacing-sm), env(safe-area-inset-top)) var(--spacing-md) var(--spacing-sm);
-  border-bottom: 1px solid var(--color-steel-line);
+  border-bottom: 1px solid var(--color-line-soft);
   flex-shrink: 0;
 }
 
@@ -43,7 +43,7 @@
 .search-overlay__loading {
   padding: var(--spacing-lg) var(--spacing-sm);
   text-align: center;
-  color: var(--color-ink-soft);
+  color: var(--color-steel);
   font-size: 14px;
 }
 
@@ -63,28 +63,27 @@
 }
 
 .search-overlay__card {
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-steel-line);
-  border-radius: var(--radius);
+  background: #fff;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   cursor: pointer;
   text-align: left;
-  transition: box-shadow var(--transition);
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
+  transition: box-shadow var(--transition), transform var(--transition);
 }
 
 @media (hover: hover) {
   .search-overlay__card:hover {
-    box-shadow: 2px 2px 0 var(--color-ink);
+    box-shadow: 0 6px 16px rgba(11, 19, 48, 0.1);
+    transform: translateY(-1px);
   }
 }
 
 .search-overlay__see-all {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--color-ink-soft);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  padding: 4px 0;
+  font-weight: 700;
+  color: var(--color-primary-ink);
 }
 
 @media (min-width: 640px) {
