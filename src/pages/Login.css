@@ -104,6 +104,12 @@
   padding: 0 20px 24px;
 }
 
+/* Auth screens render outside the main app shell (no BottomNav), so the
+   shared .sticky-bar's reserved bottom offset for BottomNav doesn't apply. */
+.auth-page .sticky-bar {
+  bottom: 0;
+}
+
 .auth-register__terms {
   display: flex;
   align-items: flex-start;
@@ -116,10 +122,12 @@
   position: relative;
   width: 22px;
   height: 22px;
+  min-height: 0;
+  padding: 0;
+  margin: 1px 0 0;
   border-radius: 6px;
   border: 1.5px solid var(--color-steel-line);
   flex-shrink: 0;
-  margin-top: 1px;
   cursor: pointer;
 }
 

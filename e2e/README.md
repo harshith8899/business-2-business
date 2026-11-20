@@ -34,7 +34,7 @@ npm run test:e2e:ui    # interactive UI mode
 ```
 
 The Playwright config starts `npm run dev` automatically if nothing is already listening on
-`http://localhost:3000/b2b/`.
+`http://localhost:3000/`.
 
 ## CI
 

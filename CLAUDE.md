@@ -76,8 +76,8 @@ README.md is stale (describes an old mock/demo version of the app) — treat DAT
 
 ## PWA / Deployment
 
-- The application is deployed under the GitHub Pages base path `/b2b/`.
-- Changes to routing, Vite configuration, PWA configuration, or deployment workflows must preserve GitHub Pages deployment.
+- The application is deployed on Vercel only. GitHub Pages hosting has been removed; do not reintroduce a GitHub Pages base path, `gh-pages` deploy workflow, or related scripts.
+- Changes to routing, Vite configuration, PWA configuration, or deployment workflows must preserve the Vercel deployment.
 
 ## Security
 

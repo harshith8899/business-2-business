@@ -80,34 +80,9 @@ npm run build
 
 The build output will be in the `dist/` directory.
 
-### Deploying to GitHub Pages
+### Deployment
 
-#### Method 1: Automatic Deployment (Recommended)
-
-The project includes a GitHub Actions workflow that automatically deploys to GitHub Pages when you push to the `main` branch.
-
-**Setup Steps:**
-
-1. Go to your GitHub repository settings
-2. Navigate to **Settings** → **Pages**
-3. Under **Source**, select **GitHub Actions**
-4. Push your code to the `main` branch
-5. The workflow will automatically build and deploy your app
-6. Your app will be available at: `https://<username>.github.io/practice/`
-
-#### Method 2: Manual Deployment
-
-```bash
-npm run deploy
-```
-
-This will build the app and deploy it to the `gh-pages` branch.
-
-**Important:** Make sure to update the `base` property in `vite.config.js` to match your repository name:
-
-```javascript
-base: '/b2b/',  // Change this if your repo name is different
-```
+The app is deployed on Vercel. Pushes that Vercel is configured to track are built and deployed automatically; no separate deploy script or workflow is needed.
 
 ### Demo Accounts
 

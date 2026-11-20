@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3000/b2b/',
+    baseURL: 'http://localhost:3000/',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     viewport: { width: 390, height: 844 },
@@ -20,7 +20,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:3000/b2b/',
+    url: 'http://localhost:3000/',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
