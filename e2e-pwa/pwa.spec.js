@@ -12,11 +12,11 @@ test.describe('PWA', () => {
     expect(hasActiveWorker).toBe(true)
   })
 
-  test('serves a web app manifest linked with the /b2b/ base path', async ({ page }) => {
+  test('serves a web app manifest linked with the root base path', async ({ page }) => {
     await page.goto('/')
 
     const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href')
-    expect(manifestHref).toBe('/b2b/manifest.webmanifest')
+    expect(manifestHref).toBe('/manifest.webmanifest')
 
     const response = await page.request.get(new URL(manifestHref, page.url()).toString())
     expect(response.ok()).toBe(true)
