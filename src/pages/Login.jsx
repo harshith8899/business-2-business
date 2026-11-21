@@ -121,6 +121,9 @@ function Login() {
               />
             </div>
             {fieldErrors.password && <p className="field__error">{fieldErrors.password}</p>}
+            <button type="button" className="auth-sheet__forgot link" onClick={() => navigate('/forgot-password', { state: { email } })}>
+              Forgot password?
+            </button>
           </div>
 
           <button type="submit" className="btn btn--primary btn--block" disabled={loading}>
