@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import GoogleSignInButton from '../components/GoogleSignInButton'
 import './Login.css'
 
 const PILLS = [
@@ -126,6 +127,18 @@ function Login() {
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+
+        <div className="auth-sheet__divider">
+          <hr />
+          <span className="cap">or</span>
+          <hr />
+        </div>
+        <GoogleSignInButton onError={setError} />
+        <p className="auth-sheet__note">
+          New here? Continuing with Google creates your account and means you agree to the{' '}
+          <a href="#/terms" className="link" target="_blank" rel="noreferrer">Terms of Use</a> and{' '}
+          <a href="#/privacy" className="link" target="_blank" rel="noreferrer">Privacy Policy</a>.
+        </p>
 
         <div className="auth-sheet__divider">
           <hr />

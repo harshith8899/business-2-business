@@ -85,6 +85,14 @@
   gap: 16px;
 }
 
+.auth-sheet__note {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-steel);
+}
+
 .auth-sheet__divider {
   display: flex;
   align-items: center;

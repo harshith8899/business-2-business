@@ -104,6 +104,20 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Redirects the browser to Google; on return, supabase-js exchanges the
+  // `?code=` for a session and onAuthStateChange picks it up. New users get a
+  // profiles row from the handle_new_user trigger, same as email signup.
+  const loginWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/` }
+    })
+    if (error) {
+      console.error('Google sign-in error:', error)
+      throw error
+    }
+  }
+
   const logout = async () => {
     try {
       const { error } = await supabase.auth.signOut()
@@ -132,6 +146,7 @@ export function AuthProvider({ children }) {
     user,
     profile,
     login,
+    loginWithGoogle,
     register,
     logout,
     updateProfile,
