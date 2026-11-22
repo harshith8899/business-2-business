@@ -386,6 +386,15 @@ ul, ol {
   background: rgba(var(--color-positive-rgb), 0.08);
 }
 
+/* Section header: title left, "See all" link right */
+.sh {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 /* Card */
 .card {
   background: #fff;

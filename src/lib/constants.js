@@ -23,6 +23,14 @@ export const SECTION_LABELS = {
   PROPERTY: 'Property'
 }
 
+// Short names for tight spots like the Home domain strip tiles.
+export const SECTION_SHORT_LABELS = {
+  MACHINERY: 'Machinery',
+  TOOLS_ACCESSORIES: 'Tools',
+  SCRAP: 'Scrap',
+  PROPERTY: 'Property'
+}
+
 // Route segment appended after /marketplace for each section (Machinery keeps the bare path).
 export const SECTION_PATH = {
   MACHINERY: '',

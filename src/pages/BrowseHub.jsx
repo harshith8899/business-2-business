@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { DOMAINS } from '../lib/domains'
+import { DOMAINS, MARKETPLACE_SECTION_ICONS } from '../lib/domains'
 import { SECTIONS, SECTION_LABELS, SECTION_PATH } from '../lib/constants'
 import SearchOverlay from '../components/SearchOverlay'
 import './BrowseHub.css'
@@ -96,7 +96,7 @@ function RAIL(logout, navigate) {
       code: DOMAINS.marketplace.code,
       label: SECTION_LABELS[section],
       accent: DOMAINS.marketplace.accent,
-      icon: DOMAINS.marketplace.icon,
+      icon: MARKETPLACE_SECTION_ICONS[section],
       groups: [
         {
           question: 'Looking to buy?',
@@ -316,11 +316,29 @@ function RAIL(logout, navigate) {
 function BrowseHub() {
   const navigate = useNavigate()
   const { logout } = useAuth()
-  const [active, setActive] = useState({ key: 'top', idx: 0, dy: 1, flow: 'fa' })
+  const location = useLocation()
   const [searchOpen, setSearchOpen] = useState(false)
 
   const rail = RAIL(logout, navigate)
+
+  // Home's "Explore domains" strip links here with { state: { domain, section } }
+  // to open that panel directly. Marketplace without a section opens its first one.
+  const [active, setActive] = useState(() => {
+    const { domain, section } = location.state || {}
+    const key = domain === 'marketplace' ? `marketplace-${section || SECTIONS[0]}` : domain
+    const idx = rail.findIndex(section => section.key === key)
+    return idx >= 0
+      ? { key, idx, dy: 1, flow: 'fa' }
+      : { key: 'top', idx: 0, dy: 1, flow: 'fa' }
+  })
   const activeSection = rail.find(section => section.key === active.key)
+  const railRef = useRef(null)
+
+  // When arriving pre-selected (from Home), make sure that rail item is visible.
+  useEffect(() => {
+    if (!location.state?.domain) return
+    railRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleRailClick = (key) => {
     const idx = rail.findIndex(section => section.key === key)
@@ -381,7 +399,7 @@ function BrowseHub() {
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
 
       <div className="browse-hub">
-      <nav className="browse-hub__rail" style={{ '--i': active.idx }}>
+      <nav ref={railRef} className="browse-hub__rail" style={{ '--i': active.idx }}>
         <i className="browse-hub__rail-pill" style={{ '--accent': `var(--color-${activeSection.accent === 'ink' ? 'primary' : activeSection.accent})` }} />
         {rail.map(section => (
           <button
