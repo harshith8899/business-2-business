@@ -1,6 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import MarketplaceGrid from '../components/MarketplaceGrid'
-import SectionSwitcher from '../components/SectionSwitcher'
 import { SECTION_LABELS, SECTION_PATH } from '../../../lib/constants'
 import '../../../pages/Browse.css'
 
@@ -26,8 +25,6 @@ function Browse({ section = 'MACHINERY' }) {
             +
           </button>
         </div>
-
-        <SectionSwitcher section={section} />
       </div>
 
       <MarketplaceGrid key={section} section={section} intent="SELL" initialSearch={searchParams.get('search') || ''} />

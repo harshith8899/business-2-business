@@ -93,7 +93,6 @@ function EditFundingRequirement() {
           copy={{ ...FUNDING_COPY, intro: undefined, savingLabel: 'Saving…' }}
           initialValues={initialValues}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(`/investors/requirements/${id}`)}
           submitLabel="Save changes"
           saving={saving}
           error={error}

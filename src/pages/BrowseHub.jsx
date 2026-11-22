@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { DOMAINS } from '../lib/domains'
+import { DOMAINS, MARKETPLACE_SECTION_ICONS } from '../lib/domains'
 import { SECTIONS, SECTION_LABELS, SECTION_PATH } from '../lib/constants'
 import SearchOverlay from '../components/SearchOverlay'
 import './BrowseHub.css'
@@ -28,6 +28,11 @@ const ICONS = {
   inbox: (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  ),
+  star: (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" aria-hidden="true">
+      <path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" />
     </svg>
   ),
   badge: (
@@ -96,7 +101,7 @@ function RAIL(logout, navigate) {
       code: DOMAINS.marketplace.code,
       label: SECTION_LABELS[section],
       accent: DOMAINS.marketplace.accent,
-      icon: DOMAINS.marketplace.icon,
+      icon: MARKETPLACE_SECTION_ICONS[section],
       groups: [
         {
           question: 'Looking to buy?',
@@ -129,7 +134,8 @@ function RAIL(logout, navigate) {
         { label: 'Find a provider', icon: ICONS.browse, to: '/services' },
         { label: 'Browse jobs', icon: ICONS.browse, to: '/jobs' },
         { label: 'Find a vendor', icon: ICONS.browse, to: '/job-work' },
-        { label: 'Find a mover', icon: ICONS.browse, to: '/packers-movers' }
+        { label: 'Find a mover', icon: ICONS.browse, to: '/packers-movers' },
+        { label: 'Featured listings', icon: ICONS.star, to: '/marketplace/featured', featured: true }
       ]
     },
     ...marketplaceRailItems,
@@ -316,11 +322,31 @@ function RAIL(logout, navigate) {
 function BrowseHub() {
   const navigate = useNavigate()
   const { logout } = useAuth()
-  const [active, setActive] = useState({ key: 'top', idx: 0, dy: 1, flow: 'fa' })
+  const location = useLocation()
   const [searchOpen, setSearchOpen] = useState(false)
 
   const rail = RAIL(logout, navigate)
+
+  // Home's "Explore domains" strip links here with { state: { domain, section } }
+  // to open that panel directly. Marketplace without a section opens its first one.
+  // `railKey` is written back into this history entry on every rail tap, so
+  // returning here with Back reopens the panel the user left from.
+  const [active, setActive] = useState(() => {
+    const { domain, section, railKey } = location.state || {}
+    const key = railKey || (domain === 'marketplace' ? `marketplace-${section || SECTIONS[0]}` : domain)
+    const idx = rail.findIndex(section => section.key === key)
+    return idx >= 0
+      ? { key, idx, dy: 1, flow: 'fa' }
+      : { key: 'top', idx: 0, dy: 1, flow: 'fa' }
+  })
   const activeSection = rail.find(section => section.key === active.key)
+  const railRef = useRef(null)
+
+  // When arriving pre-selected (from Home or via Back), make sure that rail item is visible.
+  useEffect(() => {
+    if (active.key === 'top') return
+    railRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleRailClick = (key) => {
     const idx = rail.findIndex(section => section.key === key)
@@ -330,6 +356,7 @@ function BrowseHub() {
       dy: idx >= prev.idx ? 1 : -1,
       flow: prev.flow === 'fa' ? 'fb' : 'fa'
     }))
+    navigate(location.pathname, { replace: true, state: { railKey: key } })
   }
 
   const handleTile = (tile) => {
@@ -381,7 +408,7 @@ function BrowseHub() {
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
 
       <div className="browse-hub">
-      <nav className="browse-hub__rail" style={{ '--i': active.idx }}>
+      <nav ref={railRef} className="browse-hub__rail" style={{ '--i': active.idx }}>
         <i className="browse-hub__rail-pill" style={{ '--accent': `var(--color-${activeSection.accent === 'ink' ? 'primary' : activeSection.accent})` }} />
         {rail.map(section => (
           <button
@@ -427,11 +454,18 @@ function BrowseHub() {
             {activeSection.tiles.map((tile, tileIndex) => (
               <button
                 key={tile.label}
-                className={tile.placeholder ? 'browse-hub__tile browse-hub__tile--placeholder' : tileClassName(0, tileIndex, tileIndex, activeSection.tiles.length)}
+                className={
+                  tile.placeholder ? 'browse-hub__tile browse-hub__tile--placeholder'
+                    : tile.featured ? 'browse-hub__tile browse-hub__tile--wide browse-hub__tile--featured'
+                      : tileClassName(0, tileIndex, tileIndex, activeSection.tiles.length)
+                }
                 onClick={() => handleTile(tile)}
               >
                 <span className="browse-hub__tile-icon">{tile.icon}</span>
-                <span className="browse-hub__tile-label">{tile.label}</span>
+                <span className="browse-hub__tile-label">
+                  {tile.label}
+                  {tile.featured && <span className="stamp stamp--marketplace browse-hub__tile-stamp">Sponsored</span>}
+                </span>
               </button>
             ))}
           </div>

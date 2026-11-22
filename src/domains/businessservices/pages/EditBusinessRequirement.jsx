@@ -94,7 +94,6 @@ function EditBusinessRequirement() {
           copy={{ ...REQUIREMENT_COPY, intro: undefined, savingLabel: 'Saving…' }}
           initialValues={initialValues}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(`/business-services/requirements/${id}`)}
           submitLabel="Save changes"
           saving={saving}
           error={error}

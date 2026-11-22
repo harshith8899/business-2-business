@@ -69,7 +69,6 @@ function Post({ section = 'MACHINERY' }) {
           intent="SELL"
           copy={SELL_COPY}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(-1)}
           submitLabel="Post listing"
           saving={saving}
           error={error}

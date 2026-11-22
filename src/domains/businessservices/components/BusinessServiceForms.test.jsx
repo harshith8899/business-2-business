@@ -20,7 +20,6 @@ describe('BusinessServiceCapabilityForm', () => {
         copy={CAPABILITY_COPY}
         submitLabel="Create profile"
         onSubmit={onSubmit}
-        onCancel={vi.fn()}
         saving={false}
         error={null}
         {...props}
@@ -79,7 +78,6 @@ describe('BusinessServiceRequirementForm', () => {
         copy={REQUIREMENT_COPY}
         submitLabel="Post requirement"
         onSubmit={onSubmit}
-        onCancel={vi.fn()}
         saving={false}
         error={null}
       />

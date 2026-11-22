@@ -298,6 +298,57 @@
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
+/* Featured listings — a highlight, not a headline: outlined white tile with a
+   soft primary wash, a stamp, and an occasional light sheen. Always last + wide. */
+.browse-hub__tile--featured {
+  --accent: var(--color-primary);
+  background: linear-gradient(100deg, #fff 45%, var(--color-primary-tint));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.browse-hub__tile--featured .browse-hub__tile-icon svg {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.browse-hub__tile--featured .browse-hub__tile-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: calc(100% - 32px);
+  white-space: nowrap;
+}
+
+.browse-hub__tile-stamp {
+  display: flex;
+  width: fit-content;
+  height: 20px;
+  padding: 0 8px;
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.browse-hub__tile--featured::after {
+  width: 40%;
+  height: 100%;
+  left: -50%;
+  top: 0;
+  bottom: auto;
+  border-radius: 0;
+  background: linear-gradient(100deg, transparent, var(--color-shimmer), transparent);
+  animation: browse-hub-tile-sheen 6s ease-in-out infinite;
+}
+
+@keyframes browse-hub-tile-sheen {
+  0%, 70% { transform: translateX(0); }
+  100% { transform: translateX(400%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browse-hub__tile--featured::after { animation: none; display: none; }
+}
+
 @keyframes browse-hub-tile-drift-a {
   0%, 100% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(-7px, 8px) scale(1.1); }

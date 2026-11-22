@@ -4,7 +4,7 @@ import { CONDITIONS, CONDITION_LABELS, WEIGHT_UNITS, WEIGHT_UNIT_LABELS, SCRAP_M
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES, getListingImageUrl } from '../api/listingImages'
 import '../../../components/EntityForm.css'
 import LocationFields from '../../../components/LocationFields'
-import { loadDraft, saveDraft, clearDraft } from '../../../lib/formDraft'
+import { loadDraft, saveDraft } from '../../../lib/formDraft'
 
 const MAX_PHOTOS = 6
 
@@ -98,7 +98,7 @@ function propertyCopy(copy, intent, dealType) {
   }
 }
 
-function ListingForm({ section = 'MACHINERY', intent, copy: baseCopy, initialValues, existingImages, onSubmit, onCancel, submitLabel, saving, error }) {
+function ListingForm({ section = 'MACHINERY', intent, copy: baseCopy, initialValues, existingImages, onSubmit, submitLabel, saving, error }) {
   // Editing an existing listing already has server-loaded initialValues — only
   // a fresh "post new" flow (no initialValues) should save/restore a draft.
   const isNewEntry = !initialValues
@@ -659,14 +659,6 @@ function ListingForm({ section = 'MACHINERY', intent, copy: baseCopy, initialVal
       />
 
       <div className="entity-form__actions">
-        <button
-          type="button"
-          className="btn btn--ghost btn--block"
-          onClick={() => { if (isNewEntry) clearDraft(draftKey); onCancel() }}
-          disabled={saving}
-        >
-          Cancel
-        </button>
         <button type="submit" className="btn btn--primary btn--block" disabled={saving}>
           {saving ? copy.savingLabel : submitLabel}
         </button>
