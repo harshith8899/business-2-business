@@ -134,7 +134,6 @@ function EditListing() {
           initialValues={initialValues}
           existingImages={listing.listing_images}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(`/marketplace/${id}`)}
           submitLabel="Save changes"
           saving={saving}
           error={error}

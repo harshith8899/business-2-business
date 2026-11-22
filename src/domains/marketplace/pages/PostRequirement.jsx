@@ -62,7 +62,6 @@ function PostRequirement({ section = 'MACHINERY' }) {
           intent="REQUIREMENT"
           copy={REQUIREMENT_COPY}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(-1)}
           submitLabel="Post requirement"
           saving={saving}
           error={error}

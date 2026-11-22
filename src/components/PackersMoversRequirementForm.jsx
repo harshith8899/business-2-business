@@ -8,7 +8,7 @@ import {
   PACKERS_MOVERS_URGENCIES,
   PACKERS_MOVERS_URGENCY_LABELS
 } from '../lib/constants'
-import { loadDraft, saveDraft, clearDraft } from '../lib/formDraft'
+import { loadDraft, saveDraft } from '../lib/formDraft'
 import './EntityForm.css'
 
 const EMPTY_FORM = {
@@ -43,7 +43,7 @@ export function packersMoversDraftKey(requestType) {
   return `draft:packersmovers:${requestType}`
 }
 
-function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
+function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubmit, submitLabel, saving, error }) {
   const isNewEntry = !initialValues
   const draftKey = packersMoversDraftKey(requestType)
 
@@ -249,14 +249,6 @@ function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubm
       </div>
 
       <div className="entity-form__actions entity-form__actions--divided">
-        <button
-          type="button"
-          className="btn btn--ghost btn--block"
-          onClick={() => { if (isNewEntry) clearDraft(draftKey); onCancel() }}
-          disabled={saving}
-        >
-          Cancel
-        </button>
         <button type="submit" className="btn btn--primary btn--block" disabled={saving}>
           {saving ? (copy.savingLabel || 'Saving…') : submitLabel}
         </button>

@@ -102,7 +102,6 @@ function EditJobWorkRequirement() {
           copy={COPY}
           initialValues={initialValues}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(`/job-work/requirements/${id}`)}
           submitLabel="Save changes"
           saving={saving}
           error={error}

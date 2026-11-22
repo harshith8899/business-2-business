@@ -11,7 +11,7 @@ const EMPTY_FORM = {
   state: ''
 }
 
-function EntityRequirementForm({ categoryRequired = true, copy, initialValues, onSubmit, onCancel, submitLabel, saving, error, extraFields }) {
+function EntityRequirementForm({ categoryRequired = true, copy, initialValues, onSubmit, submitLabel, saving, error, extraFields }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
   const [titleError, setTitleError] = useState('')
 
@@ -96,9 +96,6 @@ function EntityRequirementForm({ categoryRequired = true, copy, initialValues, o
       />
 
       <div className="entity-form__actions">
-        <button type="button" className="btn btn--ghost btn--block" onClick={onCancel} disabled={saving}>
-          Cancel
-        </button>
         <button type="submit" className="btn btn--primary btn--block" disabled={saving}>
           {saving ? (copy.savingLabel || 'Saving…') : submitLabel}
         </button>

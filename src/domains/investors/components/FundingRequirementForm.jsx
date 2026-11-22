@@ -25,7 +25,7 @@ export const FUNDING_COPY = {
  * rather than a reuse of EntityRequirementForm, which is built around a
  * required machine category.
  */
-function FundingRequirementForm({ copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
+function FundingRequirementForm({ copy, initialValues, onSubmit, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
   const [fieldErrors, setFieldErrors] = useState({})
 
@@ -112,9 +112,6 @@ function FundingRequirementForm({ copy, initialValues, onSubmit, onCancel, submi
       <p className="entity-form__intro">{INVESTORS_DISCLAIMER}</p>
 
       <div className="entity-form__actions">
-        <button type="button" className="btn btn--ghost btn--block" onClick={onCancel} disabled={saving}>
-          Cancel
-        </button>
         <button type="submit" className="btn btn--primary btn--block" disabled={saving}>
           {saving ? (copy.savingLabel || 'Saving…') : submitLabel}
         </button>

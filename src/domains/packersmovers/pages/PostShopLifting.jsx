@@ -47,7 +47,6 @@ function PostShopLifting() {
           requestType="SHOP_LIFTING"
           copy={COPY}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(-1)}
           submitLabel="Post requirement"
           saving={saving}
           error={error}

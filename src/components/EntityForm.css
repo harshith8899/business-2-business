@@ -172,19 +172,6 @@
   display: flex;
   gap: var(--spacing-md);
   margin-top: var(--spacing-xl);
-  position: sticky;
-  bottom: var(--bottomnav-height);
-  z-index: 5;
-  padding: 12px 0;
-  background: #fff;
-  border-top: 1px solid var(--color-line-soft);
-  box-shadow: 0 -4px 16px rgba(11, 19, 48, 0.06);
-}
-
-@media (min-width: 768px) {
-  .entity-form__actions {
-    bottom: 0;
-  }
 }
 
 .entity-form__actions--divided {

@@ -25,7 +25,7 @@ export const REQUIREMENT_COPY = {
  * domain rather than a reuse of EntityRequirementForm, which is built around
  * a required machine category.
  */
-function BusinessServiceRequirementForm({ copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
+function BusinessServiceRequirementForm({ copy, initialValues, onSubmit, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
   const [fieldErrors, setFieldErrors] = useState({})
 
@@ -125,9 +125,6 @@ function BusinessServiceRequirementForm({ copy, initialValues, onSubmit, onCance
       </div>
 
       <div className="entity-form__actions">
-        <button type="button" className="btn btn--ghost btn--block" onClick={onCancel} disabled={saving}>
-          Cancel
-        </button>
         <button type="submit" className="btn btn--primary btn--block" disabled={saving}>
           {saving ? (copy.savingLabel || 'Saving…') : submitLabel}
         </button>
