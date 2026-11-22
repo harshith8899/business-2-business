@@ -13,6 +13,7 @@ import Post from './domains/marketplace/pages/Post'
 import PostRequirement from './domains/marketplace/pages/PostRequirement'
 import EditListing from './domains/marketplace/pages/EditListing'
 import SellDone from './domains/marketplace/pages/SellDone'
+import Featured from './domains/marketplace/pages/Featured'
 import Categories from './domains/marketplace/pages/Categories'
 import CategoryDetail from './domains/marketplace/pages/CategoryDetail'
 import Dashboard from './pages/Dashboard'
@@ -112,6 +113,7 @@ function App() {
             <Route path="/marketplace/scrap/sell/new" element={<Post section="SCRAP" />} />
             <Route path="/marketplace/property/sell/new" element={<Post section="PROPERTY" />} />
             <Route path="/marketplace/sell/done/:id" element={<SellDone />} />
+            <Route path="/marketplace/featured" element={<Featured />} />
 
             <Route path="/marketplace/categories" element={<Categories />} />
             <Route path="/marketplace/categories/:categoryId" element={<CategoryDetail />} />

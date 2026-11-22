@@ -30,6 +30,11 @@ const ICONS = {
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
     </svg>
   ),
+  star: (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" aria-hidden="true">
+      <path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" />
+    </svg>
+  ),
   badge: (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
       <circle cx="12" cy="8" r="5" />
@@ -129,7 +134,8 @@ function RAIL(logout, navigate) {
         { label: 'Find a provider', icon: ICONS.browse, to: '/services' },
         { label: 'Browse jobs', icon: ICONS.browse, to: '/jobs' },
         { label: 'Find a vendor', icon: ICONS.browse, to: '/job-work' },
-        { label: 'Find a mover', icon: ICONS.browse, to: '/packers-movers' }
+        { label: 'Find a mover', icon: ICONS.browse, to: '/packers-movers' },
+        { label: 'Featured listings', icon: ICONS.star, to: '/marketplace/featured', featured: true }
       ]
     },
     ...marketplaceRailItems,
@@ -323,9 +329,11 @@ function BrowseHub() {
 
   // Home's "Explore domains" strip links here with { state: { domain, section } }
   // to open that panel directly. Marketplace without a section opens its first one.
+  // `railKey` is written back into this history entry on every rail tap, so
+  // returning here with Back reopens the panel the user left from.
   const [active, setActive] = useState(() => {
-    const { domain, section } = location.state || {}
-    const key = domain === 'marketplace' ? `marketplace-${section || SECTIONS[0]}` : domain
+    const { domain, section, railKey } = location.state || {}
+    const key = railKey || (domain === 'marketplace' ? `marketplace-${section || SECTIONS[0]}` : domain)
     const idx = rail.findIndex(section => section.key === key)
     return idx >= 0
       ? { key, idx, dy: 1, flow: 'fa' }
@@ -334,9 +342,9 @@ function BrowseHub() {
   const activeSection = rail.find(section => section.key === active.key)
   const railRef = useRef(null)
 
-  // When arriving pre-selected (from Home), make sure that rail item is visible.
+  // When arriving pre-selected (from Home or via Back), make sure that rail item is visible.
   useEffect(() => {
-    if (!location.state?.domain) return
+    if (active.key === 'top') return
     railRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -348,6 +356,7 @@ function BrowseHub() {
       dy: idx >= prev.idx ? 1 : -1,
       flow: prev.flow === 'fa' ? 'fb' : 'fa'
     }))
+    navigate(location.pathname, { replace: true, state: { railKey: key } })
   }
 
   const handleTile = (tile) => {
@@ -445,11 +454,18 @@ function BrowseHub() {
             {activeSection.tiles.map((tile, tileIndex) => (
               <button
                 key={tile.label}
-                className={tile.placeholder ? 'browse-hub__tile browse-hub__tile--placeholder' : tileClassName(0, tileIndex, tileIndex, activeSection.tiles.length)}
+                className={
+                  tile.placeholder ? 'browse-hub__tile browse-hub__tile--placeholder'
+                    : tile.featured ? 'browse-hub__tile browse-hub__tile--wide browse-hub__tile--featured'
+                      : tileClassName(0, tileIndex, tileIndex, activeSection.tiles.length)
+                }
                 onClick={() => handleTile(tile)}
               >
                 <span className="browse-hub__tile-icon">{tile.icon}</span>
-                <span className="browse-hub__tile-label">{tile.label}</span>
+                <span className="browse-hub__tile-label">
+                  {tile.label}
+                  {tile.featured && <span className="stamp stamp--marketplace browse-hub__tile-stamp">Sponsored</span>}
+                </span>
               </button>
             ))}
           </div>

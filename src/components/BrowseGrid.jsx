@@ -102,36 +102,12 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
       {renderExtraFilter}
 
       {showCategoryFilter && (
-        <>
-          <CategoryFilterSheet
-            categoryTree={categoryTree}
-            activeTopId={activeTopId}
-            activeSubId={activeSubId}
-            onSelect={handleCategorySelect}
-          />
-
-          {categoryTree.length > 0 && (
-            <div className="browse-grid__chips">
-              <button
-                type="button"
-                className={`chip${!activeTopId ? ' chip--active' : ''}`}
-                onClick={() => handleCategorySelect(null, null)}
-              >
-                All
-              </button>
-              {categoryTree.map(top => (
-                <button
-                  key={top.id}
-                  type="button"
-                  className={`chip${activeTopId === top.id ? ' chip--active' : ''}`}
-                  onClick={() => handleCategorySelect(top.id, null)}
-                >
-                  {top.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </>
+        <CategoryFilterSheet
+          categoryTree={categoryTree}
+          activeTopId={activeTopId}
+          activeSubId={activeSubId}
+          onSelect={handleCategorySelect}
+        />
       )}
 
       <div className="browse-grid__content">
