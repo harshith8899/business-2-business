@@ -74,7 +74,10 @@ function PrivateRoute({ children }) {
 }
 
 function AdminRoute({ children }) {
-  const { profile } = useAuth()
+  const { user, profile } = useAuth()
+  // The profile loads after the session, so on a direct visit/refresh of
+  // /admin wait for it instead of redirecting before is_admin is known.
+  if (user && !profile) return <div className="admin__loading">Loading…</div>
   return profile?.is_admin ? children : <Navigate to="/dashboard" />
 }
 

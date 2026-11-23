@@ -28,6 +28,7 @@ Migrations, in apply order:
 | 031 | `031_marketplace_property_fields.sql` | `marketplace_listings.deal_type` / `.property_type` / `.area_sqft` — Property section attributes |
 | 032 | `032_business_services.sql` | `business_service_capabilities`, `business_service_requirements`, and their two enquiry reference columns (import-export / audit & tax services) |
 | 033 | `033_investors.sql` | `investor_capabilities`, `funding_requirements`, and their two enquiry reference columns (investors and projects seeking funding) |
+| 037 | `037_admin_dashboard.sql` | Admin-only, read-only RPCs for the `/admin` dashboard (metrics, user lookup, review queues) — no new tables or columns |
 
 ---
 
@@ -385,6 +386,20 @@ Note: there is no dedicated messages/conversation-thread table — `enquiries` i
 
 `listing_images` and `enquiries` have no `updated_at` column and no update trigger (rows are effectively append-only / delete-only).
 
+### Admin dashboard RPCs (`037_admin_dashboard.sql`)
+
+All are `SECURITY DEFINER`, read-only, and call `assert_admin()` first, which raises `42501` unless `is_admin()` is true. `EXECUTE` is granted to `authenticated` only. They read `auth.users` / `auth.sessions` server-side; neither table is exposed to the client.
+
+| Function | Returns | Used by |
+|---|---|---|
+| `admin_dashboard_metrics(p_from, p_to, p_tz)` | `JSONB`: user counts (total/new/active 1d·7d·30d/inactive/unconfirmed/suspended), posts per section and domain, enquiry totals/read rate/by domain/top listings, top categories/cities/interests, and a daily signups/posts/enquiries series bucketed in `p_tz`. Range is capped at one year. | Admin → Metrics |
+| `admin_search_users(p_query, p_status, p_limit, p_offset)` | Rows: profile + email, full name, email-confirmed, last-seen, `total_count`. Matches email, name, company, city or phone; LIKE wildcards in the query are escaped. | Admin → Users |
+| `admin_user_detail(p_user_id)` | `JSONB`: account info, which capability profiles exist (and whether active), listing/post/enquiry counts, 10 most recent marketplace listings | Admin → Users → user |
+| `admin_needs_attention(p_limit)` | `JSONB` review queues, each `{count, items}`: active SELL listings without images, active listings with < 40 chars of description, listings from the last 24h, users over a day old who never reached onboarding | Admin → Needs attention |
+| `admin_user_last_seen()` | Internal helper: latest of `last_sign_in_at` and the user's most recent session refresh. Not executable by any client role. | the RPCs above |
+
+"Active users" is an approximation: Supabase keeps only each user's latest sign-in and session refresh, so these functions can say who was active in the last N days but cannot reconstruct historical daily-active counts. Moderation writes (deactivate listing, suspend user, remove boost) go through the admin `UPDATE` policies from `021_admin_role.sql`, not these RPCs.
+
 ---
 
 ## Row Level Security summary
@@ -392,7 +407,7 @@ Note: there is no dedicated messages/conversation-thread table — `enquiries` i
 RLS is enabled on every table. General pattern:
 
 - **Read requires an authenticated session** (`auth.role() = 'authenticated'`, added repo-wide in `020_require_auth_for_public_reads.sql`) and, on top of that, is scoped to "active" rows only where the table has a status concept (`status = 'ACTIVE'` or `is_active = TRUE`), never to all rows — inactive/suspended data is invisible to other users. Before `020`, these SELECT policies had no auth check and were readable by the anon/unauthenticated role too; see that migration's header comment for the full table list and for the one exception it doesn't cover (the public `listing-images` Storage bucket, still reachable via unsigned URL regardless of table RLS).
-- **Writes are owner-scoped** via `profile_id = auth.uid()` (or `id = auth.uid()` for `profiles` itself). There are no admin/service-role bypass policies defined in these migrations.
+- **Writes are owner-scoped** via `profile_id = auth.uid()` (or `id = auth.uid()` for `profiles` itself). The exception is admins: `021_admin_role.sql` adds `is_admin()`-gated SELECT-all/UPDATE-all policies on `profiles`, `marketplace_listings`, and the service/jobwork/jobs capability and requirement tables, used by the `/admin` panel.
 - **`enquiries`** is the exception to "owner-scoped": visibility and mutation are scoped to *participant* (`from_profile_id` or `to_profile_id`), not a single owner.
 - **Category tables** (`machine_categories` and all three capability-category join tables) are read-only for authenticated users with no self-service write policy — inserts/updates currently require elevated privileges (service role) rather than a logged-in user's own RLS grant.
 
