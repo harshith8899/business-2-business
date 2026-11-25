@@ -132,6 +132,15 @@ function Profile() {
                   <polyline points="9 18 15 12 9 6" />
                 </svg>
               </button>
+              {/* Shortcut only: /admin is still gated by AdminRoute and the admin RPCs' assert_admin(). */}
+              {profile?.is_admin && (
+                <button className="profile__menu-item" onClick={() => navigate('/admin')}>
+                  <span>Admin dashboard</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              )}
               <button className="profile__menu-item" onClick={() => setEditing(true)}>
                 <span>Edit profile</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
