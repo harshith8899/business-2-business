@@ -1,5 +1,5 @@
 -- =============================================================================
--- Migration: 037_resumes_storage.sql
+-- Migration: 038_resumes_storage.sql
 -- Description:
 --   Adds a `resumes` Storage bucket for job seeker resume PDFs, so
 --   job_seeker_profiles.resume_url can point at a file hosted by this project

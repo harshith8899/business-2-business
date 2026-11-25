@@ -62,7 +62,7 @@ storage paths line up with rows. Timestamps are relative to `NOW()` at push time
 
 ## Pushing to production (when you decide to)
 
-1. **Apply migration `037_resumes_storage.sql`** (creates the `resumes` bucket):
+1. **Apply migration `038_resumes_storage.sql`** (creates the `resumes` bucket):
    `supabase db push` — or paste the file into the SQL editor.
 2. **Run `out/demo_seed.sql`** in the Supabase SQL editor (or
    `psql "$DATABASE_URL" -f supabase/seed/demo/out/demo_seed.sql`). It runs as one
@@ -89,7 +89,7 @@ id *and* `demo+%@example.com`), and every demo row cascades away with them.
 
 ## Verified locally
 
-All migrations (001–037), the existing 016/027/034–036 seeds and
+All migrations (001–038), the existing 016/027/034–036 seeds and
 `demo_seed.sql` were applied to an in-memory Postgres (PGlite, with stubbed
 `auth`/`storage` schemas). All of it applied cleanly. A second run of the seed
 inserted 0 rows, and the cleanup returned every table to its pre-seed counts.

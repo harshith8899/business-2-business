@@ -4,7 +4,7 @@
 --
 -- Demo / seed data for every domain. NOT a migration: it lives outside
 -- supabase/migrations/ so `supabase db push` never applies it by accident.
--- Run it manually (SQL editor or psql) after migration 037_resumes_storage.sql,
+-- Run it manually (SQL editor or psql) after migration 038_resumes_storage.sql,
 -- then run upload-assets.mjs for the photos and resumes. See README.md.
 --
 -- Idempotent: fixed ids + ON CONFLICT DO NOTHING, so a re-run inserts nothing new.
