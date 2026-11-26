@@ -2,10 +2,6 @@
   padding: 0 var(--spacing-md) var(--spacing-md);
 }
 
-.browse-grid__search {
-  margin-bottom: var(--spacing-md);
-}
-
 .browse-grid__extra-filter {
   width: 100%;
   margin-bottom: var(--spacing-md);

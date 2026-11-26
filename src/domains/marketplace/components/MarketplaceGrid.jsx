@@ -8,18 +8,26 @@ import { PROPERTY_TYPES } from '../../../lib/constants'
 
 const COPY = {
   SELL: {
-    searchPlaceholder: 'Search machinery, tools, accessories…',
-    propertySearchPlaceholder: 'Search sheds, warehouses, godowns, shops…',
+    searchPlaceholder: {
+      MACHINERY: 'Search lathes, CNC, press brakes…',
+      TOOLS_ACCESSORIES: 'Search tools, chucks, cutters…',
+      SCRAP: 'Search metal scrap, old machines…',
+      PROPERTY: 'Search sheds, warehouses, godowns, shops…'
+    },
     empty: 'No listings match these filters.'
   },
   REQUIREMENT: {
-    searchPlaceholder: 'Search buyer requirements…',
-    propertySearchPlaceholder: 'Search property requirements…',
+    searchPlaceholder: {
+      MACHINERY: 'Search machinery requirements…',
+      TOOLS_ACCESSORIES: 'Search tools & accessories requirements…',
+      SCRAP: 'Search scrap requirements…',
+      PROPERTY: 'Search property requirements…'
+    },
     empty: 'No requirements match these filters.'
   }
 }
 
-function MarketplaceGrid({ section = 'MACHINERY', intent, initialSearch }) {
+function MarketplaceGrid({ section = 'MACHINERY', intent }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const copy = COPY[intent]
@@ -34,11 +42,10 @@ function MarketplaceGrid({ section = 'MACHINERY', intent, initialSearch }) {
         getListings({ categoryIds, intent, section, search, excludeProfileId, dealType, propertyType })
       }
       excludeProfileId={user?.id}
-      searchPlaceholder={isProperty ? copy.propertySearchPlaceholder : copy.searchPlaceholder}
+      searchPlaceholder={copy.searchPlaceholder[section]}
       emptyMessage={copy.empty}
       onItemClick={(listing) => navigate(`/marketplace/${listing.id}`)}
       renderItem={(listing) => <ListingCard listing={listing} />}
-      initialSearch={initialSearch}
       showCategoryFilter={section !== 'SCRAP' && !isProperty}
       extraFilters={isProperty ? extraFilters : undefined}
       onClearFilters={isProperty ? () => { setDealType(''); setPropertyType('') } : undefined}

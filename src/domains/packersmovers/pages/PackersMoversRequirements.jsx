@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getPackersMoversRequirements } from '../api/packersMoversRequirements'
 import { PACKERS_MOVERS_REQUEST_TYPE_LABELS } from '../../../lib/constants'
@@ -10,7 +10,6 @@ import '../../../pages/Browse.css'
 function PackersMoversRequirements() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [searchParams] = useSearchParams()
   const [requestType, setRequestType] = useState('')
 
   return (
@@ -41,7 +40,6 @@ function PackersMoversRequirements() {
             onEnquire={() => navigate(`/packers-movers/requirements/${requirement.id}`, { state: { openEnquiry: true } })}
           />
         )}
-        initialSearch={searchParams.get('search') || ''}
         extraFilters={{ requestType }}
         renderExtraFilter={
           <select

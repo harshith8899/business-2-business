@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getServiceProviders } from '../api/serviceCapabilities'
 import BrowseGrid from '../../../components/BrowseGrid'
@@ -8,7 +8,6 @@ import '../../../pages/Browse.css'
 function ServiceProviders() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [searchParams] = useSearchParams()
 
   return (
     <div className="browse">
@@ -35,7 +34,6 @@ function ServiceProviders() {
             onEnquire={() => navigate(`/services/providers/${provider.profile_id}`, { state: { openEnquiry: true } })}
           />
         )}
-        initialSearch={searchParams.get('search') || ''}
       />
 
       <div className="browse__cta">

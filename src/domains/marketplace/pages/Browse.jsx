@@ -1,11 +1,10 @@
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import MarketplaceGrid from '../components/MarketplaceGrid'
 import { SECTION_LABELS, SECTION_PATH } from '../../../lib/constants'
 import '../../../pages/Browse.css'
 
 function Browse({ section = 'MACHINERY' }) {
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
   const requirementsNewPath = `/marketplace${SECTION_PATH[section]}/requirements/new`
 
   return (
@@ -27,7 +26,7 @@ function Browse({ section = 'MACHINERY' }) {
         </div>
       </div>
 
-      <MarketplaceGrid key={section} section={section} intent="SELL" initialSearch={searchParams.get('search') || ''} />
+      <MarketplaceGrid key={section} section={section} intent="SELL" />
 
       <div className="browse__cta">
         <p className="browse__cta-title">Didn't find what you're looking for?</p>

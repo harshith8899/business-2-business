@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getBusinessServiceRequirements } from '../api/businessServicesRequirements'
 import { BUSINESS_SERVICE_TYPES } from '../../../lib/constants'
@@ -10,7 +10,6 @@ import '../../../pages/Browse.css'
 function BusinessRequirements() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [searchParams] = useSearchParams()
   const [serviceType, setServiceType] = useState('')
   const extraFilters = useMemo(() => ({ serviceType }), [serviceType])
 
@@ -42,7 +41,6 @@ function BusinessRequirements() {
             onEnquire={() => navigate(`/business-services/requirements/${requirement.id}`, { state: { openEnquiry: true } })}
           />
         )}
-        initialSearch={searchParams.get('search') || ''}
         showCategoryFilter={false}
         extraFilters={extraFilters}
         renderExtraFilter={
