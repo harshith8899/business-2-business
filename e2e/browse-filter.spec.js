@@ -11,9 +11,11 @@ test.describe('Browse & filter', () => {
     await page.goto('/#/marketplace')
     await expect(page.getByRole('heading', { name: /Browse Machinery/ })).toBeVisible()
 
-    const search = page.getByPlaceholder(/Search machinery/)
+    // The list's search lives in the global TopBar (scoped to this list).
+    const search = page.locator('.topbar').getByRole('searchbox')
     await search.fill('zzzz-no-listing-should-match-zzzz')
 
+    await expect(page).toHaveURL(/search=zzzz-no-listing-should-match-zzzz/)
     await expect(page.getByText('No listings match these filters.')).toBeVisible()
   })
 
