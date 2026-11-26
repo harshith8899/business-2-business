@@ -20,7 +20,11 @@
 
 .explore__header {
   flex-shrink: 0;
-  padding: 16px 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
   background: #fff;
   border-bottom: 1px solid var(--color-line-soft);
 }
@@ -32,20 +36,12 @@
   font-size: 24px;
 }
 
-.explore__search {
+/* Search + notifications sit beside the title instead of a full-width
+   search bar below it, so the rail/panel get the vertical space. */
+.explore__actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 12px;
-  padding: 0 16px;
-  height: 46px;
-  border-radius: 999px;
-  background: var(--color-paper);
-  border: 1px solid var(--color-line-soft);
-  color: var(--color-steel);
-  font-size: 14px;
-  text-align: left;
+  gap: 8px;
 }
 
 .browse-hub {
@@ -66,6 +62,9 @@
   background: #fff;
   border-right: 1px solid var(--color-line-soft);
   overflow-y: auto;
+  /* Don't hand leftover scroll to the page at the end of the rail — on
+     mobile that dragged the whole Explore screen (header and all) up. */
+  overscroll-behavior-y: contain;
   scrollbar-width: none;
 }
 
@@ -141,6 +140,7 @@
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 16px 14px 24px;
 }
 
