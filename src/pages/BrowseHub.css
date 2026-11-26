@@ -18,6 +18,39 @@
   }
 }
 
+/* Explore is a fixed app screen: only the rail and panel scroll. While it's
+   mounted, size the shell to exactly the visible viewport and let .explore
+   take whatever the BottomNav leaves (its real height varies with system
+   font size, so the 77px calc above can overshoot), and lock document
+   scroll — otherwise a drag on the header or BottomNav moved the page. */
+@supports selector(:has(*)) {
+  html:has(.explore),
+  body:has(.explore) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .layout:has(.explore) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .layout:has(.explore) .layout__main,
+  .layout:has(.explore) .layout__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .layout:has(.explore) .explore {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+}
+
 .explore__header {
   flex-shrink: 0;
   display: flex;
