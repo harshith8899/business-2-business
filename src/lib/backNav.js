@@ -17,6 +17,8 @@ const BACK_ROUTES = [
   { path: '/marketplace/requirements/new', parent: '/marketplace/requirements' },
   { path: '/marketplace/sell/new', parent: '/marketplace' },
   { path: '/marketplace/requirements', parent: '/marketplace' },
+  { path: '/marketplace/categories/:categoryId', parent: '/marketplace/categories' },
+  { path: '/marketplace/categories', parent: '/marketplace' },
   { path: '/marketplace/:id', parent: '/marketplace' },
   { path: '/marketplace', parent: '/' },
 

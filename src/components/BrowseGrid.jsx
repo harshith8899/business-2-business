@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { getMachineCategories, buildCategoryTree, categoryAndDescendantIds } from '../lib/api/categories'
 import CategoryFilterSheet from './CategoryFilterSheet'
 import SkeletonCard from './SkeletonCard'
+import { usePageSearch } from '../context/PageSearchContext'
 import './BrowseGrid.css'
 
 const SKELETON_COUNT = 6
@@ -10,22 +11,23 @@ const SKELETON_COUNT_LIST = 4
 /**
  * Generic category-filterable, searchable browse grid. Caller owns the data
  * fetch (`fetchItems`), navigation (`onItemClick`), and card content
- * (`renderItem`) — this component owns category drill-down, debounced
- * search, and loading/error/empty states only.
+ * (`renderItem`) — this component owns category drill-down, search
+ * (via the TopBar, see usePageSearch), and loading/error/empty states only.
  *
  * `layout="grid"` (default) is for photo-forward cards (marketplace
  * listings). `layout="list"` is for no-photo "entity" cards (providers,
  * requirements, seekers) — a single column of wide rows instead of a
  * multi-column grid.
  */
-function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMessage, getItemKey = item => item.id, onItemClick, renderItem, initialSearch = '', showCategoryFilter = true, extraFilters, renderExtraFilter, onClearFilters, hasImage = false, layout = 'grid' }) {
+function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMessage, getItemKey = item => item.id, onItemClick, renderItem, showCategoryFilter = true, extraFilters, renderExtraFilter, onClearFilters, hasImage = false, layout = 'grid' }) {
   const [categories, setCategories] = useState([])
   const [categoryTree, setCategoryTree] = useState([])
   const [activeTopId, setActiveTopId] = useState(null)
   const [activeSubId, setActiveSubId] = useState(null)
 
-  const [searchInput, setSearchInput] = useState(initialSearch)
-  const [search, setSearch] = useState(initialSearch)
+  // The search input itself lives in the global TopBar; this list claims it
+  // (with its own placeholder) and reads the already-debounced ?search= term.
+  const [search, setSearch] = usePageSearch(searchPlaceholder)
 
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -43,11 +45,6 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
         setError('Failed to load categories')
       })
   }, [showCategoryFilter])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setSearch(searchInput.trim()), 400)
-    return () => clearTimeout(timeout)
-  }, [searchInput])
 
   useEffect(() => {
     loadItems()
@@ -82,7 +79,6 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
 
   const hasActiveFilter = !!search || !!activeTopId || !!activeSubId || !!onClearFilters
   const handleClearFilters = () => {
-    setSearchInput('')
     setSearch('')
     setActiveTopId(null)
     setActiveSubId(null)
@@ -91,14 +87,6 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
 
   return (
     <div className="browse-grid">
-      <input
-        type="search"
-        className="browse-grid__search"
-        placeholder={searchPlaceholder}
-        value={searchInput}
-        onChange={(e) => setSearchInput(e.target.value)}
-      />
-
       {renderExtraFilter}
 
       {showCategoryFilter && (

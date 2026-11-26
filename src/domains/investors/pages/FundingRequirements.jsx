@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getFundingRequirements } from '../api/fundingRequirements'
 import BrowseGrid from '../../../components/BrowseGrid'
@@ -8,7 +8,6 @@ import '../../../pages/Browse.css'
 function FundingRequirements() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [searchParams] = useSearchParams()
 
   return (
     <div className="browse">
@@ -38,7 +37,6 @@ function FundingRequirements() {
             onEnquire={() => navigate(`/investors/requirements/${requirement.id}`, { state: { openEnquiry: true } })}
           />
         )}
-        initialSearch={searchParams.get('search') || ''}
         showCategoryFilter={false}
       />
 

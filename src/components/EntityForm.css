@@ -57,7 +57,7 @@
 .entity-form__toggle {
   display: flex;
   flex-direction: row-reverse;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   gap: 10px;
   font-size: 14px;
@@ -74,6 +74,10 @@
   position: relative;
   width: 48px;
   height: 28px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
   border-radius: 14px;
   background: var(--color-steel-line);
   flex-shrink: 0;
@@ -97,6 +101,16 @@
 
 .entity-form__toggle input[type="checkbox"]:checked {
   background: var(--color-primary);
+}
+
+/* The global input:focus ring (index.css) would otherwise square off the
+   pill on every tap; keep a ring for keyboard focus only. */
+.entity-form__toggle input[type="checkbox"]:focus {
+  box-shadow: none;
+}
+
+.entity-form__toggle input[type="checkbox"]:focus-visible {
+  box-shadow: 0 0 0 4px var(--color-primary-tint);
 }
 
 .entity-form__toggle input[type="checkbox"]:checked::after {

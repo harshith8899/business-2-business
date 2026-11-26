@@ -28,7 +28,7 @@ function renderPreview(surfaceKey, item) {
  * glance. Tapping a preview card jumps straight to that item; "See all"
  * hands the term off to that surface's real browse page via ?search=.
  */
-function SearchOverlay({ onClose }) {
+function SearchOverlay({ onClose, placeholder = 'Search machinery, services, jobs…' }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const inputRef = useRef(null)
@@ -103,7 +103,7 @@ function SearchOverlay({ onClose }) {
           className="search-overlay__input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search machinery, services, jobs…"
+          placeholder={placeholder}
         />
       </div>
 
