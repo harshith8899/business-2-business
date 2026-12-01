@@ -76,8 +76,9 @@ README.md is stale (describes an old mock/demo version of the app) — treat DAT
 
 ## PWA / Deployment
 
-- The application is deployed on Vercel only. GitHub Pages hosting has been removed; do not reintroduce a GitHub Pages base path, `gh-pages` deploy workflow, or related scripts.
-- Changes to routing, Vite configuration, PWA configuration, or deployment workflows must preserve the Vercel deployment.
+- The application is hosted on Cloudflare Workers (static assets only, `wrangler.jsonc`) and deployed by `.github/workflows/deploy.yml`: `main` → production, `staging` → staging, PRs → preview URLs on the staging Worker. Vercel and GitHub Pages are retired; do not reintroduce `vercel.json`, a GitHub Pages base path, or `gh-pages` scripts.
+- SPA deep links rely on `not_found_handling: "single-page-application"`; cache headers (service worker/manifest never cached, hashed `/assets/*` immutable) live in `public/_headers`. Changes to routing, Vite configuration, PWA configuration, or deployment workflows must preserve these.
+- Supabase URL/anon key are build-time vars, set per GitHub environment (`production`, `staging`). Local staging builds read `.env.staging` (`npm run deploy:staging`).
 
 ## Security
 

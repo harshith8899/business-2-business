@@ -82,7 +82,7 @@ The build output will be in the `dist/` directory.
 
 ### Deployment
 
-The app is deployed on Vercel. Pushes that Vercel is configured to track are built and deployed automatically; no separate deploy script or workflow is needed.
+The app is hosted on Cloudflare Workers (static assets) and deployed by `.github/workflows/deploy.yml`: pushes to `main` go to production, pushes to `staging` go to staging, and each PR gets a preview URL. `npm run cf:dev` serves the production build locally on the Cloudflare runtime.
 
 ### Demo Accounts
 
