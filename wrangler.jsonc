@@ -12,9 +12,17 @@
     // with a 200, so deep links and refreshes work.
     "not_found_handling": "single-page-application"
   },
+  // Keep *.workers.dev on: PR preview URLs are served from it.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "app.digitallyindustriesdevelopment.com", "custom_domain": true }
+  ],
   "env": {
     "staging": {
-      "name": "did-marketplace-staging"
+      "name": "did-marketplace-staging",
+      "routes": [
+        { "pattern": "staging.digitallyindustriesdevelopment.com", "custom_domain": true }
+      ]
     }
   }
 }

@@ -24,7 +24,8 @@
     "test:load:cleanup": "node load/cleanup.js",
     "cf:dev": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "deploy:staging": "vite build --mode staging && wrangler deploy --env staging"
+    "deploy:staging": "vite build --mode staging && wrangler deploy --env staging",
+    "deploy:redirect": "wrangler deploy --config cloudflare/redirect/wrangler.jsonc"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",

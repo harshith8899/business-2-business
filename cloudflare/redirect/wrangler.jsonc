@@ -1,0 +1,13 @@
+// Apex + www → app.digitallyindustriesdevelopment.com (308).
+// Deploy: npm run deploy:redirect (rarely changes, so not in CI).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "did-redirect",
+  "main": "index.js",
+  "compatibility_date": "2026-11-15",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "digitallyindustriesdevelopment.com", "custom_domain": true },
+    { "pattern": "www.digitallyindustriesdevelopment.com", "custom_domain": true }
+  ]
+}
