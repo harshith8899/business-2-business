@@ -33,6 +33,11 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    # e2e and rls both write to (and clean up e2e-test-* rows in) the same live
+    # Supabase project, so runs across all PRs are queued instead of overlapping.
+    concurrency:
+      group: live-supabase-tests
+      cancel-in-progress: false
 
     steps:
       - name: Checkout
@@ -110,6 +115,11 @@ jobs:
 
   rls:
     runs-on: ubuntu-latest
+    # e2e and rls both write to (and clean up e2e-test-* rows in) the same live
+    # Supabase project, so runs across all PRs are queued instead of overlapping.
+    concurrency:
+      group: live-supabase-tests
+      cancel-in-progress: false
 
     steps:
       - name: Checkout
