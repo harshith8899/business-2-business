@@ -1,4 +1,4 @@
-# B2B Marketplace
+# DID - Digitally Industries Development
 
 A mobile-first B2B marketplace web application where users can buy and sell machinery, rentals, post jobs, and offer services.
 

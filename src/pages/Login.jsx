@@ -59,8 +59,8 @@ function Login() {
     <div className="auth-page">
       <div className="auth-hero">
         <div className="row g8">
-          <span className="logo">b</span>
-          <span className="auth-hero__wordmark">b2b</span>
+          <span className="logo">D</span>
+          <span className="auth-hero__wordmark">DID</span>
         </div>
         <h1 className="auth-hero__title">One account to buy, sell &amp; get work done.</h1>
         <p className="auth-hero__subtitle">Machinery, repair services, jobs, job work and movers, built for businesses like yours.</p>
@@ -123,7 +123,7 @@ function Login() {
 
         <div className="auth-sheet__divider">
           <hr />
-          <span className="cap">New to b2b?</span>
+          <span className="cap">New to DID?</span>
           <hr />
         </div>
         <button type="button" className="btn btn--ghost btn--block" onClick={() => navigate('/register')}>

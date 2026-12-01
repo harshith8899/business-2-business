@@ -1,8 +1,8 @@
-# B2B
+# DID - Digitally Industries Development
 
 ## Project
 
-Mobile-first B2B marketplace PWA built with React + Vite + Supabase.
+Mobile-first B2B marketplace PWA (brand: DID - Digitally Industries Development) built with React + Vite + Supabase.
 
 The marketplace supports:
 

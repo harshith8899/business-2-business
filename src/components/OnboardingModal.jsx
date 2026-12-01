@@ -42,7 +42,7 @@ function OnboardingModal() {
 
   return (
     <div className="onboarding-modal__backdrop">
-      <div className="onboarding-modal" role="dialog" aria-label="Welcome to B2B Works">
+      <div className="onboarding-modal" role="dialog" aria-label="Welcome to DID">
         <div className="onboarding-modal__dots">
           {Array.from({ length: STEP_COUNT }).map((_, i) => (
             <span key={i} className={`onboarding-modal__dot ${i === step ? 'onboarding-modal__dot--active' : ''}`} />
@@ -51,7 +51,7 @@ function OnboardingModal() {
 
         {step === 0 && (
           <>
-            <span className="eyebrow">B2B Works</span>
+            <span className="eyebrow">DID</span>
             <h1 className="onboarding-modal__title">Welcome, {firstName}</h1>
             <p className="onboarding-modal__hint">
               One app to buy, sell, get work done, and find work — machines, tools, repairs, and jobs, all from your phone.

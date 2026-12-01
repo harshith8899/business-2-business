@@ -12,9 +12,9 @@ export default defineConfig({
       },
 
       manifest: {
-        name: 'B2B',
-        short_name: 'B2B',
-        description: 'B2B',
+        name: 'DID - Digitally Industries Development',
+        short_name: 'DID - Digitally Industries Development',
+        description: 'DID - Digitally Industries Development: machinery, services, jobs and job work for businesses',
         theme_color: '#ffffff',
         background_color: '#ffffff',
         display: 'standalone',
@@ -31,7 +31,7 @@ export default defineConfig({
             type: 'image/png'
           },
           {
-            src: 'pwa-512x512.png',
+            src: 'pwa-maskable-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable'

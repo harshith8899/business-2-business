@@ -139,7 +139,7 @@ export const BUSINESS_SERVICE_TYPES = [
 ]
 
 export const BUSINESS_SERVICES_DISCLAIMER =
-  'B2B connects businesses with service providers but does not verify credentials or give professional advice. Check qualifications before you engage anyone.'
+  'DID connects businesses with service providers but does not verify credentials or give professional advice. Check qualifications before you engage anyone.'
 
 // investor_capabilities.sectors is free text validated against this static list
 // (see 033_investors.sql), so it can grow without a migration. Funding posts have
@@ -156,4 +156,4 @@ export const INVESTMENT_SECTORS = [
 ]
 
 export const INVESTORS_DISCLAIMER =
-  'B2B only connects people. It does not verify projects or investors, or give investment advice. Do your own checks before committing any money.'
+  'DID only connects people. It does not verify projects or investors, or give investment advice. Do your own checks before committing any money.'
