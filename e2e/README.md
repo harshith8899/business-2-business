@@ -3,8 +3,12 @@
 Covers the critical flows from issue #17: login/register, post a listing, post a requirement,
 send an enquiry, browse/filter.
 
-These tests run against the same Supabase project configured in the app's `.env` — there is
-no local/dockerized Supabase stack in this repo. Test-created data (listings, requirements,
+These tests (and the RLS suite) run against the **staging** Supabase project
+(`tnyleodpvqjzxddbczya`), never production — CI passes the staging URL/keys from the
+`STAGING_*` secrets (see CI below). Locally they use whatever `VITE_SUPABASE_URL` /
+`VITE_SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` are in your shell, falling back to the
+app's `.env` (production) for the dev server — so **export the staging values before running
+locally**. There is no local/dockerized Supabase stack in this repo. Test-created data (listings, requirements,
 enquiries) is prefixed with `e2e-test-` (see `e2e/helpers/testData.js`) and deleted again in
 each spec's `afterEach` via `e2e/helpers/cleanup.js`, which needs `SUPABASE_SERVICE_ROLE_KEY`
 (see `.env.e2e.example`) — the same key the RLS suite uses, never bundled into the client.
@@ -18,7 +22,7 @@ Auth-dependent tests (post listing, post requirement, enquiry, browse/filter) ne
 **pre-confirmed** user accounts, since this repo has no way to bypass Supabase's email
 confirmation setting from the test run itself:
 
-1. In the Supabase dashboard for this project, create two users (Authentication → Users →
+1. In the Supabase dashboard for the staging project, create two users (Authentication → Users →
    Add user), or sign up via the app's `/register` page and manually confirm them.
 2. Copy `.env.e2e.example` to `.env.e2e` and fill in both accounts' credentials.
 3. Load `.env.e2e` into your shell before running the suite.
@@ -39,16 +43,25 @@ The Playwright config starts `npm run dev` automatically if nothing is already l
 ## CI
 
 The suite runs on every pull request via the `e2e` job in `.github/workflows/ci.yml`, against
-the same live Supabase project, using `E2E_USER1_EMAIL` / `E2E_USER1_PASSWORD` / `E2E_USER2_EMAIL`
-/ `E2E_USER2_PASSWORD` GitHub Actions repo secrets (two `e2e-test-` prefixed accounts, pre-confirmed
-in that project). On failure, the Playwright HTML report is uploaded as a build artifact.
+the **staging** Supabase project. Secrets used:
+
+| Secret | Value |
+|---|---|
+| `STAGING_SUPABASE_URL` | `https://tnyleodpvqjzxddbczya.supabase.co` |
+| `STAGING_SUPABASE_ANON_KEY` | staging anon key |
+| `STAGING_SUPABASE_SERVICE_ROLE_KEY` | staging service-role key (cleanup + RLS fixtures) |
+| `E2E_USER1_*` / `E2E_USER2_*` | the two pre-confirmed `e2e-test-user*@example.com` accounts in staging |
+
+The `e2e` and `rls` jobs share the `live-supabase-tests` concurrency group so runs from
+different PRs don't delete each other's `e2e-test-` rows. On failure, the Playwright HTML
+report is uploaded as a build artifact.
 
 ## Related suites
 
 - `npm run test:pwa` (`e2e-pwa/`, `playwright.pwa.config.js`) — service worker/manifest/offline
   behavior, run against a production build+preview (service workers don't register under `vite dev`).
 - `npm run test:rls` (`rls/`, `vitest.rls.config.js`) — Supabase RLS integration tests against
-  the same live project, using `@supabase/supabase-js` directly (no mocking, no browser) to
+  the staging project, using `@supabase/supabase-js` directly (no mocking, no browser) to
   assert row-level security actually enforces authorization: cross-user listing/capability
   writes are blocked, enquiry visibility is restricted to sender/recipient, unauthenticated reads
   are blocked (`020_require_auth_for_public_reads.sql`), and admin-only moderation plus the

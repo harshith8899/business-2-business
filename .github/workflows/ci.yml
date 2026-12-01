@@ -33,7 +33,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    # e2e and rls both write to (and clean up e2e-test-* rows in) the same live
+    # e2e and rls both write to (and clean up e2e-test-* rows in) the shared staging
     # Supabase project, so runs across all PRs are queued instead of overlapping.
     concurrency:
       group: live-supabase-tests
@@ -58,17 +58,17 @@ jobs:
       - name: Run e2e tests
         run: npm run test:e2e
         env:
-          # This repo has no local/dockerized Supabase stack, so e2e runs
-          # against the same live project the app uses (see e2e/README.md).
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          # Runs against the STAGING Supabase project (never production) —
+          # see e2e/README.md. STAGING_* secrets hold only staging values.
+          VITE_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
           E2E_USER1_EMAIL: ${{ secrets.E2E_USER1_EMAIL }}
           E2E_USER1_PASSWORD: ${{ secrets.E2E_USER1_PASSWORD }}
           E2E_USER2_EMAIL: ${{ secrets.E2E_USER2_EMAIL }}
           E2E_USER2_PASSWORD: ${{ secrets.E2E_USER2_PASSWORD }}
           # Lets specs clean up their own e2e-test-* rows afterward (e2e/helpers/cleanup.js)
-          # instead of accumulating in the live project. Never bundled into the client.
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # instead of accumulating in staging. Never bundled into the client.
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
 
       - name: Upload Playwright report
         if: failure()
@@ -115,7 +115,7 @@ jobs:
 
   rls:
     runs-on: ubuntu-latest
-    # e2e and rls both write to (and clean up e2e-test-* rows in) the same live
+    # e2e and rls both write to (and clean up e2e-test-* rows in) the shared staging
     # Supabase project, so runs across all PRs are queued instead of overlapping.
     concurrency:
       group: live-supabase-tests
@@ -137,14 +137,13 @@ jobs:
       - name: Run RLS integration tests
         run: npm run test:rls
         env:
-          # Runs against the same live Supabase project as the e2e suite
-          # (see e2e/README.md) — this repo has no local/dockerized Supabase
-          # stack. The service-role key is used only here, never bundled
-          # into the app, to set up/tear down cross-user fixtures and to
-          # grant/revoke the test admin role.
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Runs against the STAGING Supabase project, same as e2e (see
+          # e2e/README.md). The staging service-role key is used only here,
+          # never bundled into the app, to set up/tear down cross-user
+          # fixtures and to grant/revoke the test admin role.
+          VITE_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
           E2E_USER1_EMAIL: ${{ secrets.E2E_USER1_EMAIL }}
           E2E_USER1_PASSWORD: ${{ secrets.E2E_USER1_PASSWORD }}
           E2E_USER2_EMAIL: ${{ secrets.E2E_USER2_EMAIL }}
