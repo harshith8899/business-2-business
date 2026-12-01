@@ -11,7 +11,7 @@ const IOS_STEPS = [
 const BROWSER_STEPS = [
   <>Open your browser's <strong>menu</strong> (⋮ or ⋯)</>,
   <>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong></>,
-  <>Confirm, then open b2b from your home screen</>
+  <>Confirm, then open DID from your home screen</>
 ]
 
 /**
@@ -56,12 +56,12 @@ function InstallAppSheet({ onClose }) {
         </div>
 
         <h2 id="install-sheet-title" className="install-sheet__title">
-          {done ? 'b2b is installed' : 'Install the b2b app'}
+          {done ? 'DID is installed' : 'Install the DID app'}
         </h2>
         <p className="install-sheet__hint">
           {done
             ? 'Open it any time from your home screen or app list.'
-            : 'Open b2b straight from your home screen — full screen, faster to load, no browser tabs.'}
+            : 'Open DID straight from your home screen — full screen, faster to load, no browser tabs.'}
         </p>
 
         {!done && !canPrompt && (

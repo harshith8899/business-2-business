@@ -301,7 +301,7 @@ Business profile for users offering business services (import-export advice/serv
 
 ### `investor_capabilities`
 
-Profile for users who invest in new projects, added in `033_investors.sql`. Same shape as `business_service_capabilities` (`profile_id` PK, `title`, `description`, `city`, `state`, `is_active`) with `sectors TEXT[] NOT NULL` (at least one, GIN-indexed) in place of `service_types` — free text validated against `INVESTMENT_SECTORS` in `src/lib/constants.js`. No verification fields; the UI states that B2B doesn't verify projects or investors or give investment advice.
+Profile for users who invest in new projects, added in `033_investors.sql`. Same shape as `business_service_capabilities` (`profile_id` PK, `title`, `description`, `city`, `state`, `is_active`) with `sectors TEXT[] NOT NULL` (at least one, GIN-indexed) in place of `service_types` — free text validated against `INVESTMENT_SECTORS` in `src/lib/constants.js`. No verification fields; the UI states that DID doesn't verify projects or investors or give investment advice.
 
 **RLS:** read requires an authenticated session plus `is_active = TRUE`; owner has full access.
 
