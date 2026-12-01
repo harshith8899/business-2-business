@@ -1,0 +1,28 @@
+// Cloudflare Workers (static assets only — no Worker script). The app is a
+// pure Vite SPA; Supabase is the backend, so the edge just serves dist/.
+// Deployed by .github/workflows/deploy.yml (main → production, staging →
+// staging, PRs → preview URLs on the staging Worker).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "did-marketplace",
+  "compatibility_date": "2026-11-15",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths (client-side routes like /listing/123) get index.html
+    // with a 200, so deep links and refreshes work.
+    "not_found_handling": "single-page-application"
+  },
+  // Keep *.workers.dev on: PR preview URLs are served from it.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "app.digitallyindustriesdevelopment.com", "custom_domain": true }
+  ],
+  "env": {
+    "staging": {
+      "name": "did-marketplace-staging",
+      "routes": [
+        { "pattern": "staging.digitallyindustriesdevelopment.com", "custom_domain": true }
+      ]
+    }
+  }
+}

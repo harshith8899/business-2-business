@@ -21,7 +21,11 @@
     "test:pwa": "playwright test --config=playwright.pwa.config.js",
     "test:rls": "vitest run --config vitest.rls.config.js",
     "test:load": "k6 run load/marketplace.js",
-    "test:load:cleanup": "node load/cleanup.js"
+    "test:load:cleanup": "node load/cleanup.js",
+    "cf:dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:staging": "vite build --mode staging && wrangler deploy --env staging",
+    "deploy:redirect": "wrangler deploy --config cloudflare/redirect/wrangler.jsonc"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
@@ -32,6 +36,7 @@
     "jsdom": "^30.0.1",
     "vite": "^5.1.0",
     "vite-plugin-pwa": "^1.3.0",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "wrangler": "^4.169.1"
   }
 }
