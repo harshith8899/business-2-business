@@ -41,6 +41,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check required secrets
+        run: |
+          missing=0
+          for v in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v is not set (repo or '${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}' environment)"; missing=1; fi
+          done
+          exit $missing
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Build
         run: npm run build
         env:
@@ -65,6 +78,8 @@ jobs:
       - name: Upload PR preview
         id: preview
         if: github.event_name == 'pull_request'
+        # bash -o pipefail so a wrangler failure isn't masked by `tee`
+        shell: bash
         run: |
           npx wrangler versions upload --env staging \
             --preview-alias "pr-${{ github.event.pull_request.number }}" \
