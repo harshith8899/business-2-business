@@ -82,7 +82,7 @@ The build output will be in the `dist/` directory.
 
 ### Deployment
 
-The app is hosted on Cloudflare Workers (static assets) and deployed by `.github/workflows/deploy.yml`: pushes to `main` go to production, pushes to `staging` go to staging, and each PR gets a preview URL. `npm run cf:dev` serves the production build locally on the Cloudflare runtime.
+The app is hosted on Cloudflare Workers (static assets) and deployed by `.github/workflows/deploy.yml`: every merge to `main` deploys to staging, production is released by hand (Actions → "Deploy (Cloudflare)" → Run workflow on `main`, optionally with a specific commit `sha`), and each PR gets a preview URL. `npm run cf:dev` serves the production build locally on the Cloudflare runtime.
 
 ### Demo Accounts
 
