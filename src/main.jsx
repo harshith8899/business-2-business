@@ -7,6 +7,8 @@ import '@fontsource/manrope/700.css'
 import '@fontsource/manrope/800.css'
 import './index.css'
 import { registerSW } from 'virtual:pwa-register'
+// Imported for its side effect: captures beforeinstallprompt before React mounts.
+import './lib/pwaInstall'
 
 registerSW({
   immediate: true

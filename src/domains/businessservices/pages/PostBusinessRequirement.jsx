@@ -35,7 +35,6 @@ function PostBusinessRequirement() {
         <BusinessServiceRequirementForm
           copy={REQUIREMENT_COPY}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(-1)}
           submitLabel="Post requirement"
           saving={saving}
           error={error}

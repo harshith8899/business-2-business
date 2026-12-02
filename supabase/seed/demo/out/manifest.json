@@ -1,0 +1,62 @@
+[
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/ravi-kumar-h.pdf",
+    "path": "0f85d889-a928-5613-852f-ac986c24abe3/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/mohammed-irfan.pdf",
+    "path": "cbeaeb7b-c7a2-597d-99cf-89dd6428f7d1/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/lakshminarayana-b.pdf",
+    "path": "2bf7903f-301c-539c-b9e7-363c24103302/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/pradeep-gowda-k.pdf",
+    "path": "a67c6061-054b-5730-aaf5-60905bc28538/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/santosh-patil.pdf",
+    "path": "7f842920-51e4-5df0-b3cd-20fda50022e2/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/kavya-srinivas.pdf",
+    "path": "d573a49a-ea71-5deb-b978-91f46f2bc2b1/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/arun-prasad-m.pdf",
+    "path": "c70e7aad-42cb-5738-98f0-ba718a5b34e2/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/manoj-shetty.pdf",
+    "path": "4274478b-d804-5882-a3f4-ac21aa7b2146/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/divya-ramesh.pdf",
+    "path": "b0069af6-f7db-565d-91b7-8009431183dd/resume.pdf",
+    "contentType": "application/pdf"
+  },
+  {
+    "bucket": "resumes",
+    "file": "assets/resumes/basavaraj-hadapad.pdf",
+    "path": "ddc86b04-db05-595b-a998-d675b9147625/resume.pdf",
+    "contentType": "application/pdf"
+  }
+]

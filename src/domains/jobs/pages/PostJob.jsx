@@ -51,7 +51,6 @@ function PostJob() {
           categoryRequired={false}
           copy={COPY}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(-1)}
           submitLabel="Post job"
           saving={saving}
           error={error}

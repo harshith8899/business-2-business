@@ -80,7 +80,6 @@ function JobSeekerProfileSetup() {
           copy={COPY}
           initialValues={initialValues}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(-1)}
           submitLabel={existing ? 'Save changes' : 'Create profile'}
           saving={saving}
           error={error}

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getInvestors } from '../api/investorCapabilities'
 import { INVESTMENT_SECTORS } from '../../../lib/constants'
@@ -10,7 +10,6 @@ import '../../../pages/Browse.css'
 function Investors() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [searchParams] = useSearchParams()
   const [sector, setSector] = useState('')
   const extraFilters = useMemo(() => ({ sector }), [sector])
 
@@ -39,7 +38,6 @@ function Investors() {
             onEnquire={() => navigate(`/investors/profiles/${investor.profile_id}`, { state: { openEnquiry: true } })}
           />
         )}
-        initialSearch={searchParams.get('search') || ''}
         showCategoryFilter={false}
         extraFilters={extraFilters}
         renderExtraFilter={

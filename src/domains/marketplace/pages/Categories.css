@@ -14,11 +14,6 @@
   padding: var(--spacing-md);
 }
 
-.categories__search {
-  border-radius: var(--radius-xl);
-  height: 48px;
-}
-
 .categories__empty {
   margin-top: var(--spacing-lg);
   text-align: center;

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getJobPosts } from '../api/jobPosts'
 import { JOB_CATEGORIES } from '../../../lib/constants'
@@ -10,7 +10,6 @@ import '../../../pages/Browse.css'
 function Jobs() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [searchParams] = useSearchParams()
   const [jobCategory, setJobCategory] = useState('')
 
   return (
@@ -37,7 +36,6 @@ function Jobs() {
             onEnquire={() => navigate(`/jobs/${jobPost.id}`, { state: { openEnquiry: true } })}
           />
         )}
-        initialSearch={searchParams.get('search') || ''}
         extraFilters={{ jobCategory }}
         renderExtraFilter={
           <select

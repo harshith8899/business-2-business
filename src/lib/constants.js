@@ -23,6 +23,14 @@ export const SECTION_LABELS = {
   PROPERTY: 'Property'
 }
 
+// Short names for tight spots like the Home domain strip tiles.
+export const SECTION_SHORT_LABELS = {
+  MACHINERY: 'Machinery',
+  TOOLS_ACCESSORIES: 'Tools',
+  SCRAP: 'Scrap',
+  PROPERTY: 'Property'
+}
+
 // Route segment appended after /marketplace for each section (Machinery keeps the bare path).
 export const SECTION_PATH = {
   MACHINERY: '',
@@ -131,7 +139,7 @@ export const BUSINESS_SERVICE_TYPES = [
 ]
 
 export const BUSINESS_SERVICES_DISCLAIMER =
-  'B2B connects businesses with service providers but does not verify credentials or give professional advice. Check qualifications before you engage anyone.'
+  'DID connects businesses with service providers but does not verify credentials or give professional advice. Check qualifications before you engage anyone.'
 
 // investor_capabilities.sectors is free text validated against this static list
 // (see 033_investors.sql), so it can grow without a migration. Funding posts have
@@ -148,4 +156,4 @@ export const INVESTMENT_SECTORS = [
 ]
 
 export const INVESTORS_DISCLAIMER =
-  'B2B only connects people. It does not verify projects or investors, or give investment advice. Do your own checks before committing any money.'
+  'DID only connects people. It does not verify projects or investors, or give investment advice. Do your own checks before committing any money.'

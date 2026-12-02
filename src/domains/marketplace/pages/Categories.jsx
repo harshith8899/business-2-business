@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getMachineCategories, buildCategoryTree } from '../../../lib/api/categories'
+import { usePageSearch } from '../../../context/PageSearchContext'
 import './Categories.css'
 
 function Categories() {
   const navigate = useNavigate()
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
+  const [search] = usePageSearch('Search categories')
 
   useEffect(() => {
     getMachineCategories()
@@ -16,27 +17,15 @@ function Categories() {
       .finally(() => setLoading(false))
   }, [])
 
-  const filtered = categories.filter(c => c.name.toLowerCase().includes(search.trim().toLowerCase()))
+  const filtered = categories.filter(c => c.name.toLowerCase().includes(search.toLowerCase()))
 
   return (
     <div className="categories">
       <div className="top">
-        <button type="button" className="ib" aria-label="Back" onClick={() => navigate(-1)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M15 6l-6 6 6 6" /></svg>
-        </button>
         <div className="categories__title">Categories</div>
-        <span style={{ width: 44 }} />
       </div>
 
       <div className="categories__body">
-        <input
-          type="search"
-          className="categories__search"
-          placeholder="Search categories"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-
         {!loading && filtered.length === 0 && (
           <p className="categories__empty">No categories match "{search}".</p>
         )}

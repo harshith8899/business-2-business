@@ -2,6 +2,10 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  /* Mobile 100vh is the *largest* viewport (URL bar hidden), so it left the
+     document taller than what's visible and let it scroll on screens that
+     size themselves to 100dvh (Explore). */
+  min-height: 100dvh;
   width: 100%;
 }
 

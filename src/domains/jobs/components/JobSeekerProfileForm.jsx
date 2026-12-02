@@ -21,7 +21,7 @@ const EMPTY_FORM = {
  * candidacy, not a business's service offering — see CapabilityProfileForm
  * for the shared shape used by Services/Job Work.
  */
-function JobSeekerProfileForm({ copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
+function JobSeekerProfileForm({ copy, initialValues, onSubmit, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
   const [categoryError, setCategoryError] = useState('')
 
@@ -136,9 +136,6 @@ function JobSeekerProfileForm({ copy, initialValues, onSubmit, onCancel, submitL
       </label>
 
       <div className="entity-form__actions">
-        <button type="button" className="btn btn--ghost btn--block" onClick={onCancel} disabled={saving}>
-          Cancel
-        </button>
         <button type="submit" className="btn btn--primary btn--block" disabled={saving}>
           {saving ? (copy.savingLabel || 'Saving…') : submitLabel}
         </button>

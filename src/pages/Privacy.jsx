@@ -4,7 +4,7 @@ const SECTIONS = [
   {
     heading: '1. What this covers',
     body: [
-      'This explains what information B2B collects, how it’s used, and who can see it. It applies to everyone who creates an account.'
+      'This explains what information DID collects, how it’s used, and who can see it. It applies to everyone who creates an account.'
     ]
   },
   {
@@ -59,7 +59,7 @@ const SECTIONS = [
   {
     heading: '9. Children’s privacy',
     body: [
-      'B2B is a business-to-business platform and isn’t intended for anyone under 18.'
+      'DID is a business-to-business platform and isn’t intended for anyone under 18.'
     ]
   },
   {

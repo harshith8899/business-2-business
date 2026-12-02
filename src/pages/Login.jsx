@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import GoogleSignInButton from '../components/GoogleSignInButton'
+import PasswordInput from '../components/PasswordInput'
 import './Login.css'
 
 const PILLS = [
@@ -59,8 +60,8 @@ function Login() {
     <div className="auth-page">
       <div className="auth-hero">
         <div className="row g8">
-          <span className="logo">b</span>
-          <span className="auth-hero__wordmark">b2b</span>
+          <span className="logo">D</span>
+          <span className="auth-hero__wordmark">DID</span>
         </div>
         <h1 className="auth-hero__title">One account to buy, sell &amp; get work done.</h1>
         <p className="auth-hero__subtitle">Machinery, repair services, jobs, job work and movers, built for businesses like yours.</p>
@@ -104,22 +105,15 @@ function Login() {
 
           <div className="field">
             <label htmlFor="password" className="field__label">Password</label>
-            <div className="field__input-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                <rect x="5" y="11" width="14" height="9" rx="2" />
-                <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-              </svg>
-              <input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: validateField('password', e.target.value) })) }}
-                onBlur={handleBlur('password', password)}
-                placeholder="Enter your password"
-                aria-invalid={!!fieldErrors.password}
-              />
-            </div>
+            <PasswordInput
+              id="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: validateField('password', e.target.value) })) }}
+              onBlur={handleBlur('password', password)}
+              placeholder="Enter your password"
+              aria-invalid={!!fieldErrors.password}
+            />
             {fieldErrors.password && <p className="field__error">{fieldErrors.password}</p>}
             <button type="button" className="auth-sheet__forgot link" onClick={() => navigate('/forgot-password', { state: { email } })}>
               Forgot password?
@@ -145,7 +139,7 @@ function Login() {
 
         <div className="auth-sheet__divider">
           <hr />
-          <span className="cap">New to b2b?</span>
+          <span className="cap">New to DID?</span>
           <hr />
         </div>
         <button type="button" className="btn btn--ghost btn--block" onClick={() => navigate('/register')}>

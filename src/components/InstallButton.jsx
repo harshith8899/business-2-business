@@ -1,41 +1,44 @@
 import { useEffect, useState } from 'react'
+import { promptInstall, usePwaInstall } from '../lib/pwaInstall'
 
 const DISMISS_KEY = 'pwa-install-dismissed-at'
 const DISMISS_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000 // 3 days
 
+function recentlyDismissed() {
+  try {
+    return Date.now() - Number(localStorage.getItem(DISMISS_KEY) || 0) < DISMISS_COOLDOWN_MS
+  } catch {
+    return false
+  }
+}
+
+/**
+ * One-time nudge that slides in when the browser offers an install prompt.
+ * "Not now" hides it for a few days; the always-available entry point is
+ * Profile → Install app (InstallAppSheet). Both share lib/pwaInstall.js.
+ */
 export default function InstallButton() {
-  const [deferredPrompt, setDeferredPrompt] = useState(null)
+  const { canPrompt } = usePwaInstall()
   const [visible, setVisible] = useState(false)
   const [closing, setClosing] = useState(false)
 
   useEffect(() => {
-    const handler = (e) => {
-      e.preventDefault()
-
-      const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0)
-      if (Date.now() - dismissedAt < DISMISS_COOLDOWN_MS) return
-
-      setDeferredPrompt(e)
-      // slight delay so it slides in after the page settles instead of popping in on load
-      setTimeout(() => setVisible(true), 600)
-    }
-
-    const installedHandler = () => {
+    if (!canPrompt) {
       setVisible(false)
-      setDeferredPrompt(null)
+      return
     }
-
-    window.addEventListener('beforeinstallprompt', handler)
-    window.addEventListener('appinstalled', installedHandler)
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handler)
-      window.removeEventListener('appinstalled', installedHandler)
-    }
-  }, [])
+    if (recentlyDismissed()) return
+    // slight delay so it slides in after the page settles instead of popping in on load
+    const timeout = setTimeout(() => setVisible(true), 600)
+    return () => clearTimeout(timeout)
+  }, [canPrompt])
 
   const dismiss = () => {
-    localStorage.setItem(DISMISS_KEY, String(Date.now()))
+    try {
+      localStorage.setItem(DISMISS_KEY, String(Date.now()))
+    } catch {
+      // storage blocked — just hide for this session
+    }
     setClosing(true)
     setTimeout(() => {
       setVisible(false)
@@ -44,20 +47,15 @@ export default function InstallButton() {
   }
 
   const installApp = async () => {
-    if (!deferredPrompt) return
-
-    deferredPrompt.prompt()
-    const { outcome } = await deferredPrompt.userChoice
-
+    const outcome = await promptInstall()
     if (outcome === 'accepted') {
       setVisible(false)
     } else {
       dismiss()
     }
-    setDeferredPrompt(null)
   }
 
-  if (!deferredPrompt || !visible) return null
+  if (!canPrompt || !visible) return null
 
   return (
     <>

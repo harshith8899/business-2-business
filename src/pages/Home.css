@@ -124,75 +124,59 @@
   line-height: 1.3;
 }
 
-.home__tabs {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  background: var(--color-paper);
-  margin-top: 6px;
-  padding: 12px 0 10px;
-}
-
-.home__tab-icon {
-  display: flex;
-  width: 16px;
-  height: 16px;
-}
-
-.home__tab-icon svg {
-  width: 100%;
-  height: 100%;
-}
-
-.home__intents {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.home__intent {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: left;
-}
-
-.home__intent-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 8px;
-  background: var(--color-primary);
-  color: #fff;
-}
-
-.home__intent-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.home__intent-icon--services { background: var(--color-services-tint); color: var(--color-services); }
-.home__intent-icon--jobs { background: var(--color-jobs-tint); color: var(--color-jobs); }
-.home__intent-icon--jobwork { background: var(--color-jobwork-tint); color: var(--color-jobwork); }
-
 .home__section {
   margin-top: 26px;
 }
 
-.home__category-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+.home__domains {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  /* bleed to the screen edge so cards scroll under the gutter */
+  margin: 0 -16px;
+  padding: 2px 16px 4px;
 }
 
-.home__category {
-  padding: 14px 16px;
-  text-align: left;
+.home__domains::-webkit-scrollbar {
+  display: none;
 }
+
+.home__domain {
+  flex: 0 0 84px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 6px 12px;
+}
+
+.home__domain-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home__domain-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.home__domain-icon--marketplace { background: var(--color-marketplace-tint); color: var(--color-marketplace); }
+.home__domain-icon--services { background: var(--color-services-tint); color: var(--color-services); }
+.home__domain-icon--jobs { background: var(--color-jobs-tint); color: var(--color-jobs); }
+.home__domain-icon--jobwork { background: var(--color-jobwork-tint); color: var(--color-jobwork); }
+.home__domain-icon--packersmovers { background: var(--color-packersmovers-tint); color: var(--color-packersmovers); }
+.home__domain-icon--businessservices { background: var(--color-businessservices-tint); color: var(--color-businessservices); }
+.home__domain-icon--investors { background: var(--color-investors-tint); color: var(--color-investors); }
 
 .home__requirements {
   padding: 2px 16px;

@@ -16,7 +16,6 @@ vi.mock('../../../components/CategoryPicker', () => ({
 
 function renderForm(props = {}) {
   const onSubmit = vi.fn()
-  const onCancel = vi.fn()
   render(
     <ListingForm
       section="SCRAP"
@@ -24,13 +23,12 @@ function renderForm(props = {}) {
       copy={SELL_COPY}
       submitLabel="Post Listing"
       onSubmit={onSubmit}
-      onCancel={onCancel}
       saving={false}
       error={null}
       {...props}
     />
   )
-  return { onSubmit, onCancel }
+  return { onSubmit }
 }
 
 describe('ListingForm', () => {
@@ -170,19 +168,9 @@ describe('ListingForm', () => {
     expect(screen.getByText('Something went wrong')).toBeInTheDocument()
   })
 
-  it('disables both buttons and shows the saving label while saving', () => {
+  it('disables the submit button and shows the saving label while saving', () => {
     renderForm({ saving: true })
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
-  })
-
-  it('calls onCancel when Cancel is clicked', async () => {
-    const user = userEvent.setup()
-    const { onCancel } = renderForm()
-
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
-
-    expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
   describe('spec suggestions (machinery sell only)', () => {

@@ -94,4 +94,45 @@ describe.skipIf(!ready)('admin role RLS (021_admin_role, 022_fix_admin_escalatio
     const { data: user2Profile } = await admin.from('profiles').select('is_admin').eq('id', user2.userId).single()
     expect(user2Profile.is_admin).toBe(false)
   })
+
+  describe('admin dashboard RPCs (037_admin_dashboard)', () => {
+    const from = () => new Date(Date.now() - 7 * 24 * 36e5).toISOString()
+
+    it('refuses every admin RPC for a non-admin user', async () => {
+      const calls = [
+        ['admin_dashboard_metrics', { p_from: from() }],
+        ['admin_search_users', {}],
+        ['admin_user_detail', { p_user_id: user2.userId }],
+        ['admin_needs_attention', {}],
+      ]
+      for (const [fn, args] of calls) {
+        const { data, error } = await user1.client.rpc(fn, args)
+        expect(data).toBeNull()
+        expect(error?.code).toBe('42501')
+      }
+    })
+
+    it('does not expose the internal last-seen helper to clients', async () => {
+      const { error } = await user1.client.rpc('admin_user_last_seen')
+      expect(error).not.toBeNull()
+    })
+
+    it('returns metrics, user lookup and detail for an admin', async () => {
+      const { error: promoteError } = await admin.from('profiles').update({ is_admin: true }).eq('id', user1.userId)
+      expect(promoteError).toBeNull()
+
+      const { data: metrics, error: metricsError } = await user1.client.rpc('admin_dashboard_metrics', { p_from: from() })
+      expect(metricsError).toBeNull()
+      expect(metrics.users.total).toBeGreaterThan(0)
+      expect(metrics.daily.length).toBeGreaterThanOrEqual(7)
+
+      const { data: users, error: searchError } = await user1.client.rpc('admin_search_users', { p_query: testUsers.secondary.email })
+      expect(searchError).toBeNull()
+      expect(users.map(u => u.id)).toContain(user2.userId)
+
+      const { data: detail, error: detailError } = await user1.client.rpc('admin_user_detail', { p_user_id: user2.userId })
+      expect(detailError).toBeNull()
+      expect(detail.counts.listings).toBeGreaterThan(0)
+    })
+  })
 })

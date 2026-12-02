@@ -35,7 +35,6 @@ function PostFundingRequirement() {
         <FundingRequirementForm
           copy={FUNDING_COPY}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(-1)}
           submitLabel="Post project"
           saving={saving}
           error={error}

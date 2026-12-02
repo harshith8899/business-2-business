@@ -18,7 +18,7 @@ const EMPTY_FORM = {
  * profile can cover multiple machine categories, unlike a listing's single
  * category, so this uses CategoryTagPicker rather than CategoryPicker.
  */
-function CapabilityProfileForm({ copy, initialValues, onSubmit, onCancel, submitLabel, saving, error }) {
+function CapabilityProfileForm({ copy, initialValues, onSubmit, submitLabel, saving, error }) {
   const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
   const [categoryError, setCategoryError] = useState('')
   const [titleError, setTitleError] = useState('')
@@ -121,9 +121,6 @@ function CapabilityProfileForm({ copy, initialValues, onSubmit, onCancel, submit
       </label>
 
       <div className="entity-form__actions">
-        <button type="button" className="btn btn--ghost btn--block" onClick={onCancel} disabled={saving}>
-          Cancel
-        </button>
         <button type="submit" className="btn btn--primary btn--block" disabled={saving}>
           {saving ? (copy.savingLabel || 'Saving…') : submitLabel}
         </button>

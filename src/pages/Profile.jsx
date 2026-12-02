@@ -2,12 +2,16 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getInitials } from '../lib/format'
+import { usePwaInstall } from '../lib/pwaInstall'
+import InstallAppSheet from '../components/InstallAppSheet'
 import './Profile.css'
 
 function Profile() {
   const { user, profile, updateProfile, logout } = useAuth()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
+  const [installOpen, setInstallOpen] = useState(false)
+  const { installed } = usePwaInstall()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [form, setForm] = useState({
@@ -132,8 +136,23 @@ function Profile() {
                   <polyline points="9 18 15 12 9 6" />
                 </svg>
               </button>
+              {/* Shortcut only: /admin is still gated by AdminRoute and the admin RPCs' assert_admin(). */}
+              {profile?.is_admin && (
+                <button className="profile__menu-item" onClick={() => navigate('/admin')}>
+                  <span>Admin dashboard</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              )}
               <button className="profile__menu-item" onClick={() => setEditing(true)}>
                 <span>Edit profile</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+              <button className="profile__menu-item" onClick={() => setInstallOpen(true)}>
+                <span>{installed ? 'App installed' : 'Install app'}</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <polyline points="9 18 15 12 9 6" />
                 </svg>
@@ -178,6 +197,8 @@ function Profile() {
           Sign out
         </button>
       </div>
+
+      {installOpen && <InstallAppSheet onClose={() => setInstallOpen(false)} />}
     </div>
   )
 }

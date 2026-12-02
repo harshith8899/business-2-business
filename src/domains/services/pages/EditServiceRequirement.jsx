@@ -102,7 +102,6 @@ function EditServiceRequirement() {
           copy={COPY}
           initialValues={initialValues}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(`/services/requirements/${id}`)}
           submitLabel="Save changes"
           saving={saving}
           error={error}

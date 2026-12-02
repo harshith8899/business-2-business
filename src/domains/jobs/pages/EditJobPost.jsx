@@ -106,7 +106,6 @@ function EditJobPost() {
           copy={COPY}
           initialValues={initialValues}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(`/jobs/${id}`)}
           submitLabel="Save changes"
           saving={saving}
           error={error}

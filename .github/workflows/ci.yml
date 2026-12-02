@@ -27,12 +27,17 @@ jobs:
         run: npm run build
         env:
           # Placeholder values: this build is a compile check, not deployed,
-          # so it doesn't need real credentials (see deploy.yml for that).
+          # so it doesn't need real credentials (see deploy.yml for the real deploy build).
           VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
           VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
 
   e2e:
     runs-on: ubuntu-latest
+    # e2e and rls both write to (and clean up e2e-test-* rows in) the same live
+    # Supabase project, so runs across all PRs are queued instead of overlapping.
+    concurrency:
+      group: live-supabase-tests
+      cancel-in-progress: false
 
     steps:
       - name: Checkout
@@ -110,6 +115,11 @@ jobs:
 
   rls:
     runs-on: ubuntu-latest
+    # e2e and rls both write to (and clean up e2e-test-* rows in) the same live
+    # Supabase project, so runs across all PRs are queued instead of overlapping.
+    concurrency:
+      group: live-supabase-tests
+      cancel-in-progress: false
 
     steps:
       - name: Checkout

@@ -112,7 +112,6 @@ function EditPackersMoversRequirement() {
           copy={copy}
           initialValues={initialValues}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(`/packers-movers/requirements/${id}`)}
           submitLabel="Save changes"
           saving={saving}
           error={error}

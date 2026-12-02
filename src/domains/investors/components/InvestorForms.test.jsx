@@ -20,7 +20,6 @@ describe('InvestorCapabilityForm', () => {
         copy={CAPABILITY_COPY}
         submitLabel="Create profile"
         onSubmit={onSubmit}
-        onCancel={vi.fn()}
         saving={false}
         error={null}
         {...props}
@@ -70,7 +69,6 @@ describe('FundingRequirementForm', () => {
         copy={FUNDING_COPY}
         submitLabel="Post project"
         onSubmit={onSubmit}
-        onCancel={vi.fn()}
         saving={false}
         error={null}
       />

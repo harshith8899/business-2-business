@@ -14,6 +14,7 @@ import Post from './domains/marketplace/pages/Post'
 import PostRequirement from './domains/marketplace/pages/PostRequirement'
 import EditListing from './domains/marketplace/pages/EditListing'
 import SellDone from './domains/marketplace/pages/SellDone'
+import Featured from './domains/marketplace/pages/Featured'
 import Categories from './domains/marketplace/pages/Categories'
 import CategoryDetail from './domains/marketplace/pages/CategoryDetail'
 import Dashboard from './pages/Dashboard'
@@ -74,7 +75,10 @@ function PrivateRoute({ children }) {
 }
 
 function AdminRoute({ children }) {
-  const { profile } = useAuth()
+  const { user, profile } = useAuth()
+  // The profile loads after the session, so on a direct visit/refresh of
+  // /admin wait for it instead of redirecting before is_admin is known.
+  if (user && !profile) return <div className="admin__loading">Loading…</div>
   return profile?.is_admin ? children : <Navigate to="/dashboard" />
 }
 
@@ -114,6 +118,7 @@ function App() {
             <Route path="/marketplace/scrap/sell/new" element={<Post section="SCRAP" />} />
             <Route path="/marketplace/property/sell/new" element={<Post section="PROPERTY" />} />
             <Route path="/marketplace/sell/done/:id" element={<SellDone />} />
+            <Route path="/marketplace/featured" element={<Featured />} />
 
             <Route path="/marketplace/categories" element={<Categories />} />
             <Route path="/marketplace/categories/:categoryId" element={<CategoryDetail />} />

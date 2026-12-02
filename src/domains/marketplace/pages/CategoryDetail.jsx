@@ -53,11 +53,7 @@ function CategoryDetail() {
   return (
     <div className="category-detail">
       <div className="top">
-        <button type="button" className="ib" aria-label="Back" onClick={() => navigate('/marketplace/categories')}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"><path d="M15 6l-6 6 6 6" /></svg>
-        </button>
         <div className="category-detail__title">{category?.name || 'Category'}</div>
-        <span style={{ width: 44 }} />
       </div>
 
       <div className="category-detail__body">
