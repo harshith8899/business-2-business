@@ -1,0 +1,109 @@
+/* Blurred scrim over the current screen. Phones: bottom sheet; tablet+: centred card. */
+.legal-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--color-scrim-subtle);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: legal-dialog-fade 0.2s ease;
+}
+
+.legal-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 88dvh;
+  background: #fff;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: 0 -12px 40px rgba(11, 19, 48, 0.2);
+  animation: legal-dialog-rise 0.25s ease;
+}
+
+.legal-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 20px 0;
+  border-bottom: 1px solid var(--color-line-soft);
+  flex-shrink: 0;
+}
+
+.legal-dialog__head .legal-page__updated {
+  margin-bottom: 16px;
+}
+
+.legal-dialog__title {
+  font-size: 22px;
+}
+
+.legal-dialog__close {
+  width: 38px;
+  height: 38px;
+}
+
+.legal-dialog__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 20px 4px;
+}
+
+.legal-dialog__foot {
+  flex-shrink: 0;
+  padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line-soft);
+}
+
+@media (min-width: 768px) {
+  .legal-dialog__backdrop {
+    align-items: center;
+    padding: 32px;
+  }
+
+  .legal-dialog {
+    max-width: 640px;
+    max-height: min(80dvh, 760px);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(11, 19, 48, 0.3);
+  }
+
+  .legal-dialog__head {
+    padding: 28px 28px 0;
+  }
+
+  .legal-dialog__body {
+    padding: 24px 28px 4px;
+  }
+
+  .legal-dialog__foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 28px 20px;
+  }
+
+  .legal-dialog__foot .btn--block {
+    width: auto;
+    min-width: 140px;
+  }
+}
+
+@keyframes legal-dialog-fade {
+  from { opacity: 0; }
+}
+
+@keyframes legal-dialog-rise {
+  from { transform: translateY(24px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-dialog__backdrop,
+  .legal-dialog {
+    animation: none;
+  }
+}

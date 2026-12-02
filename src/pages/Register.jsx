@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import PasswordInput from '../components/PasswordInput'
+import AuthHero, { AuthBrand } from '../components/AuthHero'
+import LegalDialog from '../components/LegalDialog'
 import './Login.css'
 
 function validateField(field, value, values = {}) {
@@ -40,6 +42,10 @@ function Register() {
   const [termsError, setTermsError] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [legalDoc, setLegalDoc] = useState(null)
+  const closeLegal = useCallback(() => setLegalDoc(null), [])
+  // Buttons sit inside the terms <label>; stop the click from toggling the checkbox.
+  const openLegal = (doc) => (e) => { e.preventDefault(); e.stopPropagation(); setLegalDoc(doc) }
   const { register } = useAuth()
   const navigate = useNavigate()
 
@@ -89,7 +95,16 @@ function Register() {
   }
 
   return (
-    <div className="auth-page">
+    <div className="auth-page auth-page--register">
+      <AuthHero
+        desktopOnly
+        title="Set up once. Use everywhere."
+        subtitle="Buy and sell machinery, find repair experts, hire people, outsource job work and book movers from a single account."
+      />
+
+      <div className="auth-main">
+      <AuthBrand />
+      <div className="auth-main__inner">
       <div className="top">
         <button type="button" className="ib" aria-label="Back" onClick={() => navigate('/login')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -105,6 +120,7 @@ function Register() {
         <form id="register-form" onSubmit={handleSubmit} className="auth-sheet__form" style={{ marginTop: 24 }}>
           {error && <div className="banner">{error}</div>}
 
+          <div className="auth-grid">
           <div className="field">
             <label htmlFor="companyName" className="field__label">Company name</label>
             <div className="field__input-icon">
@@ -147,6 +163,7 @@ function Register() {
             </div>
             {fieldErrors.name && <p className="field__error">{fieldErrors.name}</p>}
           </div>
+          </div>
 
           <div className="field">
             <label htmlFor="email" className="field__label">Work email</label>
@@ -170,6 +187,7 @@ function Register() {
             {fieldErrors.email && <p className="field__error">{fieldErrors.email}</p>}
           </div>
 
+          <div className="auth-grid">
           <div className="field">
             <label htmlFor="password" className="field__label">Password</label>
             <PasswordInput
@@ -199,6 +217,7 @@ function Register() {
             />
             {fieldErrors.confirmPassword && <p className="field__error">{fieldErrors.confirmPassword}</p>}
           </div>
+          </div>
 
           <div className="field">
             <label className="auth-register__terms">
@@ -209,9 +228,9 @@ function Register() {
               />
               <p className="p">
                 I agree to the{' '}
-                <a href="#/terms" className="link" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Terms of Use</a>
+                <button type="button" className="link auth-register__legal-link" onClick={openLegal('terms')}>Terms of Use</button>
                 {' '}and{' '}
-                <a href="#/privacy" className="link" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Privacy Policy</a>.
+                <button type="button" className="link auth-register__legal-link" onClick={openLegal('privacy')}>Privacy Policy</button>.
               </p>
             </label>
             {termsError && <p className="field__error">{termsError}</p>}
@@ -234,6 +253,10 @@ function Register() {
           Already have an account? <button type="button" onClick={() => navigate('/login')} className="link" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>Sign in</button>
         </p>
       </div>
+      </div>
+      </div>
+
+      <LegalDialog doc={legalDoc} onClose={closeLegal} />
     </div>
   )
 }

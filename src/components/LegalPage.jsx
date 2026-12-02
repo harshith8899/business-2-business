@@ -23,17 +23,22 @@ function LegalPage({ title, updated, sections }) {
         <h1 className="legal-page__title">{title}</h1>
         <p className="legal-page__updated">Last updated {updated}</p>
 
-        {sections.map(section => (
-          <section key={section.heading} className="legal-page__section">
-            <h2 className="legal-page__heading">{section.heading}</h2>
-            {section.body.map((paragraph, i) => (
-              <p key={i} className="legal-page__text">{paragraph}</p>
-            ))}
-          </section>
-        ))}
+        <LegalSections sections={sections} />
       </div>
     </div>
   )
+}
+
+/** Section list shared by the full page and LegalDialog. */
+export function LegalSections({ sections }) {
+  return sections.map(section => (
+    <section key={section.heading} className="legal-page__section">
+      <h2 className="legal-page__heading">{section.heading}</h2>
+      {section.body.map((paragraph, i) => (
+        <p key={i} className="legal-page__text">{paragraph}</p>
+      ))}
+    </section>
+  ))
 }
 
 export default LegalPage

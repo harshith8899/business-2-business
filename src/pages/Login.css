@@ -153,3 +153,194 @@
   color: var(--color-ink-soft);
   line-height: 1.5;
 }
+
+/* ---------------------------------------------------------------------------
+   Layout wrappers. On phones they are layout-neutral (display: contents), so
+   the phone screens render exactly as before; tablet/desktop styles below.
+   ------------------------------------------------------------------------- */
+.auth-main,
+.auth-main__inner,
+.auth-grid {
+  display: contents;
+}
+
+.auth-page .auth-brand,
+.auth-hero--desktop-only {
+  display: none;
+}
+
+.auth-brand__wordmark {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+}
+
+/* Tablet + desktop: white page, brand top-left, form centred (max 420px). */
+@media (min-width: 768px) {
+  .auth-page {
+    display: block;
+    min-height: 100dvh;
+    padding: 16px;
+    background: #fff;
+  }
+
+  .auth-hero {
+    display: none;
+  }
+
+  .auth-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: calc(100dvh - 32px);
+    padding: 8px 28px 4px;
+  }
+
+  .auth-page .auth-brand {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .auth-brand .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    font-size: 19px;
+  }
+
+  .auth-sheet,
+  .auth-main__inner {
+    flex: 1;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 32px 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .auth-sheet__title {
+    font-size: 26px;
+  }
+
+  /* Register: back button sits above the heading, submit is inline. */
+  .auth-main__inner .top {
+    padding: 0;
+    min-height: 0;
+    margin-bottom: 18px;
+  }
+
+  .auth-main__inner .ib {
+    width: 36px;
+    height: 36px;
+  }
+
+  .auth-register__body {
+    flex: none;
+    padding: 0;
+  }
+
+  .auth-page .sticky-bar {
+    position: static;
+    margin-top: 20px;
+    padding: 0;
+    background: none;
+    border-top: 0;
+    box-shadow: none;
+  }
+
+  .auth-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+}
+
+/* Desktop: rounded brand panel (7fr) beside the form column (3fr). */
+@media (min-width: 1100px) {
+  .auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 16px;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .auth-hero,
+  .auth-hero--desktop-only {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 0;
+    padding: 48px;
+    border-radius: 22px;
+    background: var(--color-primary);
+    overflow: hidden;
+  }
+
+  .auth-hero .auth-hero__brand {
+    display: none;
+  }
+
+  .auth-hero__title {
+    margin-top: 0;
+    max-width: 15ch;
+    font-size: 46px;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .auth-hero__subtitle {
+    margin-top: 18px;
+    max-width: 46ch;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .auth-hero__pills {
+    margin-top: 18px;
+    gap: 10px;
+  }
+
+  .auth-hero__pill {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 14px;
+  }
+
+  /* Form column scrolls on its own if a short window can't fit it. */
+  .auth-main {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 820px) {
+  .auth-hero,
+  .auth-hero--desktop-only {
+    padding: 32px;
+  }
+
+  .auth-hero__title {
+    font-size: 36px;
+  }
+}
+
+/* Terms/Privacy open LegalDialog in place, so they're buttons styled as links. */
+.auth-register__legal-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -2,15 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import PasswordInput from '../components/PasswordInput'
+import AuthHero, { AuthBrand } from '../components/AuthHero'
 import './Login.css'
-
-const PILLS = [
-  { label: 'Marketplace', color: '#7C8CFF' },
-  { label: 'Services', color: '#2DD4BF' },
-  { label: 'Jobs', color: '#FB923C' },
-  { label: 'Job Work', color: '#B794F6' },
-  { label: 'Movers', color: '#FBBF24' }
-]
 
 function validateField(field, value) {
   if (field === 'email') {
@@ -57,23 +50,13 @@ function Login() {
 
   return (
     <div className="auth-page">
-      <div className="auth-hero">
-        <div className="row g8">
-          <span className="logo">D</span>
-          <span className="auth-hero__wordmark">DID</span>
-        </div>
-        <h1 className="auth-hero__title">One account to buy, sell &amp; get work done.</h1>
-        <p className="auth-hero__subtitle">Machinery, repair services, jobs, job work and movers, built for businesses like yours.</p>
-        <div className="auth-hero__pills">
-          {PILLS.map(pill => (
-            <span key={pill.label} className="auth-hero__pill">
-              <i style={{ background: pill.color }} />
-              {pill.label}
-            </span>
-          ))}
-        </div>
-      </div>
+      <AuthHero
+        title="One account to buy, sell & get work done."
+        subtitle="Machinery, repair services, jobs, job work and movers, built for businesses like yours."
+      />
 
+      <div className="auth-main">
+      <AuthBrand />
       <div className="auth-sheet">
         <h2 className="auth-sheet__title">Welcome back</h2>
         <p className="auth-sheet__subtitle">Sign in to your business account.</p>
@@ -129,6 +112,7 @@ function Login() {
         <button type="button" className="btn btn--ghost btn--block" onClick={() => navigate('/register')}>
           Create a business account
         </button>
+      </div>
       </div>
     </div>
   )
