@@ -25,6 +25,11 @@
   flex: 1;
 }
 
+/* phone: no section panel, so the body wrapper is layout-neutral */
+.layout__body {
+  display: contents;
+}
+
 @media (min-width: 768px) {
   .layout {
     flex-direction: row;
@@ -36,5 +41,16 @@
 
   .layout__main {
     order: 1;
+  }
+
+  /* global top bar above; section panel (domain pages) beside the content */
+  .layout__body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .layout__body > .layout__content {
+    min-width: 0;
   }
 }

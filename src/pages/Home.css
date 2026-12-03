@@ -226,3 +226,448 @@
     padding: var(--spacing-xl) var(--spacing-lg) 48px;
   }
 }
+
+/* ---------- Desktop/tablet structure, neutral on phones ----------
+   The wrappers below only shape the 768px+ layout. On phones they
+   dissolve (display: contents) so the original single column, in its
+   original order, is untouched. */
+.home__head,
+.home__intro,
+.home__main,
+.home__side,
+.home__domain-text {
+  display: contents;
+}
+
+.home__layout {
+  display: flex;
+  flex-direction: column;
+}
+
+/* phone order: business pulse first, as before */
+.home__pulse { order: -1; }
+
+.home__sub,
+.home__actions,
+.home__domain-blurb,
+.home__requirement-icon {
+  display: none;
+}
+
+/* ---------- Tablet and up (under the global top bar) ---------- */
+/* desktop-only: requirement row action */
+.home__requirement-cta {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .home {
+    max-width: 1320px;
+    padding: 22px 28px 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "start"
+      "head"
+      "layout";
+  }
+
+  /* logo, search and avatar live in the global top bar here;
+     the location stays as the design's crumb above the greeting */
+  .home__header { display: contents; }
+  .home__header-start { grid-area: start; }
+  .home__header-start .logo,
+  .home__header-end,
+  .home__search {
+    display: none;
+  }
+
+  .home__location {
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    font-size: 12px;
+    color: var(--color-steel);
+  }
+
+  .home__location:hover { color: var(--color-ink); }
+
+  .home__head {
+    grid-area: head;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-top: 8px;
+  }
+
+  .home__intro { display: block; min-width: 0; }
+
+  .home__greeting {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .home__greeting-br { display: none; }
+
+  .home__sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-steel);
+  }
+
+  .home__actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* single column here: sections keep their own 26px top margin */
+  .home__layout {
+    grid-area: layout;
+    align-self: start;
+  }
+
+  /* the Sell / Post a requirement actions now live in the page header */
+  .home__promo { display: none; }
+
+  /* Explore domains: card grid instead of the phone's swipe strip */
+  .home__domains-wrap { container-type: inline-size; }
+
+  .home__domains {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .home__domain {
+    grid-column: span 6;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 16px;
+    text-align: left;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .home__domain:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 6px 18px rgba(11, 19, 48, 0.08);
+  }
+
+  .home__domain-icon { flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px; }
+  .home__domain-icon svg { width: 20px; height: 20px; }
+  .home__section .h2 { font-size: 17px; }
+
+  .home__domain-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding-top: 2px;
+  }
+
+  .home__domain-label {
+    font-size: 14px;
+    font-weight: 800;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .home__domain-blurb {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--color-steel);
+  }
+
+  @container (min-width: 600px) {
+    .home__domain:not(.home__domain--section) { grid-column: span 4; }
+  }
+
+  @container (min-width: 840px) {
+    .home__domain--section { grid-column: span 3; }
+  }
+
+  .home .sponsored__item { flex-basis: 190px; }
+
+  /* Explore domains (desktop): one card per domain, as in the design */
+  .home__domain-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .home__domain-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--color-line-soft);
+    text-align: left;
+    color: var(--color-ink);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .home__domain-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 6px 18px rgba(11, 19, 48, 0.08);
+  }
+
+  .home__domain-card .home__domain-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--d);
+    color: #fff;
+  }
+
+  .home__domain-card--marketplace { --d: var(--color-marketplace); }
+  .home__domain-card--services { --d: var(--color-services); }
+  .home__domain-card--jobs { --d: var(--color-jobs); }
+  .home__domain-card--jobwork { --d: var(--color-jobwork); }
+  .home__domain-card--packersmovers { --d: var(--color-packersmovers); }
+  .home__domain-card--businessservices { --d: var(--color-businessservices); }
+  .home__domain-card--investors { --d: var(--color-investors); }
+  .home__domain-card:hover { border-color: var(--d); }
+
+  .home__domain-card .home__domain-label {
+    font-size: 15px;
+  }
+
+  /* Your activity: 2 x 2 stats card */
+  .home__activity {
+    margin-top: 26px;
+    padding: 20px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid var(--color-line-soft);
+    box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
+  }
+
+  .home__activity .h2 { font-size: 16px; }
+
+  .home__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home__stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--color-line-soft);
+    text-align: left;
+    transition: border-color var(--transition);
+  }
+
+  .home__stat:hover { border-color: var(--color-primary); }
+
+  .home__stat .num {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+  }
+
+  .home__stat span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-steel);
+  }
+
+  .home__requirement-cta {
+    display: inline-flex;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  /* narrow side column: title on its own line, date + View under it */
+  .home__requirement-row {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .home__requirement-row > .grow {
+    flex: 1 1 calc(100% - 60px);
+    min-width: 0;
+  }
+
+  .home__requirement-row > .tag {
+    margin-left: 50px;
+  }
+
+  .home__requirement-cta {
+    margin-left: auto;
+  }
+
+  .home__requirement-meta {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+  }
+
+  /* Your business: white stat card */
+  .home__pulse {
+    margin-top: 26px;
+    padding: 20px;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--color-ink);
+    border: 1px solid var(--color-line-soft);
+    box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
+  }
+
+  .home__pulse-eyebrow {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--color-ink);
+  }
+
+  .home__pulse-link {
+    font-size: 13px;
+    color: var(--color-primary);
+  }
+
+  .home__pulse-stats {
+    gap: 12px;
+  }
+
+  .home__pulse-stats button {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--color-line-soft);
+    gap: 2px;
+    transition: border-color var(--transition);
+  }
+
+  .home__pulse-stats button:hover { border-color: var(--color-primary); }
+
+  .home__pulse-stats .num {
+    font-size: 24px;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+  }
+
+  .home__pulse-stats span {
+    font-size: 13px;
+    color: var(--color-steel);
+  }
+
+  .home__pulse-br { display: none; }
+
+  /* Buyers are looking for: card with bordered rows */
+  .home__reqs {
+    padding: 20px;
+    border-radius: 16px;
+    background: #fff;
+    border: 1px solid var(--color-line-soft);
+    box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
+  }
+
+  .home__reqs .h2 { font-size: 16px; }
+
+  .home__requirements {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .home__requirement-row {
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-line-soft);
+    border-radius: 14px;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .home__requirement-row:last-child { border-bottom: 1px solid var(--color-line-soft); }
+
+  .home__requirement-row:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 6px 18px rgba(11, 19, 48, 0.08);
+  }
+
+  .home__requirement-row .t { font-size: 14px; font-weight: 800; }
+
+  .home__requirement-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--color-primary-tint);
+    color: var(--color-primary-ink);
+  }
+}
+
+/* ---------- Desktop: content column + sticky side column ---------- */
+@media (min-width: 1100px) {
+  .home {
+    padding: 22px 32px 48px;
+  }
+
+  .home__layout {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .home__main,
+  .home__side {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  .home__side {
+    position: sticky;
+    top: calc(var(--desktop-topbar-height) + 24px);
+    gap: 20px;
+  }
+
+  .home__main > .home__section,
+  .home__side > .home__section,
+  .home__side > .home__activity,
+  .home__pulse {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home__layout { grid-template-columns: minmax(0, 1fr) 360px; }
+}

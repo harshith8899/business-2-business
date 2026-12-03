@@ -1,0 +1,209 @@
+.gtop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  /* global navigation: one bar across the top (design: .gtop) */
+  .gtop {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--desktop-topbar-height);
+    flex-shrink: 0;
+    padding: 0 20px;
+    background: #fff;
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+
+  .gtop__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .gtop__brand-name {
+    display: none;
+  }
+
+  .gtop__nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .gtop__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-steel);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color var(--transition), color var(--transition);
+  }
+
+  .gtop__link:hover {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .gtop__link--active,
+  .gtop__link--active:hover {
+    background: var(--color-primary-tint);
+    color: var(--color-primary);
+  }
+
+  .gtop__link-icon {
+    display: flex;
+  }
+
+  .gtop__link-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .gtop__link-label {
+    display: none;
+  }
+
+  /* icon-only on tablet: the count sits on the icon */
+  .gtop__badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--color-danger);
+    color: #fff;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .gtop .gtop__search {
+    flex: 1;
+    min-width: 160px;
+    max-width: 420px;
+    height: 42px;
+    margin-left: 4px;
+    padding: 0 8px 0 14px;
+    border-radius: 12px;
+    background: var(--color-paper);
+  }
+
+  .gtop .topbar__search-input {
+    font-size: 14px;
+  }
+
+  .gtop__spacer {
+    flex: 0 1 auto;
+    margin-left: auto;
+  }
+
+  .gtop__post {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .gtop__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: var(--color-steel);
+  }
+
+  .gtop__icon:hover {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .gtop__icon--active {
+    background: var(--color-primary-tint);
+    color: var(--color-primary);
+  }
+
+  .gtop__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--color-primary-tint);
+    color: var(--color-primary-ink);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .gtop__avatar--active {
+    box-shadow: 0 0 0 2px var(--color-primary);
+  }
+
+  /* The global bar replaces the phone TopBar (back + search) here, so each
+     page has exactly one search box. */
+  .topbar {
+    display: none;
+  }
+}
+
+/* desktop: labelled links, as in the design */
+@media (min-width: 1240px) {
+  .gtop {
+    gap: 14px;
+    padding: 0 28px;
+  }
+
+  .gtop__brand-name {
+    display: inline;
+  }
+
+  .gtop__nav {
+    margin-left: 8px;
+  }
+
+  .gtop__link {
+    padding: 0 12px;
+  }
+
+  .gtop__link-icon {
+    display: none;
+  }
+
+  .gtop__link-label {
+    display: inline;
+  }
+
+  .gtop__badge {
+    position: static;
+  }
+}

@@ -48,21 +48,9 @@
   font-weight: 700;
 }
 
+/* 768px+ uses the global top bar (DesktopTopBar) instead */
 @media (min-width: 768px) {
   .bottomnav {
-    top: 0;
-    bottom: auto;
-    left: 0;
-    height: 100vh;
-    width: 88px;
-    flex-direction: column;
-    border-top: none;
-    border-right: 1px solid var(--color-line-soft);
-    padding: 24px 6px;
-    gap: 8px;
-  }
-
-  .bottomnav__item {
-    flex: none;
+    display: none;
   }
 }

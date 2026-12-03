@@ -12,9 +12,9 @@
 
 @media (min-width: 768px) {
   .explore {
-    /* BottomNav becomes a left sidebar at this width, not stacked below. */
-    height: 100vh;
-    height: 100dvh;
+    /* only the global top bar takes vertical space */
+    height: calc(100vh - var(--desktop-topbar-height));
+    height: calc(100dvh - var(--desktop-topbar-height));
   }
 }
 
@@ -67,6 +67,16 @@
    Home renders its own hub-style header instead. */
 .explore__title {
   font-size: 24px;
+}
+
+/* Desktop-only header bits (crumb + subtitle); phones keep the compact row */
+.explore__intro {
+  display: contents;
+}
+
+.explore__crumb,
+.explore__sub {
+  display: none;
 }
 
 /* Search + notifications sit beside the title instead of a full-width
@@ -434,4 +444,219 @@
   .browse-hub__tile::after {
     animation: none;
   }
+}
+
+/* Desktop-only pieces; hidden on phones */
+.browse-hub__tile-cap,
+.browse-hub__featured {
+  display: none;
+}
+
+/* ---------- Desktop/tablet (768px+): a normal scrolling page ----------
+   As in the design: the global top bar above, the shared SectionPanel
+   (Layout) on the left as the section menu, and the content scrolls with
+   the page. */
+@media (min-width: 768px) {
+  html:has(.explore),
+  body:has(.explore) {
+    height: auto;
+    overflow: visible;
+  }
+
+  .layout:has(.explore) {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .layout:has(.explore) .explore,
+  .explore {
+    height: auto;
+    flex: none;
+    overflow: visible;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 22px 28px 48px;
+  }
+
+  .explore__header {
+    display: block;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+
+  .explore__intro {
+    display: block;
+  }
+
+  .explore__crumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-steel);
+  }
+
+  .explore__crumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .explore__crumb a:hover {
+    color: var(--color-ink);
+  }
+
+  .explore__title {
+    margin-top: 6px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .explore__sub {
+    display: block;
+    margin-top: 4px;
+    max-width: 62ch;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-steel);
+  }
+
+  .explore__actions {
+    display: none;
+  }
+
+  .browse-hub {
+    display: block;
+    margin-top: 22px;
+    background: none;
+  }
+
+  /* the global SectionPanel (Layout) is the section menu here */
+  .browse-hub__rail {
+    display: none;
+  }
+
+  /* panel: one grid of tiles under the section title, as in the design */
+  .browse-hub__panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .browse-hub__panel-title,
+  .browse-hub__featured {
+    grid-column: 1 / -1;
+  }
+
+  .browse-hub__panel-title {
+    font-size: 22px;
+    margin-bottom: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .browse-hub__group,
+  .browse-hub__tiles {
+    display: contents;
+  }
+
+  .browse-hub__question {
+    display: none;
+  }
+
+  .browse-hub__tile,
+  .browse-hub__tile--outline,
+  .browse-hub__tile--tint1,
+  .browse-hub__tile--tint2 {
+    min-height: 136px;
+    padding: 18px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--accent) 10%, #fff);
+    box-shadow: none;
+    animation: browse-hub-in-a 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transition: background-color 0.4s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .browse-hub__tile--solid {
+    background: var(--accent);
+  }
+
+  .browse-hub__tile::after {
+    display: none;
+  }
+
+  .browse-hub__tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(11, 19, 48, 0.1);
+  }
+
+  .browse-hub__tile--wide {
+    grid-column: auto;
+  }
+
+  /* featured listings get their own section below the tiles */
+  .browse-hub__tile--featured {
+    display: none;
+  }
+
+  .browse-hub__tile-icon {
+    right: 16px;
+    top: 16px;
+  }
+
+  .browse-hub__tile-label {
+    max-width: none;
+    font-size: 16px;
+  }
+
+  .browse-hub__tile-cap {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-steel);
+  }
+
+  .browse-hub__tile--solid .browse-hub__tile-cap {
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .browse-hub__featured {
+    display: block;
+    margin-top: 16px;
+  }
+
+  .browse-hub__featured-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .browse-hub__featured-head h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .browse-hub__featured .sponsored__title {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .browse-hub__panel {
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browse-hub__tile:hover { transform: none; }
 }

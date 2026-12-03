@@ -8,11 +8,12 @@ import './TopBar.css'
 
 // The 4 screens reachable directly from BottomNav never need a back button —
 // there's always a nav tab to get to them from anywhere else in the app.
-const PRIMARY_PATHS = new Set(['/', '/browse', '/enquiries', '/profile'])
+// /search is the desktop search page, which carries its own input.
+export const PRIMARY_PATHS = new Set(['/', '/browse', '/enquiries', '/profile', '/search'])
 
 const SEARCH_DEBOUNCE_MS = 350
 
-function SearchIcon() {
+export function SearchIcon() {
   return (
     <svg className="topbar__search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <circle cx="11" cy="11" r="7" />
@@ -28,7 +29,7 @@ function SearchIcon() {
  * Keyed by pathname in TopBar so a pending debounce never leaks onto the
  * next screen.
  */
-function ScopedSearchInput({ placeholder }) {
+export function ScopedSearchInput({ placeholder, className = '' }) {
   const [term, setTerm] = useSearchTerm()
   const [value, setValue] = useState(term)
 
@@ -49,7 +50,7 @@ function ScopedSearchInput({ placeholder }) {
   }
 
   return (
-    <div className="topbar__search">
+    <div className={`topbar__search ${className}`}>
       <SearchIcon />
       <input
         type="search"

@@ -161,7 +161,8 @@
   .listing-detail__gallery {
     flex: 1.1;
     position: sticky;
-    top: var(--spacing-lg);
+    /* below DesktopTopBar (768px+) */
+    top: calc(var(--desktop-topbar-height) + var(--spacing-lg));
   }
 
   .listing-detail__content {

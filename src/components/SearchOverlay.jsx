@@ -1,24 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { getUniversalSearchResults } from '../lib/api/search'
-import { DOMAINS, DOMAIN_LIST } from '../lib/domains'
-import ListingCard from '../domains/marketplace/components/ListingCard'
-import RequirementCard from './RequirementCard'
-import ProviderCard from './ProviderCard'
-import SeekerCard from '../domains/jobs/components/SeekerCard'
+import { useUniversalSearch } from '../lib/useUniversalSearch'
+import { DOMAINS } from '../lib/domains'
+import SearchResultPreview from './SearchResultPreview'
 import './SearchOverlay.css'
-
-const LISTING_SURFACES = new Set(['marketplace-listings', 'marketplace-requirements'])
-const REQUIREMENT_SURFACES = new Set(['service-requirements', 'jobwork-requirements', 'job-posts', 'business-service-requirements', 'funding-requirements'])
-const PROVIDER_SURFACES = new Set(['service-providers', 'jobwork-vendors', 'business-service-providers', 'investor-profiles'])
-
-function renderPreview(surfaceKey, item) {
-  if (LISTING_SURFACES.has(surfaceKey)) return <ListingCard listing={item} />
-  if (REQUIREMENT_SURFACES.has(surfaceKey)) return <RequirementCard item={item} />
-  if (PROVIDER_SURFACES.has(surfaceKey)) return <ProviderCard provider={item} />
-  return <SeekerCard seeker={item} />
-}
 
 /**
  * Full-screen search takeover triggered from Home's search bar. Live,
@@ -29,52 +14,14 @@ function renderPreview(surfaceKey, item) {
  * hands the term off to that surface's real browse page via ?search=.
  */
 function SearchOverlay({ onClose, placeholder = 'Search machinery, services, jobs…' }) {
-  const { user } = useAuth()
   const navigate = useNavigate()
   const inputRef = useRef(null)
   const [query, setQuery] = useState('')
-  const [term, setTerm] = useState('')
-  const [results, setResults] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const { term, results: orderedResults, loading, error } = useUniversalSearch(query)
 
   useEffect(() => {
     inputRef.current?.focus()
   }, [])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setTerm(query.trim()), 350)
-    return () => clearTimeout(timeout)
-  }, [query])
-
-  useEffect(() => {
-    if (term.length < 2) {
-      setResults([])
-      setLoading(false)
-      setError('')
-      return
-    }
-
-    let cancelled = false
-    setLoading(true)
-    setError('')
-
-    getUniversalSearchResults(term, { excludeProfileId: user?.id })
-      .then(data => {
-        if (cancelled) return
-        setResults(data)
-      })
-      .catch(err => {
-        if (cancelled) return
-        console.error('Error running universal search:', err)
-        setError('Search failed. Please try again.')
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-
-    return () => { cancelled = true }
-  }, [term, user])
 
   const goToSurface = (result) => {
     navigate(`${result.path}?search=${encodeURIComponent(term)}`)
@@ -85,8 +32,6 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
     navigate(result.detailPath(item))
     onClose()
   }
-
-  const orderedResults = DOMAIN_LIST.flatMap(domain => results.filter(r => r.group === domain.key))
 
   return (
     <div className="search-overlay">
@@ -137,7 +82,7 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
                     className="search-overlay__card"
                     onClick={() => goToItem(result, item)}
                   >
-                    {renderPreview(result.key, item)}
+                    <SearchResultPreview surfaceKey={result.key} item={item} />
                   </button>
                 ))}
               </div>

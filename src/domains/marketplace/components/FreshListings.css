@@ -1,0 +1,61 @@
+/* Rendered only from 768px (see Home). Column count follows the section's
+   own width so the 8 cards never leave an orphan row. */
+.fresh {
+  container-type: inline-size;
+}
+
+.fresh__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@container (min-width: 600px) {
+  .fresh__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.fresh__item {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--color-line-soft);
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(11, 19, 48, 0.04);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+@media (hover: hover) {
+  .fresh__item:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 6px 18px rgba(11, 19, 48, 0.08);
+  }
+}
+
+.fresh__item .listing-card__image {
+  aspect-ratio: 4 / 3;
+}
+
+.fresh__item .listing-card__content {
+  padding: 12px 14px 14px;
+}
+
+.fresh__item .listing-card__title {
+  font-size: 14px;
+}
+
+.fresh__empty {
+  padding: var(--spacing-md);
+  text-align: center;
+  color: var(--color-steel);
+  font-size: 13px;
+  background: var(--color-paper-raised);
+  border-radius: var(--radius-lg);
+}
+
+.fresh__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}

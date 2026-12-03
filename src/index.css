@@ -80,6 +80,15 @@
      breakpoint must offset by this amount or they collide with BottomNav,
      which is itself position:sticky;bottom:0 as an independent flex sibling. */
   --bottomnav-height: 77px;
+  /* DesktopTopBar height (768px+ only) */
+  --desktop-topbar-height: 64px;
+}
+
+/* 768px+: BottomNav is replaced by the global top bar, so nothing sits at the bottom */
+@media (min-width: 768px) {
+  :root {
+    --bottomnav-height: 0px;
+  }
 }
 
 * {

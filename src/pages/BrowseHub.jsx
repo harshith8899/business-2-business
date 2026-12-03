@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { DOMAINS, MARKETPLACE_SECTION_ICONS } from '../lib/domains'
 import { SECTIONS, SECTION_LABELS, SECTION_PATH } from '../lib/constants'
 import SearchOverlay from '../components/SearchOverlay'
+import SponsoredListings from '../domains/marketplace/components/SponsoredListings'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import './BrowseHub.css'
 
 const ICONS = {
@@ -129,12 +131,12 @@ function RAIL(logout, navigate) {
       accent: 'ink',
       icon: RAIL_ICONS.top,
       tiles: [
-        { label: 'Browse listings', icon: ICONS.browse, to: '/marketplace' },
-        { label: 'Post a requirement', icon: ICONS.post, to: '/marketplace/requirements/new' },
-        { label: 'Find a provider', icon: ICONS.browse, to: '/services' },
-        { label: 'Browse jobs', icon: ICONS.browse, to: '/jobs' },
-        { label: 'Find a vendor', icon: ICONS.browse, to: '/job-work' },
-        { label: 'Find a mover', icon: ICONS.browse, to: '/packers-movers' },
+        { label: 'Browse listings', cap: 'Machines, tools & scrap', icon: ICONS.browse, to: '/marketplace' },
+        { label: 'Post a requirement', cap: 'Tell sellers what you need', icon: ICONS.post, to: '/marketplace/requirements/new' },
+        { label: 'Find a provider', cap: 'Verified repair experts', icon: ICONS.browse, to: '/services' },
+        { label: 'Browse jobs', cap: 'Openings near you', icon: ICONS.browse, to: '/jobs' },
+        { label: 'Find a vendor', cap: 'Outsource job work', icon: ICONS.browse, to: '/job-work' },
+        { label: 'Find a mover', cap: 'Machine shifting', icon: ICONS.browse, to: '/packers-movers' },
         { label: 'Featured listings', icon: ICONS.star, to: '/marketplace/featured', featured: true }
       ]
     },
@@ -324,6 +326,7 @@ function BrowseHub() {
   const { logout } = useAuth()
   const location = useLocation()
   const [searchOpen, setSearchOpen] = useState(false)
+  const isWide = useMediaQuery('(min-width: 768px)')
 
   const rail = RAIL(logout, navigate)
 
@@ -348,6 +351,33 @@ function BrowseHub() {
     railRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Desktop/tablet: the global SectionPanel and the top bar's "Become a
+  // provider" switch sections through { railKey } — follow it while already
+  // on Explore (the initial state above only runs on mount), and write the
+  // opening section back so the panel highlights it.
+  const stateRailKey = location.state?.railKey
+  useEffect(() => {
+    if (!stateRailKey) navigate(location.pathname, { replace: true, state: { railKey: active.key } })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!stateRailKey) return
+    setActive(prev => {
+      if (prev.key === stateRailKey) return prev
+      const idx = rail.findIndex(section => section.key === stateRailKey)
+      if (idx < 0) return prev
+      return { key: stateRailKey, idx, dy: idx >= prev.idx ? 1 : -1, flow: prev.flow === 'fa' ? 'fb' : 'fa' }
+    })
+  }, [stateRailKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Desktop tile caption: what the tile does, from its group (demand/supply).
+  const tileCap = (tile, groupIndex) => {
+    if (tile.cap) return tile.cap
+    if (tile.icon === ICONS.badge) return 'Offer yours'
+    if (tile.icon === ICONS.post) return groupIndex === 0 ? 'Post a need' : 'Offer yours'
+    return groupIndex === 0 ? 'Browse' : 'See needs'
+  }
+
   const handleRailClick = (key) => {
     const idx = rail.findIndex(section => section.key === key)
     setActive(prev => ({
@@ -358,6 +388,12 @@ function BrowseHub() {
     }))
     navigate(location.pathname, { replace: true, state: { railKey: key } })
   }
+
+  // Desktop tile columns: whole rows for the panel's tile count (6 -> 3, 4 -> 4).
+  const tileCount = activeSection.groups
+    ? activeSection.groups.reduce((n, g) => n + g.tiles.length, 0)
+    : activeSection.tiles.filter(t => !t.featured).length
+  const panelCols = tileCount % 4 === 0 ? 4 : 3
 
   const handleTile = (tile) => {
     if (tile.placeholder) return
@@ -395,7 +431,15 @@ function BrowseHub() {
       <header className="explore__header">
         {/* One compact row (title + icon actions) so the rail and tiles get
             the screen — search is an icon here, not a full-width bar. */}
-        <h1 className="explore__title">Explore</h1>
+        <div className="explore__intro">
+          <nav className="explore__crumb" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            <span>Explore</span>
+          </nav>
+          <h1 className="explore__title">Explore</h1>
+          <p className="explore__sub">Pick a section on the left. Each one lets you browse, post what you need, offer yours or see what others need.</p>
+        </div>
         <div className="explore__actions">
           <button type="button" className="ib" onClick={() => setSearchOpen(true)} aria-label="Search">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
@@ -409,7 +453,8 @@ function BrowseHub() {
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
 
       <div className="browse-hub">
-      <nav ref={railRef} className="browse-hub__rail" style={{ '--i': active.idx }}>
+      {/* Phone rail; on desktop/tablet the global SectionPanel replaces it */}
+      <nav ref={railRef} className="browse-hub__rail" style={{ '--i': active.idx }} aria-label="Explore sections">
         <i className="browse-hub__rail-pill" style={{ '--accent': `var(--color-${activeSection.accent === 'ink' ? 'primary' : activeSection.accent})` }} />
         {rail.map(section => (
           <button
@@ -417,6 +462,7 @@ function BrowseHub() {
             className={`browse-hub__rail-item browse-hub__rail-item--${section.accent}${active.key === section.key ? ' browse-hub__rail-item--active' : ''}`}
             onClick={() => handleRailClick(section.key)}
             aria-pressed={active.key === section.key}
+            title={section.label}
           >
             <span className="browse-hub__rail-icon">{section.icon}</span>
             <span className="browse-hub__rail-label">{section.label}</span>
@@ -424,7 +470,7 @@ function BrowseHub() {
         ))}
       </nav>
 
-      <div className="browse-hub__panel" style={{ '--dy': active.dy }}>
+      <div className="browse-hub__panel" style={{ '--dy': active.dy, '--cols': panelCols }}>
         <h2 className={`browse-hub__panel-title ${active.flow}`}>{activeSection.label}</h2>
 
         {activeSection.groups ? (() => {
@@ -443,7 +489,10 @@ function BrowseHub() {
                       onClick={() => handleTile(tile)}
                     >
                       <span className="browse-hub__tile-icon">{tile.icon}</span>
-                      <span className="browse-hub__tile-label">{tile.label}</span>
+                      <span className="browse-hub__tile-label">
+                        {tile.label}
+                        <span className="browse-hub__tile-cap">{tileCap(tile, groupIndex)}</span>
+                      </span>
                     </button>
                   )
                 })}
@@ -466,10 +515,22 @@ function BrowseHub() {
                 <span className="browse-hub__tile-label">
                   {tile.label}
                   {tile.featured && <span className="stamp stamp--marketplace browse-hub__tile-stamp">Sponsored</span>}
+                  {tile.cap && <span className="browse-hub__tile-cap">{tile.cap}</span>}
                 </span>
               </button>
             ))}
           </div>
+        )}
+
+        {/* Desktop Top Picks: featured listings as cards (the phone keeps the tile) */}
+        {isWide && activeSection.key === 'top' && (
+          <section className="browse-hub__featured">
+            <div className="browse-hub__featured-head">
+              <h3>Featured listings <span className="stamp stamp--marketplace">Sponsored</span></h3>
+              <Link className="link" to="/marketplace/featured">See all</Link>
+            </div>
+            <SponsoredListings />
+          </section>
         )}
       </div>
       </div>

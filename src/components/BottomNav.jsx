@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import './BottomNav.css'
 
-const LEFT_TABS = [
+export const LEFT_TABS = [
   {
     to: '/',
     label: 'Home',
@@ -24,7 +24,7 @@ const LEFT_TABS = [
   }
 ]
 
-const RIGHT_TABS = [
+export const RIGHT_TABS = [
   {
     to: '/enquiries',
     label: 'Enquiries',
