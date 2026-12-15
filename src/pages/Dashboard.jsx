@@ -19,6 +19,7 @@ import { getDomainActivity } from '../lib/api/activity'
 import { DOMAINS, rankDomains } from '../lib/domains'
 import { DASHBOARD_DOMAIN_CONFIG } from './dashboard/domainDashboardConfig'
 import DomainSection from './dashboard/DomainSection'
+import SavedListingsSection from './dashboard/SavedListingsSection'
 import DashboardSkeleton from './dashboard/DashboardSkeleton'
 import './Dashboard.css'
 
@@ -198,6 +199,8 @@ function Dashboard() {
                 />
               ))
             )}
+
+            <SavedListingsSection />
 
             <div className="dashboard__section">
               <h2 className="dashboard__section-title">Quick actions</h2>

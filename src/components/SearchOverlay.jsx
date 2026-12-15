@@ -14,7 +14,7 @@ const REQUIREMENT_SURFACES = new Set(['service-requirements', 'jobwork-requireme
 const PROVIDER_SURFACES = new Set(['service-providers', 'jobwork-vendors', 'business-service-providers', 'investor-profiles'])
 
 function renderPreview(surfaceKey, item) {
-  if (LISTING_SURFACES.has(surfaceKey)) return <ListingCard listing={item} />
+  if (LISTING_SURFACES.has(surfaceKey)) return <ListingCard listing={item} showFavorite={false} />
   if (REQUIREMENT_SURFACES.has(surfaceKey)) return <RequirementCard item={item} />
   if (PROVIDER_SURFACES.has(surfaceKey)) return <ProviderCard provider={item} />
   return <SeekerCard seeker={item} />
