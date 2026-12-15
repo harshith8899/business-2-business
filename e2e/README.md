@@ -4,8 +4,8 @@ Covers the critical flows from issue #17: login/register, post a listing, post a
 send an enquiry, browse/filter.
 
 These tests (and the RLS suite) run against the **staging** Supabase project
-(`tnyleodpvqjzxddbczya`), never production — CI passes the staging URL/keys from the
-`STAGING_*` secrets (see CI below). Locally they use whatever `VITE_SUPABASE_URL` /
+(`tnyleodpvqjzxddbczya`), never production. CI gets the staging URL/keys from the `staging`
+GitHub environment (see CI below). Locally they use whatever `VITE_SUPABASE_URL` /
 `VITE_SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` are in your shell, falling back to the
 app's `.env` (production) for the dev server — so **export the staging values before running
 locally**. There is no local/dockerized Supabase stack in this repo. Test-created data (listings, requirements,
@@ -42,19 +42,31 @@ The Playwright config starts `npm run dev` automatically if nothing is already l
 
 ## CI
 
-The suite runs on every pull request via the `e2e` job in `.github/workflows/ci.yml`, against
-the **staging** Supabase project. Secrets used:
+This suite and the RLS suite run on every pull request as two sequential steps of the
+`live-db` job in `.github/workflows/ci.yml`, against the **staging** Supabase project. The job
+runs in the `staging` GitHub environment, and environment secrets override repo secrets with
+the same name, so these names resolve to staging values there:
 
-| Secret | Value |
-|---|---|
-| `STAGING_SUPABASE_URL` | `https://tnyleodpvqjzxddbczya.supabase.co` |
-| `STAGING_SUPABASE_ANON_KEY` | staging anon key |
-| `STAGING_SUPABASE_SERVICE_ROLE_KEY` | staging service-role key (cleanup + RLS fixtures) |
-| `E2E_USER1_*` / `E2E_USER2_*` | the two pre-confirmed `e2e-test-user*@example.com` accounts in staging |
+| Secret | Where | Value |
+|---|---|---|
+| `VITE_SUPABASE_URL` | `staging` environment | `https://tnyleodpvqjzxddbczya.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | `staging` environment | staging anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | `staging` environment | staging service-role key (cleanup + RLS fixtures) |
+| `E2E_USER1_*` / `E2E_USER2_*` | repo | the two pre-confirmed `e2e-test-user*@example.com` accounts (they exist in staging) |
 
-The `e2e` and `rls` jobs share the `live-supabase-tests` concurrency group so runs from
-different PRs don't delete each other's `e2e-test-` rows. On failure, the Playwright HTML
-report is uploaded as a build artifact.
+The job's first step fails if `VITE_SUPABASE_URL` isn't the staging project. If a staging
+environment secret ever goes missing, the job stops rather than falling back to the
+repo-level (production) value.
+
+Why one job and not separate `e2e`/`rls` jobs: `e2e/helpers/cleanup.js` deletes every
+`e2e-test-%` row in a table, so the two suites must never overlap. Also, a concurrency group
+only keeps one pending job, so two jobs in one group could cancel each other within a single
+run. One job, in the `live-supabase-tests` concurrency group, queues runs from different PRs
+against the shared staging DB. RLS still runs when e2e fails, so a PR reports both suites. On
+an e2e failure, the Playwright HTML report is uploaded as a build artifact.
+
+Migrations are not applied by CI. Push a new migration to staging (`supabase db push` with
+the CLI linked to `tnyleodpvqjzxddbczya`) before its RLS tests can pass.
 
 ## Related suites
 
