@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { getMachineCategories, buildCategoryTree, categoryAndDescendantIds } from '../lib/api/categories'
 import CategoryFilterSheet from './CategoryFilterSheet'
 import SkeletonCard from './SkeletonCard'
@@ -32,6 +32,9 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  // Bumped per fetch so a slow earlier response (e.g. the unfiltered first
+  // load) can't land after — and overwrite — a newer filtered/search one.
+  const requestIdRef = useRef(0)
 
   useEffect(() => {
     if (!showCategoryFilter) return
@@ -52,6 +55,7 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
   }, [activeTopId, activeSubId, search, extraFilters])
 
   const loadItems = async () => {
+    const requestId = ++requestIdRef.current
     setLoading(true)
     setError('')
     try {
@@ -63,12 +67,14 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
       }
 
       const data = await fetchItems({ categoryIds, search: search || undefined, excludeProfileId, ...extraFilters })
+      if (requestId !== requestIdRef.current) return
       setItems(data || [])
     } catch (err) {
+      if (requestId !== requestIdRef.current) return
       console.error('Error loading items:', err)
       setError('Failed to load results')
     } finally {
-      setLoading(false)
+      if (requestId === requestIdRef.current) setLoading(false)
     }
   }
 
