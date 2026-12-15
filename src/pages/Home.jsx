@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getMyListings, getListings } from '../domains/marketplace/api/listings'
 import { getEnquiryCounts } from '../lib/api/enquiries'
-import { DOMAIN_LIST, MARKETPLACE_SECTION_ICONS } from '../lib/domains'
+import { getDomainActivity } from '../lib/api/activity'
+import { MARKETPLACE_SECTION_ICONS, rankDomains } from '../lib/domains'
 import { SECTIONS, SECTION_SHORT_LABELS } from '../lib/constants'
 import { formatLocation, formatRelativeDate, getInitials } from '../lib/format'
 import SearchOverlay from '../components/SearchOverlay'
 import SponsoredListings from '../domains/marketplace/components/SponsoredListings'
+import HomeForYou, { pickForYouDomain } from './home/HomeForYou'
 import './Home.css'
 
 function getGreeting() {
@@ -26,6 +28,7 @@ function Home() {
   const [activity, setActivity] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [requirements, setRequirements] = useState([])
+  const [domainActivity, setDomainActivity] = useState({})
 
   useEffect(() => {
     if (!user) return
@@ -42,6 +45,12 @@ function Home() {
       })
       .catch(err => console.error('Error loading home activity:', err))
 
+    // Separate from the pulse fetch so a failure here only loses the
+    // personalised ordering, not the stats.
+    getDomainActivity(user.id)
+      .then(data => { if (!cancelled) setDomainActivity(data) })
+      .catch(err => console.error('Error loading domain activity:', err))
+
     return () => { cancelled = true }
   }, [user])
 
@@ -57,6 +66,10 @@ function Home() {
 
   const displayName = profile?.company_name || user?.user_metadata?.full_name || 'Your business'
   const locationLabel = formatLocation(profile || {})
+  // Interest/activity-ranked domain order. Marketplace's 4 section tiles move
+  // as one block wherever marketplace ranks.
+  const rankedDomains = rankDomains(profile?.interests, domainActivity)
+  const forYouDomain = pickForYouDomain(rankedDomains, profile?.interests, domainActivity)
 
   return (
     <div className="home">
@@ -122,30 +135,33 @@ function Home() {
           <a className="link" href="#/browse" onClick={(e) => { e.preventDefault(); navigate('/browse') }}>See all</a>
         </div>
         <div className="home__domains">
-          {SECTIONS.map(section => (
-            <button
-              key={section}
-              type="button"
-              className="card home__domain"
-              onClick={() => navigate('/browse', { state: { domain: 'marketplace', section } })}
-            >
-              <span className="home__domain-icon home__domain-icon--marketplace">{MARKETPLACE_SECTION_ICONS[section]}</span>
-              <span className="home__domain-label">{SECTION_SHORT_LABELS[section]}</span>
-            </button>
-          ))}
-          {DOMAIN_LIST.filter(d => d.key !== 'marketplace').map(d => (
-            <button
-              key={d.key}
-              type="button"
-              className="card home__domain"
-              onClick={() => navigate('/browse', { state: { domain: d.key } })}
-            >
-              <span className={`home__domain-icon home__domain-icon--${d.accent}`}>{d.icon}</span>
-              <span className="home__domain-label">{d.shortLabel}</span>
-            </button>
-          ))}
+          {rankedDomains.flatMap(d => d.key === 'marketplace'
+            ? SECTIONS.map(section => (
+              <button
+                key={section}
+                type="button"
+                className="card home__domain"
+                onClick={() => navigate('/browse', { state: { domain: 'marketplace', section } })}
+              >
+                <span className="home__domain-icon home__domain-icon--marketplace">{MARKETPLACE_SECTION_ICONS[section]}</span>
+                <span className="home__domain-label">{SECTION_SHORT_LABELS[section]}</span>
+              </button>
+            ))
+            : (
+              <button
+                key={d.key}
+                type="button"
+                className="card home__domain"
+                onClick={() => navigate('/browse', { state: { domain: d.key } })}
+              >
+                <span className={`home__domain-icon home__domain-icon--${d.accent}`}>{d.icon}</span>
+                <span className="home__domain-label">{d.shortLabel}</span>
+              </button>
+            ))}
         </div>
       </section>
+
+      {user && forYouDomain && <HomeForYou domainKey={forYouDomain} userId={user.id} />}
 
       <section className="home__section">
         <div className="sh">
