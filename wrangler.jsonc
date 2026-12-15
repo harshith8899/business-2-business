@@ -1,7 +1,7 @@
 // Cloudflare Workers (static assets only — no Worker script). The app is a
 // pure Vite SPA; Supabase is the backend, so the edge just serves dist/.
-// Deployed by .github/workflows/deploy.yml (main → production, staging →
-// staging, PRs → preview URLs on the staging Worker).
+// Deployed by .github/workflows/deploy.yml (merge to main → staging, manual
+// "Run workflow" → production, PRs → preview URLs on the staging Worker).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "did-marketplace",
