@@ -21,8 +21,12 @@ describe.skipIf(!ready)('favorites RLS', () => {
     }
     categoryId = categories[0].id
 
+    // The INACTIVE fixture goes in via the service role. No SELECT policy lets
+    // even the owner read back an inactive listing, so a user-client
+    // insert().select() of one is rejected by RLS.
     const insertListing = async (suffix, status) => {
-      const { data, error: listingError } = await user1.client
+      const client = status === 'ACTIVE' ? user1.client : admin
+      const { data, error: listingError } = await client
         .from('marketplace_listings')
         .insert({
           profile_id: user1.userId,
