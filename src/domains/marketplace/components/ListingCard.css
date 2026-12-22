@@ -27,6 +27,13 @@
   background: rgba(var(--color-paper-rgb), 0.9);
 }
 
+/* Top-left so it never overlaps the condition/deal stamp on the right. */
+.listing-card__image .listing-card__favorite {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
 .listing-card__content {
   padding: 10px;
 }

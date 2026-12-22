@@ -2,7 +2,7 @@ import { supabase } from '../../../lib/supabase'
 import { createRequirementApi } from '../../../lib/api/createRequirementApi'
 import { deleteListingImageFiles } from './listingImages'
 
-const LISTING_SUMMARY_SELECT = `
+export const LISTING_SUMMARY_SELECT = `
   id,
   profile_id,
   machine_category_id,

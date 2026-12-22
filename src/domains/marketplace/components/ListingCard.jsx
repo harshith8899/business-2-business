@@ -1,15 +1,20 @@
 import { CONDITION_LABELS, SECTION_LABELS, PROPERTY_DEAL_LABELS } from '../../../lib/constants'
 import { formatListingPrice, formatLocation } from '../../../lib/format'
 import { getPrimaryImage, getListingImageUrl } from '../api/listingImages'
+import { useAuth } from '../../../context/AuthContext'
+import FavoriteButton from './FavoriteButton'
 import './ListingCard.css'
 
 /**
  * Inner card content for a marketplace listing (image + condition stamp +
- * category/title/location/price). The wrapping clickable card container is
- * rendered by BrowseGrid.
+ * save heart + category/title/location/price). The wrapping clickable card
+ * container is rendered by BrowseGrid. Pass `showFavorite={false}` when the
+ * wrapper is itself a <button>, since a heart button can't nest inside it.
  */
-function ListingCard({ listing }) {
+function ListingCard({ listing, showFavorite = true }) {
+  const { user } = useAuth()
   const primaryImage = getPrimaryImage(listing.listing_images)
+  const isOwner = user?.id === listing.profile_id
 
   return (
     <>
@@ -35,6 +40,7 @@ function ListingCard({ listing }) {
             {CONDITION_LABELS[listing.condition]}
           </span>
         )}
+        {showFavorite && !isOwner && <FavoriteButton listingId={listing.id} className="listing-card__favorite" />}
       </div>
 
       <div className="listing-card__content">
