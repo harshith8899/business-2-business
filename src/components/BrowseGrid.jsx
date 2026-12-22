@@ -32,9 +32,9 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  // Filters/search can change while a fetch is in flight; only the latest
-  // request may write state, or a slow earlier response overwrites newer results.
-  const latestRequestRef = useRef(0)
+  // Bumped per fetch so a slow earlier response (e.g. the unfiltered first
+  // load) can't land after — and overwrite — a newer filtered/search one.
+  const requestIdRef = useRef(0)
 
   useEffect(() => {
     if (!showCategoryFilter) return
@@ -55,8 +55,7 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
   }, [activeTopId, activeSubId, search, extraFilters])
 
   const loadItems = async () => {
-    const requestId = ++latestRequestRef.current
-    const isStale = () => requestId !== latestRequestRef.current
+    const requestId = ++requestIdRef.current
     setLoading(true)
     setError('')
     try {
@@ -68,14 +67,14 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
       }
 
       const data = await fetchItems({ categoryIds, search: search || undefined, excludeProfileId, ...extraFilters })
-      if (isStale()) return
+      if (requestId !== requestIdRef.current) return
       setItems(data || [])
     } catch (err) {
-      if (isStale()) return
+      if (requestId !== requestIdRef.current) return
       console.error('Error loading items:', err)
       setError('Failed to load results')
     } finally {
-      if (!isStale()) setLoading(false)
+      if (requestId === requestIdRef.current) setLoading(false)
     }
   }
 
