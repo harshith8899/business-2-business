@@ -4,12 +4,15 @@ import { useAuth } from '../context/AuthContext'
 import { getInitials } from '../lib/format'
 import { usePwaInstall } from '../lib/pwaInstall'
 import InstallAppSheet from '../components/InstallAppSheet'
+import InterestPicker, { INTEREST_DOMAINS } from '../components/InterestPicker'
 import './Profile.css'
 
 function Profile() {
   const { user, profile, updateProfile, logout } = useAuth()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
+  const [editingInterests, setEditingInterests] = useState(false)
+  const [interests, setInterests] = useState([])
   const [installOpen, setInstallOpen] = useState(false)
   const { installed } = usePwaInstall()
   const [saving, setSaving] = useState(false)
@@ -23,6 +26,34 @@ function Profile() {
   })
 
   const displayName = profile?.company_name || user?.user_metadata?.full_name || 'Your business'
+  const interestSummary = INTEREST_DOMAINS
+    .filter(domain => profile?.interests?.includes(domain.key))
+    .map(domain => domain.shortLabel)
+    .join(', ')
+
+  const openInterests = () => {
+    setError('')
+    setInterests(profile?.interests || [])
+    setEditingInterests(true)
+  }
+
+  const toggleInterest = (key) => {
+    setInterests(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key])
+  }
+
+  const handleSaveInterests = async () => {
+    setSaving(true)
+    setError('')
+    try {
+      await updateProfile({ interests })
+      setEditingInterests(false)
+    } catch (err) {
+      console.error('Error updating interests:', err)
+      setError(err.message || 'Failed to update interests')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const handleLogout = async () => {
     await logout()
@@ -126,6 +157,27 @@ function Profile() {
               </div>
             </div>
           </form>
+        ) : editingInterests ? (
+          <div className="profile__section">
+            <h2 className="profile__section-title">Your interests</h2>
+            <p className="profile__hint">
+              Pick what you're here for — we'll show these first on Home. You can still reach everything from Explore.
+            </p>
+            <InterestPicker selected={interests} onToggle={toggleInterest} disabled={saving} />
+            <div className="profile__form-actions profile__interests-actions">
+              <button
+                type="button"
+                className="btn btn--ghost btn--block"
+                onClick={() => setEditingInterests(false)}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+              <button type="button" className="btn btn--primary btn--block" onClick={handleSaveInterests} disabled={saving}>
+                {saving ? 'Saving…' : 'Save interests'}
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="profile__section">
             <h2 className="profile__section-title">Account</h2>
@@ -147,6 +199,15 @@ function Profile() {
               )}
               <button className="profile__menu-item" onClick={() => setEditing(true)}>
                 <span>Edit profile</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+              <button className="profile__menu-item" onClick={openInterests}>
+                <span className="profile__menu-text">
+                  <span>Your interests</span>
+                  <span className="profile__menu-sub">{interestSummary || 'Not set'}</span>
+                </span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <polyline points="9 18 15 12 9 6" />
                 </svg>

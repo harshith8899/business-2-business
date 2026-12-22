@@ -148,3 +148,27 @@
     padding: var(--spacing-xl);
   }
 }
+
+.profile__menu-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile__menu-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-steel);
+}
+
+.profile__hint {
+  font-size: 13px;
+  color: var(--color-steel);
+  line-height: 1.4;
+  margin-bottom: var(--spacing-md);
+}
+
+.profile__interests-actions {
+  margin-top: var(--spacing-lg);
+}

@@ -201,6 +201,11 @@
   margin-top: 2px;
 }
 
+.home__for-you-sub {
+  display: block;
+  margin-top: 2px;
+}
+
 .home__promo-band {
   display: flex;
   align-items: center;

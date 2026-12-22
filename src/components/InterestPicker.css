@@ -1,0 +1,41 @@
+.interest-picker {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.interest-picker__tile {
+  --accent: var(--color-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  color: var(--accent);
+  border: 1.5px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  padding: 16px 8px;
+  transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+}
+
+.interest-picker__tile:active {
+  transform: scale(0.97);
+}
+
+.interest-picker__tile--selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, #fff);
+}
+
+.interest-picker__tile--marketplace { --accent: var(--color-marketplace); }
+.interest-picker__tile--services { --accent: var(--color-services); }
+.interest-picker__tile--jobs { --accent: var(--color-jobs); }
+.interest-picker__tile--jobwork { --accent: var(--color-jobwork); }
+
+.interest-picker__tile-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
