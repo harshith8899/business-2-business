@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { getMachineCategories, buildCategoryTree, categoryAndDescendantIds } from '../lib/api/categories'
 import CategoryFilterSheet from './CategoryFilterSheet'
 import SkeletonCard from './SkeletonCard'
@@ -32,6 +32,9 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  // Filters/search can change while a fetch is in flight; only the latest
+  // request may write state, or a slow earlier response overwrites newer results.
+  const latestRequestRef = useRef(0)
 
   useEffect(() => {
     if (!showCategoryFilter) return
@@ -52,6 +55,8 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
   }, [activeTopId, activeSubId, search, extraFilters])
 
   const loadItems = async () => {
+    const requestId = ++latestRequestRef.current
+    const isStale = () => requestId !== latestRequestRef.current
     setLoading(true)
     setError('')
     try {
@@ -63,12 +68,14 @@ function BrowseGrid({ fetchItems, excludeProfileId, searchPlaceholder, emptyMess
       }
 
       const data = await fetchItems({ categoryIds, search: search || undefined, excludeProfileId, ...extraFilters })
+      if (isStale()) return
       setItems(data || [])
     } catch (err) {
+      if (isStale()) return
       console.error('Error loading items:', err)
       setError('Failed to load results')
     } finally {
-      setLoading(false)
+      if (!isStale()) setLoading(false)
     }
   }
 
