@@ -217,8 +217,7 @@ async function runSurface(surface, term, categoryIds, excludeProfileId) {
     (base, ranked) => {
       let query = surface.statusFilter(base)
       if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
-      // Ranked rows are already best match first; the plain fallback
-      // shows newest first, as search did before migration 041.
+      // Search results are already best match first; never re-order them.
       if (!ranked) query = query.order('created_at', { ascending: false })
       return query.limit(PREVIEW_LIMIT)
     }
