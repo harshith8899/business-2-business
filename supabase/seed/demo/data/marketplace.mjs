@@ -146,25 +146,25 @@ Acoustic canopy, AMF panel and 3 batteries included. Recently load-tested. Movin
   // ======================================================================= MACHINERY — REQUIREMENT
   {
     key: 'req-cnc-turning-centres', owner: 'shree-ganesh-precision', section: 'MACHINERY', intent: 'REQUIREMENT',
-    categoryId: CAT.CNC_TURNING, condition: 'USED', price: 1200000, quantity: 2, daysAgo: 2,
+    categoryId: CAT.CNC_TURNING, condition: 'USED', price: 1200000, quantity: 2, daysAgo: 2, photoQuery: 'CNC lathe',
     title: 'Looking for 2 Used CNC Turning Centres – 8" Chuck, Fanuc',
     description: 'Need two CNC turning centres for an export order. 8" chuck, minimum 250 mm turning dia, Fanuc 0i preferred, 2012 or newer. Budget is per machine. Should be under power for inspection in or around Bangalore; we can arrange our own transport.'
   },
   {
     key: 'req-power-press-200t', owner: 'kaveri-auto-components', section: 'MACHINERY', intent: 'REQUIREMENT',
-    categoryId: CAT.POWER_PRESS, condition: null, price: 1500000, quantity: 1, daysAgo: 8,
+    categoryId: CAT.POWER_PRESS, condition: null, price: 1500000, quantity: 1, daysAgo: 8, photoQuery: 'mechanical power press',
     title: 'Need 200 Ton Mechanical Power Press (C-Frame or H-Frame)',
     description: 'Required for a new progressive-tool line. 200 ton, bed area at least 1,200 x 800 mm, with pneumatic clutch-brake and safety light curtains. New or used in good condition. Delivery to KIADB Attibele within 6 weeks.'
   },
   {
     key: 'req-industrial-chiller', owner: 'navya-polymers', section: 'MACHINERY', intent: 'REQUIREMENT',
-    categoryId: CAT.INDUSTRIAL_CHILLER, condition: 'NEW', price: 350000, quantity: 1, daysAgo: 14,
+    categoryId: CAT.INDUSTRIAL_CHILLER, condition: 'NEW', price: 350000, quantity: 1, daysAgo: 14, photoQuery: 'industrial chiller',
     title: 'Require 10 TR Air-Cooled Industrial Chiller for Moulding Shop',
     description: 'Looking for a 10 TR air-cooled water chiller to serve 4 injection moulding machines. Scroll compressor, stainless steel tank, outlet temp control ±1 °C. Please quote with installation and one-year warranty. Nelamangala.'
   },
   {
     key: 'req-areca-plate-machine', owner: 'ecoleaf-biopack', section: 'MACHINERY', intent: 'REQUIREMENT',
-    categoryId: CAT.OTHER_MACHINES_ALL, condition: 'NEW', price: 250000, quantity: 3, daysAgo: 5,
+    categoryId: CAT.OTHER_MACHINES_ALL, condition: 'NEW', price: 250000, quantity: 3, daysAgo: 5, photoQuery: 'areca leaf plates',
     title: 'Need Hydraulic Areca Leaf Plate Making Machines – Double Die',
     description: 'Planning to add 3 hydraulic double-die areca leaf plate machines with 6", 8", 10" and 12" dies. Budget is per machine including dies. Prefer a Karnataka manufacturer who can do installation and operator training at Kanakapura Road.'
   },
@@ -230,19 +230,19 @@ Acoustic canopy, AMF panel and 3 batteries included. Recently load-tested. Movin
   // ======================================================================= TOOLS & ACCESSORIES — REQUIREMENT
   {
     key: 'req-hss-drills-taps', owner: 'shree-ganesh-precision', section: 'TOOLS_ACCESSORIES', intent: 'REQUIREMENT',
-    categoryId: null, condition: 'NEW', price: 25000, quantity: 1, daysAgo: 11,
+    categoryId: null, condition: 'NEW', price: 25000, quantity: 1, daysAgo: 11, photoQuery: 'twist drill bits',
     title: 'Monthly Supply of HSS-Co Drills and Machine Taps',
     description: 'Looking for a dealer to supply HSS-Co drills (3–16 mm) and spiral-point machine taps (M4–M16) every month, approx ₹25,000 per month. Branded only (YG-1, Addison, Totem or equivalent). Delivery to Bommasandra.'
   },
   {
     key: 'req-pneumatic-torque-wrench', owner: 'kaveri-auto-components', section: 'TOOLS_ACCESSORIES', intent: 'REQUIREMENT',
-    categoryId: null, condition: 'NEW', price: 60000, quantity: 4, daysAgo: 17,
+    categoryId: null, condition: 'NEW', price: 60000, quantity: 4, daysAgo: 17, photoQuery: 'pneumatic torque wrench',
     title: 'Looking for Pneumatic Torque Wrenches 10–60 Nm',
     description: 'Need 4 pneumatic shut-off torque wrenches, 10–60 Nm, for an assembly line. Calibration certificate required. Budget is per piece; please share brand and lead time.'
   },
   {
     key: 'req-mould-temp-controller', owner: 'navya-polymers', section: 'TOOLS_ACCESSORIES', intent: 'REQUIREMENT',
-    categoryId: CAT.INJECTION_BLOW_MOLDING, condition: null, price: 85000, quantity: 2, daysAgo: 25,
+    categoryId: CAT.INJECTION_BLOW_MOLDING, condition: null, price: 85000, quantity: 2, daysAgo: 25, photoQuery: 'mold temperature controller',
     title: 'Require Mould Temperature Controllers (Water Type, 9 kW)',
     description: 'Need 2 water-type mould temperature controllers up to 120 °C, 9 kW heater, with digital PID control. New or lightly used. Budget per unit, Nelamangala.'
   },
@@ -294,19 +294,19 @@ Acoustic canopy, AMF panel and 3 batteries included. Recently load-tested. Movin
   // ======================================================================= SCRAP — REQUIREMENT
   {
     key: 'req-brass-scrap', owner: 'sai-ram-scrap', section: 'SCRAP', intent: 'REQUIREMENT',
-    material: 'Brass', shape: 'Metal Chips', weight: 1000, weightUnit: 'KG', price: 480000, daysAgo: 4,
+    material: 'Brass', shape: 'Metal Chips', weight: 1000, weightUnit: 'KG', price: 480000, daysAgo: 4, photoQuery: 'brass scrap',
     title: 'Buying Brass Turnings & Honey Scrap – Up to 1 Tonne',
     description: 'Regular buyer of brass turnings, honey and brass fittings scrap from machine shops. Best market rate, on-the-spot payment, own vehicle for pickup anywhere in Bangalore.'
   },
   {
     key: 'req-it-ewaste', owner: 'greenloop-ewaste', section: 'SCRAP', intent: 'REQUIREMENT',
-    material: 'E-Waste', shape: 'Solid', weight: 2000, weightUnit: 'KG', price: null, daysAgo: 10,
+    material: 'E-Waste', shape: 'Solid', weight: 2000, weightUnit: 'KG', price: null, daysAgo: 10, photoQuery: 'server rack electronic waste',
     title: 'Buying Old Servers, UPS Batteries & IT E-Waste',
     description: 'We buy end-of-life servers, desktops, laptops, UPS units and batteries from offices and factories. Data wiping certificate and recycling certificate provided. Free pickup for lots above 200 kg.'
   },
   {
     key: 'req-cast-iron-scrap', owner: 'sai-ram-scrap', section: 'SCRAP', intent: 'REQUIREMENT',
-    material: 'Iron', shape: 'Solid', weight: 10000, weightUnit: 'KG', price: 340000, daysAgo: 22,
+    material: 'Iron', shape: 'Solid', weight: 10000, weightUnit: 'KG', price: 340000, daysAgo: 22, photoQuery: 'cast iron scrap',
     title: 'Buying Cast Iron Scrap – Old Machines & Heavy Melting',
     description: 'Looking for cast iron scrap from old machine beds, castings and boring. Can dismantle and cut old machines on site. Up to 10 tonnes a month.'
   },
@@ -358,19 +358,19 @@ Acoustic canopy, AMF panel and 3 batteries included. Recently load-tested. Movin
   // ======================================================================= PROPERTY — REQUIREMENT
   {
     key: 'req-shed-attibele', owner: 'kaveri-auto-components', section: 'PROPERTY', intent: 'REQUIREMENT',
-    dealType: 'RENT', propertyType: 'Industrial Shed', areaSqft: 18000, price: 380000, daysAgo: 6,
+    dealType: 'RENT', propertyType: 'Industrial Shed', areaSqft: 18000, price: 380000, daysAgo: 6, photoQuery: 'warehouse building India',
     title: 'Need 15,000–20,000 sq ft Shed near Attibele / Hosur Road',
     description: 'Looking for an industrial shed for a new press shop. Minimum 200 kVA power, floor that can take press foundations, 8 m+ height and truck access. Within 10 km of Attibele, possession in 2 months. Owners preferred.'
   },
   {
     key: 'req-small-shed-kanakapura', owner: 'ecoleaf-biopack', section: 'PROPERTY', intent: 'REQUIREMENT',
-    dealType: 'RENT', propertyType: 'Industrial Shed', areaSqft: 3000, price: 60000, daysAgo: 15,
+    dealType: 'RENT', propertyType: 'Industrial Shed', areaSqft: 3000, price: 60000, daysAgo: 15, photoQuery: 'small factory shed',
     title: 'Looking for 3,000 sq ft Shed – Kanakapura Road / Harohalli',
     description: 'Need a small shed with 3-phase power (40 kVA), water and space to dry raw areca sheaths outside. Kanakapura Road, Harohalli or nearby.'
   },
   {
     key: 'req-plot-jigani', owner: 'bhoomi-flexi-packaging', section: 'PROPERTY', intent: 'REQUIREMENT',
-    dealType: 'SALE', propertyType: 'Industrial Plot / Land', areaSqft: 43560, price: 60000000, daysAgo: 27,
+    dealType: 'SALE', propertyType: 'Industrial Plot / Land', areaSqft: 43560, price: 60000000, daysAgo: 27, photoQuery: 'empty land plot India',
     title: 'Looking to Buy ½–1 Acre Industrial Plot in Jigani / Anekal',
     description: 'Want to buy a converted industrial plot of ½ to 1 acre in KIADB Jigani, Bommasandra-Jigani Link Road or Anekal. Clear title and road access for 32 ft containers are a must.'
   }

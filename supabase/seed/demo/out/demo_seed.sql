@@ -13,7 +13,7 @@
 -- Row counts:
 --   auth.users / profiles            40
 --   marketplace_listings             43
---   listing_images                   0
+--   listing_images                   49
 --   service_capabilities             5
 --   service_requirements             8
 --   jobwork_capabilities             5
@@ -27,7 +27,7 @@
 --   investor_capabilities            3
 --   funding_requirements             5
 --   enquiries                        37
---   storage files                    10
+--   storage files                    59
 -- =============================================================================
 
 BEGIN;
@@ -311,12 +311,64 @@ Acoustic canopy, AMF panel and 3 batteries included. Recently load-tested. Movin
     ('e1a8fd36-b09d-51a4-b00d-10c3e7432fcf', '055c342f-79b6-51b3-8d43-064a2e7b9256', NULL, 'SELL', 'PROPERTY', 'Running-Condition Factory for Sale – Bommasandra Industrial Area, 1 Acre', 'KIADB-allotted 1 acre plot with 22,000 sq ft built-up — 16,000 sq ft RCC shop floor and 6,000 sq ft two-floor office. 250 kVA HT connection, borewell, compound wall. Clear title, OC available. Price negotiable.', NULL, 145000000, 1, 'Bangalore', 'Karnataka', 'ACTIVE', NULL, NULL, NULL, NULL, 'SALE', 'Factory Building', 22000, FALSE, NULL, NOW() - INTERVAL '297 hours', NOW() - INTERVAL '297 hours'),
     ('367a1569-2441-56fd-b0b2-cdde8d626a2d', '055c342f-79b6-51b3-8d43-064a2e7b9256', NULL, 'SELL', 'PROPERTY', '2 Acre Industrial Plot for Sale – KIADB Harohalli Phase 2', 'Corner plot on a 30 m road, fully levelled with compound wall. Power and water lines at the plot boundary. Suitable for engineering, food processing or warehousing. ₹4.5 Cr per acre.', NULL, 90000000, 1, 'Bangalore', 'Karnataka', 'ACTIVE', NULL, NULL, NULL, NULL, 'SALE', 'Industrial Plot / Land', 87120, FALSE, NULL, NOW() - INTERVAL '465 hours', NOW() - INTERVAL '465 hours'),
     ('a4261a5d-c75a-559b-b5fc-04738ce7030c', '055c342f-79b6-51b3-8d43-064a2e7b9256', NULL, 'SELL', 'PROPERTY', 'Ground-Floor Showroom for Rent – Peenya Main Road', '1,800 sq ft ground-floor showroom with 30 ft frontage on Tumkur Road service lane, near Peenya Industry metro station. Suits machine tool, tools or hardware dealers. Parking for 4 cars.', NULL, 75000, 1, 'Bangalore', 'Karnataka', 'ACTIVE', NULL, NULL, NULL, NULL, 'RENT', 'Showroom', 1800, FALSE, NULL, NOW() - INTERVAL '585 hours', NOW() - INTERVAL '585 hours'),
-    ('999e08c6-c156-5125-9a39-ab3a99ab7660', '2e2a5a86-45f4-5cc2-9203-bec06b9cacd6', NULL, 'SELL', 'PROPERTY', 'Multi-Chamber Cold Storage 8,000 sq ft – Hoskote', '4 chambers with independent control from -18 °C to +4 °C, 600 pallet positions, 2 reefer docks and DG backup. Suitable for dairy, frozen foods and pharma. Rent includes maintenance of refrigeration.', NULL, 320000, 1, 'Bangalore', 'Karnataka', 'ACTIVE', NULL, NULL, NULL, NULL, 'RENT', 'Cold Storage', 8000, FALSE, NULL, NOW() - INTERVAL '753 hours', NOW() - INTERVAL '753 hours'),
+    ('999e08c6-c156-5125-9a39-ab3a99ab7660', '2e2a5a86-45f4-5cc2-9203-bec06b9cacd6', NULL, 'SELL', 'PROPERTY', 'Multi-Chamber Cold Storage 8,000 sq ft with Loading Dock – Hoskote', 'Older single-storey building with a raised loading dock, fully re-insulated in 2023. 4 chambers with independent control from -18 °C to +4 °C, about 600 pallet positions, and DG backup. Suitable for dairy, frozen foods and pharma. Rent includes maintenance of refrigeration.', NULL, 320000, 1, 'Bangalore', 'Karnataka', 'ACTIVE', NULL, NULL, NULL, NULL, 'RENT', 'Cold Storage', 8000, FALSE, NULL, NOW() - INTERVAL '753 hours', NOW() - INTERVAL '753 hours'),
     ('9c10c7e5-bdff-5e77-bd5d-3e73100966ef', '236694ab-1bc8-5b75-89bc-83d63b618fdf', NULL, 'REQUIREMENT', 'PROPERTY', 'Need 15,000–20,000 sq ft Shed near Attibele / Hosur Road', 'Looking for an industrial shed for a new press shop. Minimum 200 kVA power, floor that can take press foundations, 8 m+ height and truck access. Within 10 km of Attibele, possession in 2 months. Owners preferred.', NULL, 380000, 1, 'Bangalore', 'Karnataka', 'ACTIVE', NULL, NULL, NULL, NULL, 'RENT', 'Industrial Shed', 18000, FALSE, NULL, NOW() - INTERVAL '153 hours', NOW() - INTERVAL '153 hours'),
     ('d4bb4027-bd73-5c01-9e35-7e04bce95b8d', 'cd19b4c9-20b5-521b-8265-c4179ecb4714', NULL, 'REQUIREMENT', 'PROPERTY', 'Looking for 3,000 sq ft Shed – Kanakapura Road / Harohalli', 'Need a small shed with 3-phase power (40 kVA), water and space to dry raw areca sheaths outside. Kanakapura Road, Harohalli or nearby.', NULL, 60000, 1, 'Bangalore', 'Karnataka', 'ACTIVE', NULL, NULL, NULL, NULL, 'RENT', 'Industrial Shed', 3000, FALSE, NULL, NOW() - INTERVAL '369 hours', NOW() - INTERVAL '369 hours'),
     ('2efc34fb-79c8-5230-a270-ed8a149c2e6a', '3570954e-a371-5e0e-a90b-e749d5530233', NULL, 'REQUIREMENT', 'PROPERTY', 'Looking to Buy ½–1 Acre Industrial Plot in Jigani / Anekal', 'Want to buy a converted industrial plot of ½ to 1 acre in KIADB Jigani, Bommasandra-Jigani Link Road or Anekal. Clear title and road access for 32 ft containers are a must.', NULL, 60000000, 1, 'Bangalore', 'Karnataka', 'ACTIVE', NULL, NULL, NULL, NULL, 'SALE', 'Industrial Plot / Land', 43560, FALSE, NULL, NOW() - INTERVAL '657 hours', NOW() - INTERVAL '657 hours')
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO listing_images (id, listing_id, storage_path, display_order, is_primary, created_at)
+VALUES
+    ('2f42a544-0fca-5f22-9f06-13653b346115', '0bad9b39-69e3-5f36-94d1-a271bcf62550', 'fde54866-9f11-5315-8e78-8fe9003047b5/0bad9b39-69e3-5f36-94d1-a271bcf62550/1.jpg', 0, TRUE, NOW() - INTERVAL '81 hours'),
+    ('4d80e942-0400-5ee6-a981-3199a01fd8e6', '283d8790-2f2a-5d14-8b19-6096957e81aa', 'fde54866-9f11-5315-8e78-8fe9003047b5/283d8790-2f2a-5d14-8b19-6096957e81aa/1.jpg', 0, TRUE, NOW() - INTERVAL '153 hours'),
+    ('cc8dc81c-e724-570c-bce2-c656727ebbf1', '73930b3d-9c07-538c-a433-c9bed60318ea', '2ac96aa8-ede8-54e8-96f7-43ff0b12e154/73930b3d-9c07-538c-a433-c9bed60318ea/1.jpg', 0, TRUE, NOW() - INTERVAL '225 hours'),
+    ('689faca6-9608-52de-b0d8-c005dac2d987', '5e770c28-d165-5fa1-91c6-915ea6442920', 'd0b11847-bd39-5624-bb19-a12da76d2124/5e770c28-d165-5fa1-91c6-915ea6442920/1.jpg', 0, TRUE, NOW() - INTERVAL '297 hours'),
+    ('1f8e9c4c-9e5f-5e59-a4c9-f37bdd4fa242', '6238dc4c-e1bf-5ac0-9379-815bed543821', '715bb8d0-7227-565d-9978-ed792eb59d76/6238dc4c-e1bf-5ac0-9379-815bed543821/1.jpg', 0, TRUE, NOW() - INTERVAL '369 hours'),
+    ('1f8f3fa4-d701-5610-a931-984ab19d3fd6', '2ffbf2f1-300d-5360-8537-ea8ad631cf67', 'fde54866-9f11-5315-8e78-8fe9003047b5/2ffbf2f1-300d-5360-8537-ea8ad631cf67/1.jpg', 0, TRUE, NOW() - INTERVAL '441 hours'),
+    ('d7c63733-50d9-5f2f-bd46-b8d70e1e7324', 'c91f1b43-75e8-5e00-97b3-f61efd80c62f', '4f000e43-f067-59a1-9c99-ec02906c7722/c91f1b43-75e8-5e00-97b3-f61efd80c62f/1.jpg', 0, TRUE, NOW() - INTERVAL '513 hours'),
+    ('4f7880f6-e871-5009-bdcc-bafef8f4dd5a', 'de663cf5-10b7-5b78-8d73-120c70414311', '236694ab-1bc8-5b75-89bc-83d63b618fdf/de663cf5-10b7-5b78-8d73-120c70414311/1.jpg', 0, TRUE, NOW() - INTERVAL '585 hours'),
+    ('fce34e12-a849-53d1-a08b-2eeb3a5481b5', '6f730797-7d77-5fbb-a271-103b520053b1', '3570954e-a371-5e0e-a90b-e749d5530233/6f730797-7d77-5fbb-a271-103b520053b1/1.jpg', 0, TRUE, NOW() - INTERVAL '657 hours'),
+    ('b6185c58-b7e0-5e3f-addc-9f26b1cb817c', '7443f657-105e-58e7-8660-2160083ce115', '2e2a5a86-45f4-5cc2-9203-bec06b9cacd6/7443f657-105e-58e7-8660-2160083ce115/1.jpg', 0, TRUE, NOW() - INTERVAL '729 hours'),
+    ('1b0c6677-d789-5c2c-b932-7c82243c6cb2', '27549ba2-0996-5f9d-a78b-bf64e72d3025', '715bb8d0-7227-565d-9978-ed792eb59d76/27549ba2-0996-5f9d-a78b-bf64e72d3025/1.jpg', 0, TRUE, NOW() - INTERVAL '57 hours'),
+    ('61076a6d-41a0-5c6e-8253-2ed47c0d8ccf', 'b9e8f0a9-e5f0-5d86-b928-dd30ad3321c9', '236694ab-1bc8-5b75-89bc-83d63b618fdf/b9e8f0a9-e5f0-5d86-b928-dd30ad3321c9/1.jpg', 0, TRUE, NOW() - INTERVAL '201 hours'),
+    ('38e958f3-2881-5a21-ae09-182d7530f402', 'e3c0b926-2a05-5a23-83b0-ccea40c0868e', '4f000e43-f067-59a1-9c99-ec02906c7722/e3c0b926-2a05-5a23-83b0-ccea40c0868e/1.jpg', 0, TRUE, NOW() - INTERVAL '345 hours'),
+    ('c8362550-c793-58c6-8e0e-73336957ac08', '66dea1f7-d101-5a0b-9065-0873c63b2c91', 'cd19b4c9-20b5-521b-8265-c4179ecb4714/66dea1f7-d101-5a0b-9065-0873c63b2c91/1.jpg', 0, TRUE, NOW() - INTERVAL '129 hours'),
+    ('db7c1c8c-0def-55eb-9b39-0264d80caaa8', '5b98152d-f61b-590f-89f7-bcce091030f0', '6f3cae20-4ed7-54ff-bf5c-451b375b3493/5b98152d-f61b-590f-89f7-bcce091030f0/1.jpg', 0, TRUE, NOW() - INTERVAL '105 hours'),
+    ('a567f027-dff3-5dfe-a491-1a30d4c40746', '96a4d86b-73df-5a1a-b773-6f3060a89090', '6f3cae20-4ed7-54ff-bf5c-451b375b3493/96a4d86b-73df-5a1a-b773-6f3060a89090/1.jpg', 0, TRUE, NOW() - INTERVAL '177 hours'),
+    ('fbb628aa-56c9-5acf-b925-8278ef62bd5c', '96a4d86b-73df-5a1a-b773-6f3060a89090', '6f3cae20-4ed7-54ff-bf5c-451b375b3493/96a4d86b-73df-5a1a-b773-6f3060a89090/2.jpg', 1, FALSE, NOW() - INTERVAL '177 hours'),
+    ('71b4cef9-36c6-5d7a-93b2-9b8ca593eb5b', 'e5c86285-f2e2-57c4-9b1b-fd843e32ded9', '6f3cae20-4ed7-54ff-bf5c-451b375b3493/e5c86285-f2e2-57c4-9b1b-fd843e32ded9/1.jpg', 0, TRUE, NOW() - INTERVAL '249 hours'),
+    ('90c4ce05-dbea-5a4d-82fd-f33178a1217e', 'eac5d584-ba26-543f-bff5-81d572647a15', '6f3cae20-4ed7-54ff-bf5c-451b375b3493/eac5d584-ba26-543f-bff5-81d572647a15/1.jpg', 0, TRUE, NOW() - INTERVAL '321 hours'),
+    ('ec805b29-3995-579f-9383-5ab13b5387b4', '2d60e272-25fa-5604-a9ca-a111ca8a78d3', '6f3cae20-4ed7-54ff-bf5c-451b375b3493/2d60e272-25fa-5604-a9ca-a111ca8a78d3/1.jpg', 0, TRUE, NOW() - INTERVAL '465 hours'),
+    ('7d5c5d66-3506-5198-8996-ee1efcec037a', '2d60e272-25fa-5604-a9ca-a111ca8a78d3', '6f3cae20-4ed7-54ff-bf5c-451b375b3493/2d60e272-25fa-5604-a9ca-a111ca8a78d3/2.jpg', 1, FALSE, NOW() - INTERVAL '465 hours'),
+    ('db49f48a-6919-5dd0-823e-8eb048a045c4', '5d93e351-62fa-59dc-94d5-7b6320d652d8', 'fde54866-9f11-5315-8e78-8fe9003047b5/5d93e351-62fa-59dc-94d5-7b6320d652d8/1.jpg', 0, TRUE, NOW() - INTERVAL '393 hours'),
+    ('f7a7a415-dfca-5e60-a266-776663cc5e39', 'f67d1a5f-1b9c-5a6b-910f-83fc1f044f14', '2ac96aa8-ede8-54e8-96f7-43ff0b12e154/f67d1a5f-1b9c-5a6b-910f-83fc1f044f14/1.jpg', 0, TRUE, NOW() - INTERVAL '561 hours'),
+    ('6c71ab16-3abe-5c8f-9c1b-17f5d1a387c7', 'f67d1a5f-1b9c-5a6b-910f-83fc1f044f14', '2ac96aa8-ede8-54e8-96f7-43ff0b12e154/f67d1a5f-1b9c-5a6b-910f-83fc1f044f14/2.jpg', 1, FALSE, NOW() - INTERVAL '561 hours'),
+    ('ecd0ef57-6d36-5005-bd4c-41d2a64ff243', '9e42fae9-c1bc-5b23-9e70-18b324136abe', 'd0b11847-bd39-5624-bb19-a12da76d2124/9e42fae9-c1bc-5b23-9e70-18b324136abe/1.jpg', 0, TRUE, NOW() - INTERVAL '681 hours'),
+    ('a6254b26-e93d-5f8f-b74a-f50b730eb2b9', '888df122-f89e-5ac3-a776-77e1ef29b376', '715bb8d0-7227-565d-9978-ed792eb59d76/888df122-f89e-5ac3-a776-77e1ef29b376/1.jpg', 0, TRUE, NOW() - INTERVAL '273 hours'),
+    ('2af94a54-012a-525f-8f34-040eccefe6a9', 'ac6d1a3e-11af-5308-a178-86c7191e4e02', '236694ab-1bc8-5b75-89bc-83d63b618fdf/ac6d1a3e-11af-5308-a178-86c7191e4e02/1.jpg', 0, TRUE, NOW() - INTERVAL '417 hours'),
+    ('2600d2b0-2afc-576d-b9da-412c48ece62e', 'f86e9165-ae43-5a78-8a8d-5ebbcba1c2a5', '4f000e43-f067-59a1-9c99-ec02906c7722/f86e9165-ae43-5a78-8a8d-5ebbcba1c2a5/1.jpg', 0, TRUE, NOW() - INTERVAL '609 hours'),
+    ('7797017c-e3ae-5f2a-ad4e-dee482ab9007', 'ed18cd6c-5720-5ef3-85c9-558b79fc08f6', '236694ab-1bc8-5b75-89bc-83d63b618fdf/ed18cd6c-5720-5ef3-85c9-558b79fc08f6/1.jpg', 0, TRUE, NOW() - INTERVAL '57 hours'),
+    ('d25a0df1-f10a-5e58-b015-46836e8684c8', 'ed18cd6c-5720-5ef3-85c9-558b79fc08f6', '236694ab-1bc8-5b75-89bc-83d63b618fdf/ed18cd6c-5720-5ef3-85c9-558b79fc08f6/2.jpg', 1, FALSE, NOW() - INTERVAL '57 hours'),
+    ('82dbd83c-5b52-5a8b-8471-db62df37b1d2', '694b637b-f009-5a01-b4f7-7024ac8de4e8', 'e6188a2d-cfb6-56ef-b3d8-5a043aff4c8d/694b637b-f009-5a01-b4f7-7024ac8de4e8/1.jpg', 0, TRUE, NOW() - INTERVAL '129 hours'),
+    ('287e8787-b6af-5e53-aa03-803a4d44d84f', 'f1767298-b863-5081-b5ac-178335cf9b6e', '236694ab-1bc8-5b75-89bc-83d63b618fdf/f1767298-b863-5081-b5ac-178335cf9b6e/1.jpg', 0, TRUE, NOW() - INTERVAL '225 hours'),
+    ('13c120b7-d0b7-5d94-a981-c0c7bf3d7897', '2277ea6f-2bbd-586e-a7ea-f6fd3f195e13', '4f000e43-f067-59a1-9c99-ec02906c7722/2277ea6f-2bbd-586e-a7ea-f6fd3f195e13/1.jpg', 0, TRUE, NOW() - INTERVAL '321 hours'),
+    ('2a28cb7d-8d33-5069-8b26-baba476a2923', '35656024-300e-5c28-a455-2895a42ce32c', '8987cd4a-e5cd-5c93-9b62-6fed058207ea/35656024-300e-5c28-a455-2895a42ce32c/1.jpg', 0, TRUE, NOW() - INTERVAL '489 hours'),
+    ('25bfc790-4c26-5378-8547-cedcead824a8', '35656024-300e-5c28-a455-2895a42ce32c', '8987cd4a-e5cd-5c93-9b62-6fed058207ea/35656024-300e-5c28-a455-2895a42ce32c/2.jpg', 1, FALSE, NOW() - INTERVAL '489 hours'),
+    ('cb201646-80d5-5e68-92cd-d9d3f088b148', '99e5a5f7-537e-5b50-849a-6825f8fb70a1', '2ac96aa8-ede8-54e8-96f7-43ff0b12e154/99e5a5f7-537e-5b50-849a-6825f8fb70a1/1.jpg', 0, TRUE, NOW() - INTERVAL '633 hours'),
+    ('f55c3fc3-2650-5588-95ce-dce06d1a40e2', 'dc2b7b58-1e7f-54b5-ba28-2aac6012c147', 'e6188a2d-cfb6-56ef-b3d8-5a043aff4c8d/dc2b7b58-1e7f-54b5-ba28-2aac6012c147/1.jpg', 0, TRUE, NOW() - INTERVAL '105 hours'),
+    ('c5a1b8ab-d15e-5781-96ac-0d89d8b5b8cc', 'e454bf0e-9782-5689-831f-c9a1d04716ea', '8987cd4a-e5cd-5c93-9b62-6fed058207ea/e454bf0e-9782-5689-831f-c9a1d04716ea/1.jpg', 0, TRUE, NOW() - INTERVAL '249 hours'),
+    ('82188f90-fd55-5a25-9152-d64a946faf0d', '8de0e9a1-955e-5ad3-8ca9-1706c5269781', 'e6188a2d-cfb6-56ef-b3d8-5a043aff4c8d/8de0e9a1-955e-5ad3-8ca9-1706c5269781/1.jpg', 0, TRUE, NOW() - INTERVAL '537 hours'),
+    ('be7891e4-03a1-5da9-81cc-c51e2983dc47', 'badb08d2-f517-5e45-91e6-2cf600fbb74a', '055c342f-79b6-51b3-8d43-064a2e7b9256/badb08d2-f517-5e45-91e6-2cf600fbb74a/1.jpg', 0, TRUE, NOW() - INTERVAL '81 hours'),
+    ('4425f404-49ed-5703-862b-d79560d22da6', '03368fd2-a434-5e72-915b-e7cec6df8456', '2e2a5a86-45f4-5cc2-9203-bec06b9cacd6/03368fd2-a434-5e72-915b-e7cec6df8456/1.jpg', 0, TRUE, NOW() - INTERVAL '177 hours'),
+    ('f1ee0b2f-b2ae-5032-a44d-9f842dd84222', '03368fd2-a434-5e72-915b-e7cec6df8456', '2e2a5a86-45f4-5cc2-9203-bec06b9cacd6/03368fd2-a434-5e72-915b-e7cec6df8456/2.jpg', 1, FALSE, NOW() - INTERVAL '177 hours'),
+    ('6d51d93e-d13b-534c-b069-90c7af78205d', 'e1a8fd36-b09d-51a4-b00d-10c3e7432fcf', '055c342f-79b6-51b3-8d43-064a2e7b9256/e1a8fd36-b09d-51a4-b00d-10c3e7432fcf/1.jpg', 0, TRUE, NOW() - INTERVAL '297 hours'),
+    ('90e5def3-bfda-5dca-adf4-2078703575b9', '367a1569-2441-56fd-b0b2-cdde8d626a2d', '055c342f-79b6-51b3-8d43-064a2e7b9256/367a1569-2441-56fd-b0b2-cdde8d626a2d/1.jpg', 0, TRUE, NOW() - INTERVAL '465 hours'),
+    ('7fec1651-d8ec-501b-b4cc-66448730709a', 'a4261a5d-c75a-559b-b5fc-04738ce7030c', '055c342f-79b6-51b3-8d43-064a2e7b9256/a4261a5d-c75a-559b-b5fc-04738ce7030c/1.jpg', 0, TRUE, NOW() - INTERVAL '585 hours'),
+    ('c8756aaf-2522-5b2d-970c-32768d1e8d97', '999e08c6-c156-5125-9a39-ab3a99ab7660', '2e2a5a86-45f4-5cc2-9203-bec06b9cacd6/999e08c6-c156-5125-9a39-ab3a99ab7660/1.jpg', 0, TRUE, NOW() - INTERVAL '753 hours'),
+    ('7befdf3f-c8b7-544e-b19c-f6fc041e96f5', '9c10c7e5-bdff-5e77-bd5d-3e73100966ef', '236694ab-1bc8-5b75-89bc-83d63b618fdf/9c10c7e5-bdff-5e77-bd5d-3e73100966ef/1.jpg', 0, TRUE, NOW() - INTERVAL '153 hours'),
+    ('1de6ee59-7b4b-54c8-a25b-13cf677f32d0', 'd4bb4027-bd73-5c01-9e35-7e04bce95b8d', 'cd19b4c9-20b5-521b-8265-c4179ecb4714/d4bb4027-bd73-5c01-9e35-7e04bce95b8d/1.jpg', 0, TRUE, NOW() - INTERVAL '369 hours'),
+    ('ae01f7c9-1d8a-56f7-b886-7a2480c3ffb4', '2efc34fb-79c8-5230-a270-ed8a149c2e6a', '3570954e-a371-5e0e-a90b-e749d5530233/2efc34fb-79c8-5230-a270-ed8a149c2e6a/1.jpg', 0, TRUE, NOW() - INTERVAL '657 hours')
+ON CONFLICT (id) DO NOTHING;
 
 
 -- =============================================================================
