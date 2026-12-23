@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getUniversalSearchResults } from '../lib/api/search'
+import { getUniversalSearchResults, getCategorySuggestions } from '../lib/api/search'
+import { postRequirementTarget } from '../lib/searchHints'
 import { DOMAINS, DOMAIN_LIST } from '../lib/domains'
 import ListingCard from '../domains/marketplace/components/ListingCard'
 import RequirementCard from './RequirementCard'
@@ -10,8 +11,8 @@ import SeekerCard from '../domains/jobs/components/SeekerCard'
 import './SearchOverlay.css'
 
 const LISTING_SURFACES = new Set(['marketplace-listings', 'marketplace-requirements'])
-const REQUIREMENT_SURFACES = new Set(['service-requirements', 'jobwork-requirements', 'job-posts', 'business-service-requirements', 'funding-requirements'])
-const PROVIDER_SURFACES = new Set(['service-providers', 'jobwork-vendors', 'business-service-providers', 'investor-profiles'])
+const REQUIREMENT_SURFACES = new Set(['service-requirements', 'jobwork-requirements', 'job-posts', 'packers-movers-requirements', 'business-service-requirements', 'funding-requirements'])
+const PROVIDER_SURFACES = new Set(['service-providers', 'jobwork-vendors', 'packers-movers-vendors', 'business-service-providers', 'investor-profiles'])
 
 function renderPreview(surfaceKey, item) {
   if (LISTING_SURFACES.has(surfaceKey)) return <ListingCard listing={item} showFavorite={false} />
@@ -22,8 +23,8 @@ function renderPreview(surfaceKey, item) {
 
 /**
  * Full-screen search takeover triggered from Home's search bar. Live,
- * debounced results grouped by surface (see lib/api/search.js — 12 surfaces
- * across 6 domains), each with its own colored stamp header so a term
+ * debounced results grouped by surface (see lib/api/search.js — 14 surfaces
+ * across 7 domains), each with its own colored stamp header so a term
  * that hits Marketplace, Services and Jobs at once reads clearly at a
  * glance. Tapping a preview card jumps straight to that item; "See all"
  * hands the term off to that surface's real browse page via ?search=.
@@ -31,12 +32,15 @@ function renderPreview(surfaceKey, item) {
 function SearchOverlay({ onClose, placeholder = 'Search machinery, services, jobs…' }) {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const postTarget = postRequirementTarget(pathname)
   const inputRef = useRef(null)
   const [query, setQuery] = useState('')
   const [term, setTerm] = useState('')
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [suggestions, setSuggestions] = useState([])
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -50,6 +54,7 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
   useEffect(() => {
     if (term.length < 2) {
       setResults([])
+      setSuggestions([])
       setLoading(false)
       setError('')
       return
@@ -60,8 +65,18 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
     setError('')
 
     getUniversalSearchResults(term, { excludeProfileId: user?.id })
-      .then(data => {
+      .then(async data => {
         if (cancelled) return
+        // Nothing matched: look for related categories to offer instead.
+        // A failure here only costs the suggestions, not the search.
+        const related = data.length > 0
+          ? []
+          : await getCategorySuggestions(term).catch(err => {
+            console.error('Error loading category suggestions:', err)
+            return []
+          })
+        if (cancelled) return
+        setSuggestions(related)
         setResults(data)
       })
       .catch(err => {
@@ -83,6 +98,18 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
 
   const goToItem = (result, item) => {
     navigate(result.detailPath(item))
+    onClose()
+  }
+
+  // The search term rides along in router state (not the URL) so the post
+  // form can pre-fill its title with what the user was looking for.
+  const goToPost = (to) => {
+    navigate(to, { state: { prefillTitle: term } })
+    onClose()
+  }
+
+  const goToCategory = (category) => {
+    navigate(`/marketplace/categories/${category.id}`)
     onClose()
   }
 
@@ -110,7 +137,7 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
       <div className="search-overlay__body">
         {term.length < 2 && (
           <p className="search-overlay__hint">
-            Keep typing — matches from Marketplace, Repair & Services, Job Work, Jobs, Business Services and Investors all show up here as you go.
+            Keep typing — matches from Marketplace, Repair & Services, Job Work, Jobs, Packers & Movers, Business Services and Investors all show up here as you go.
           </p>
         )}
 
@@ -119,7 +146,30 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
         {loading && <div className="search-overlay__loading">Searching…</div>}
 
         {!loading && !error && term.length >= 2 && orderedResults.length === 0 && (
-          <p className="search-overlay__empty">No matches for "{term}" anywhere on the platform.</p>
+          <div className="search-overlay__empty" aria-live="polite">
+            <p className="search-overlay__empty-title">Nothing found for "{term}"</p>
+            {suggestions.length > 0 && (
+              <div className="search-overlay__suggest">
+                <p>Try browsing a related category:</p>
+                <div className="search-overlay__suggest-chips">
+                  {suggestions.map(category => (
+                    <button key={category.id} type="button" className="chip" onClick={() => goToCategory(category)}>
+                      {category.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p>{suggestions.length > 0 ? 'Or tell us what you need.' : 'Tell us what you need.'} {postTarget.note}</p>
+            <button type="button" className="btn btn--primary btn--block" onClick={() => goToPost(postTarget.to)}>
+              {postTarget.label}
+            </button>
+            {postTarget.secondary && (
+              <button type="button" className="btn btn--ghost btn--block" onClick={() => goToPost(postTarget.secondary.to)}>
+                {postTarget.secondary.label}
+              </button>
+            )}
+          </div>
         )}
 
         {orderedResults.map(result => {

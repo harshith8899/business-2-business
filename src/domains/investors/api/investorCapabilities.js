@@ -1,5 +1,6 @@
 import { supabase } from '../../../lib/supabase'
-import { sanitizeTerm } from '../../../lib/api/searchUtil'
+import { runSearch } from '../../../lib/api/searchSource'
+import { fetchSimilar } from '../../../lib/api/similar'
 
 const CAPABILITY_FIELDS = `
   profile_id,
@@ -21,32 +22,26 @@ const CAPABILITY_FIELDS = `
 
 /** Active investors, optionally narrowed to ones covering `sector`. */
 export async function getInvestors({ sector, search, city, excludeProfileId, limit = 50, offset = 0 } = {}) {
-  let query = supabase
-    .from('investor_capabilities')
-    .select(CAPABILITY_FIELDS)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
+  // A search starts from search_investor_capabilities() and comes back best match
+  // first; otherwise newest first.
+  const { data, error } = await runSearch({ table: 'investor_capabilities', select: CAPABILITY_FIELDS, search }, (base, ranked) => {
+    let query = base.eq('is_active', true)
+    if (!ranked) query = query.order('created_at', { ascending: false })
 
-  if (sector) {
-    query = query.contains('sectors', [sector])
-  }
+    if (sector) {
+      query = query.contains('sectors', [sector])
+    }
 
-  if (city) {
-    query = query.ilike('city', `%${city}%`)
-  }
+    if (city) {
+      query = query.ilike('city', `%${city}%`)
+    }
 
-  if (excludeProfileId) {
-    query = query.neq('profile_id', excludeProfileId)
-  }
+    if (excludeProfileId) {
+      query = query.neq('profile_id', excludeProfileId)
+    }
 
-  if (search) {
-    const term = sanitizeTerm(search)
-    query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`)
-  }
-
-  query = query.range(offset, offset + limit - 1)
-
-  const { data, error } = await query
+    return query.range(offset, offset + limit - 1)
+  })
 
   if (error) throw error
 
@@ -110,4 +105,31 @@ export async function deleteInvestorCapability(profileId) {
   if (error) throw error
 
   return true
+}
+
+/**
+ * Other active investors like `item` for its detail page: sharing at least one
+ * of its sectors first, then the newest others. Never the profile itself or
+ * the viewer's own.
+ */
+export async function getSimilarInvestors(item, { excludeProfileId, limit = 3 } = {}) {
+  const others = () => {
+    let query = supabase
+      .from('investor_capabilities')
+      .select(CAPABILITY_FIELDS)
+      .eq('is_active', true)
+      .neq('profile_id', item.profile_id)
+      .order('created_at', { ascending: false })
+      .limit(limit)
+    if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
+    return query
+  }
+
+  const own = item.sectors || []
+  return fetchSimilar({
+    narrowed: own.length > 0 ? () => others().overlaps('sectors', own) : null,
+    fallback: others,
+    limit,
+    getKey: row => row.profile_id
+  })
 }

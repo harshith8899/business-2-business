@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-import { getFundingRequirement, deleteFundingRequirement } from '../api/fundingRequirements'
+import { getFundingRequirement, deleteFundingRequirement, getSimilarFundingRequirements } from '../api/fundingRequirements'
 import { createEnquiry } from '../../../lib/api/enquiries'
 import { formatLocation, getInitials } from '../../../lib/format'
 import { INVESTORS_DISCLAIMER } from '../../../lib/constants'
 import EnquiryComposer from '../../../components/EnquiryComposer'
+import SimilarItems from '../../../components/SimilarItems'
+import RequirementCard from '../../../components/RequirementCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
 
@@ -121,6 +123,17 @@ function FundingRequirementDetail() {
         </div>
 
         <p className="entity-form__intro">{INVESTORS_DISCLAIMER}</p>
+
+        {!isOwner && (
+          <SimilarItems
+            title="More projects seeking funding"
+            item={requirement}
+            getSimilar={getSimilarFundingRequirements}
+            excludeProfileId={user?.id}
+            renderItem={row => <RequirementCard item={row} />}
+            getItemPath={row => `/investors/requirements/${row.id}`}
+          />
+        )}
       </div>
 
       <div className="sticky-bar">

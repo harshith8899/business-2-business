@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { usePrefillTitle } from '../../../lib/usePrefillTitle'
 import { createPackersMoversRequirement } from '../api/packersMoversRequirements'
 import { useAuth } from '../../../context/AuthContext'
 import PackersMoversRequirementForm, { packersMoversDraftKey } from '../../../components/PackersMoversRequirementForm'
@@ -15,6 +16,7 @@ const COPY = {
 
 function PostMachineLifting() {
   const navigate = useNavigate()
+  const prefillTitle = usePrefillTitle()
   const { user } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -42,6 +44,7 @@ function PostMachineLifting() {
         <h1 className="post__title">Request machine lifting</h1>
 
         <PackersMoversRequirementForm
+          prefillTitle={prefillTitle}
           requestType="MACHINE_LIFTING"
           copy={COPY}
           onSubmit={handleSubmit}

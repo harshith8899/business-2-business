@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { getSponsoredListings } from '../api/listings'
-import ListingCard from './ListingCard'
-import SkeletonCard from '../../../components/SkeletonCard'
+import ListingStrip from './ListingStrip'
 import './SponsoredListings.css'
-
-const SKELETON_COUNT = 4
 
 /**
  * Mandatory Home page section for boosted (is_advertised) SELL listings —
@@ -14,7 +10,6 @@ const SKELETON_COUNT = 4
  * this is a small, unfiltered, unsearchable set.
  */
 function SponsoredListings() {
-  const navigate = useNavigate()
   const [listings, setListings] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -48,28 +43,10 @@ function SponsoredListings() {
           <p>{error}</p>
           <button className="btn btn--sm" onClick={loadListings}>Retry</button>
         </div>
-      ) : loading ? (
-        <div className="sponsored__strip" aria-hidden="true">
-          {Array.from({ length: SKELETON_COUNT }, (_, i) => (
-            <div key={i} className="sponsored__item">
-              <SkeletonCard hasImage />
-            </div>
-          ))}
-        </div>
-      ) : listings.length === 0 ? (
+      ) : !loading && listings.length === 0 ? (
         <div className="sponsored__empty">No sponsored listings yet — boost your listing from Dashboard to feature it here.</div>
       ) : (
-        <div className="sponsored__strip">
-          {listings.map(listing => (
-            <article
-              key={listing.id}
-              className="sponsored__item"
-              onClick={() => navigate(`/marketplace/${listing.id}`)}
-            >
-              <ListingCard listing={listing} />
-            </article>
-          ))}
-        </div>
+        <ListingStrip listings={listings} loading={loading} />
       )}
     </div>
   )

@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-import { getPackersMoversVendor } from '../api/packersMoversCapabilities'
+import { getPackersMoversVendor, getSimilarPackersMoversVendors } from '../api/packersMoversCapabilities'
 import { createEnquiry } from '../../../lib/api/enquiries'
 import { formatLocation, getInitials } from '../../../lib/format'
 import EnquiryComposer from '../../../components/EnquiryComposer'
+import SimilarItems from '../../../components/SimilarItems'
+import ProviderCard from '../../../components/ProviderCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
 
@@ -117,6 +119,18 @@ function PackersMoversVendorDetail() {
             )}
           </div>
         </div>
+
+        {!isOwner && (
+          <SimilarItems
+            title="Similar movers"
+            item={vendor}
+            getSimilar={getSimilarPackersMoversVendors}
+            excludeProfileId={user?.id}
+            renderItem={row => <ProviderCard provider={row} />}
+            getItemPath={row => `/packers-movers/vendors/${row.profile_id}`}
+            getItemKey={row => row.profile_id}
+          />
+        )}
       </div>
 
       <div className="sticky-bar">

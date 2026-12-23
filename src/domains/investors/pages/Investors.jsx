@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useNavigateToPost } from '../../../lib/usePrefillTitle'
 import { useAuth } from '../../../context/AuthContext'
 import { getInvestors } from '../api/investorCapabilities'
 import { INVESTMENT_SECTORS } from '../../../lib/constants'
@@ -9,6 +10,7 @@ import '../../../pages/Browse.css'
 
 function Investors() {
   const navigate = useNavigate()
+  const goToPost = useNavigateToPost()
   const { user } = useAuth()
   const [sector, setSector] = useState('')
   const extraFilters = useMemo(() => ({ sector }), [sector])
@@ -58,7 +60,7 @@ function Investors() {
       <div className="browse__cta">
         <p className="browse__cta-title">Looking for funding for a project?</p>
         <p className="browse__cta-desc">Post your project — interested investors will reach out to you directly.</p>
-        <button className="btn btn--primary" onClick={() => navigate('/investors/requirements/new')}>
+        <button className="btn btn--primary" onClick={() => goToPost('/investors/requirements/new')}>
           Post a funding request
         </button>
       </div>

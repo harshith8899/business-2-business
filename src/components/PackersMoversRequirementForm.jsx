@@ -43,13 +43,17 @@ export function packersMoversDraftKey(requestType) {
   return `draft:packersmovers:${requestType}`
 }
 
-function PackersMoversRequirementForm({ requestType, copy, initialValues, onSubmit, submitLabel, saving, error }) {
+function PackersMoversRequirementForm({ requestType, copy, initialValues, prefillTitle, onSubmit, submitLabel, saving, error }) {
   const isNewEntry = !initialValues
   const draftKey = packersMoversDraftKey(requestType)
 
   const [form, setForm] = useState(() => {
     const merged = { ...EMPTY_FORM, ...initialValues }
-    if (isNewEntry) Object.assign(merged, loadDraft(draftKey))
+    if (isNewEntry) {
+      Object.assign(merged, loadDraft(draftKey))
+      // Never overwrite a title the user already typed into a draft.
+      if (prefillTitle && !merged.title) merged.title = prefillTitle
+    }
     return merged
   })
   const [categories, setCategories] = useState([])

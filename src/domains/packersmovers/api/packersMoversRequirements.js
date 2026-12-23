@@ -52,6 +52,7 @@ const api = createRequirementApi({
 
 export const getPackersMoversRequirements = api.getMany
 export const getPackersMoversRequirement = api.getOne
+export const getSimilarPackersMoversRequirements = api.getSimilar
 export const getMyPackersMoversRequirements = api.getMine
 export const createPackersMoversRequirement = api.create
 export const updatePackersMoversRequirement = api.update

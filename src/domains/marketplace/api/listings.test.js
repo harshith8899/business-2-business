@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createQueryBuilder } from '../../../test/mockSupabaseQuery'
 
 vi.mock('../../../lib/supabase', () => ({
-  supabase: { from: vi.fn() }
+  supabase: { from: vi.fn(), rpc: vi.fn() }
 }))
 
 vi.mock('./listingImages', () => ({
@@ -31,23 +31,26 @@ describe('getListings', () => {
 
   it('only applies category, price, and search filters when they are provided', async () => {
     const builder = createQueryBuilder({ data: [], error: null })
-    supabase.from.mockReturnValue(builder)
+    supabase.rpc.mockReturnValue(builder)
 
     await getListings({ categoryIds: ['cat-1', 'cat-2'], minPrice: 1000, maxPrice: 5000, search: 'lathe' })
 
+    expect(supabase.rpc).toHaveBeenCalledWith('search_marketplace_listings', { p_tokens: ['lathe'] }, undefined)
     expect(builder.__calls).toContainEqual(['in', 'machine_category_id', ['cat-1', 'cat-2']])
     expect(builder.__calls).toContainEqual(['gte', 'price', 1000])
     expect(builder.__calls).toContainEqual(['lte', 'price', 5000])
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%lathe%,description.ilike.%lathe%'])
   })
 
-  it('sanitizes the search term before building the or-filter, so it cannot break the filter grammar', async () => {
+  it('searches through search_marketplace_listings() with sanitised words and keeps its ranking', async () => {
     const builder = createQueryBuilder({ data: [], error: null })
-    supabase.from.mockReturnValue(builder)
+    supabase.rpc.mockReturnValue(builder)
 
     await getListings({ search: 'lathe,cnc(mill)' })
 
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%lathe cnc mill%,description.ilike.%lathe cnc mill%'])
+    expect(supabase.from).not.toHaveBeenCalled()
+    expect(supabase.rpc).toHaveBeenCalledWith('search_marketplace_listings', { p_tokens: ['lathe', 'cnc', 'mill'] }, undefined)
+    // Best match first comes from the function; a created_at order would undo it.
+    expect(builder.__calls.some(([method]) => method === 'order')).toBe(false)
   })
 
   it('omits price filters when min/max price are empty strings', async () => {

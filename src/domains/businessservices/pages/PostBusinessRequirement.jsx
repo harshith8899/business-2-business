@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { usePrefillTitle } from '../../../lib/usePrefillTitle'
 import { createBusinessServiceRequirement } from '../api/businessServicesRequirements'
 import { useAuth } from '../../../context/AuthContext'
 import BusinessServiceRequirementForm, { REQUIREMENT_COPY } from '../components/BusinessServiceRequirementForm'
@@ -7,6 +8,7 @@ import '../../../pages/Post.css'
 
 function PostBusinessRequirement() {
   const navigate = useNavigate()
+  const prefillTitle = usePrefillTitle()
   const { user } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -33,6 +35,7 @@ function PostBusinessRequirement() {
         <h1 className="post__title">Post a service requirement</h1>
 
         <BusinessServiceRequirementForm
+          prefillTitle={prefillTitle}
           copy={REQUIREMENT_COPY}
           onSubmit={handleSubmit}
           submitLabel="Post requirement"

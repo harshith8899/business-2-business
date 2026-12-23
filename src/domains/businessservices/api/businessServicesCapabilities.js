@@ -1,5 +1,6 @@
 import { supabase } from '../../../lib/supabase'
-import { sanitizeTerm } from '../../../lib/api/searchUtil'
+import { runSearch } from '../../../lib/api/searchSource'
+import { fetchSimilar } from '../../../lib/api/similar'
 
 const CAPABILITY_FIELDS = `
   profile_id,
@@ -22,32 +23,26 @@ const CAPABILITY_FIELDS = `
 
 /** Active providers, optionally narrowed to ones offering `serviceType`. */
 export async function getBusinessServiceProviders({ serviceType, search, city, excludeProfileId, limit = 50, offset = 0 } = {}) {
-  let query = supabase
-    .from('business_service_capabilities')
-    .select(CAPABILITY_FIELDS)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
+  // A search starts from search_business_service_capabilities() and comes back best match
+  // first; otherwise newest first.
+  const { data, error } = await runSearch({ table: 'business_service_capabilities', select: CAPABILITY_FIELDS, search }, (base, ranked) => {
+    let query = base.eq('is_active', true)
+    if (!ranked) query = query.order('created_at', { ascending: false })
 
-  if (serviceType) {
-    query = query.contains('service_types', [serviceType])
-  }
+    if (serviceType) {
+      query = query.contains('service_types', [serviceType])
+    }
 
-  if (city) {
-    query = query.ilike('city', `%${city}%`)
-  }
+    if (city) {
+      query = query.ilike('city', `%${city}%`)
+    }
 
-  if (excludeProfileId) {
-    query = query.neq('profile_id', excludeProfileId)
-  }
+    if (excludeProfileId) {
+      query = query.neq('profile_id', excludeProfileId)
+    }
 
-  if (search) {
-    const term = sanitizeTerm(search)
-    query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`)
-  }
-
-  query = query.range(offset, offset + limit - 1)
-
-  const { data, error } = await query
+    return query.range(offset, offset + limit - 1)
+  })
 
   if (error) throw error
 
@@ -111,4 +106,31 @@ export async function deleteBusinessServiceCapability(profileId) {
   if (error) throw error
 
   return true
+}
+
+/**
+ * Other active providers like `item` for its detail page: sharing at least one
+ * of its service_types first, then the newest others. Never the profile itself or
+ * the viewer's own.
+ */
+export async function getSimilarBusinessServiceProviders(item, { excludeProfileId, limit = 3 } = {}) {
+  const others = () => {
+    let query = supabase
+      .from('business_service_capabilities')
+      .select(CAPABILITY_FIELDS)
+      .eq('is_active', true)
+      .neq('profile_id', item.profile_id)
+      .order('created_at', { ascending: false })
+      .limit(limit)
+    if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
+    return query
+  }
+
+  const own = item.service_types || []
+  return fetchSimilar({
+    narrowed: own.length > 0 ? () => others().overlaps('service_types', own) : null,
+    fallback: others,
+    limit,
+    getKey: row => row.profile_id
+  })
 }

@@ -30,6 +30,7 @@ const api = createRequirementApi({
 
 export const getFundingRequirements = api.getMany
 export const getFundingRequirement = api.getOne
+export const getSimilarFundingRequirements = api.getSimilar
 export const getMyFundingRequirements = api.getMine
 export const createFundingRequirement = api.create
 export const updateFundingRequirement = api.update

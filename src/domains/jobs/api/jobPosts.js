@@ -40,6 +40,7 @@ const api = createRequirementApi({
 
 export const getJobPosts = api.getMany
 export const getJobPost = api.getOne
+export const getSimilarJobPosts = api.getSimilar
 export const getMyJobPosts = api.getMine
 export const createJobPost = api.create
 export const updateJobPost = api.update

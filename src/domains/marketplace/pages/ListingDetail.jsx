@@ -9,6 +9,7 @@ import { INTENT_LABELS, CONDITION_LABELS, SECTION_LABELS, WEIGHT_UNIT_LABELS, PR
 import EnquiryComposer from '../../../components/EnquiryComposer'
 import ListingGallery from '../components/ListingGallery'
 import FavoriteButton from '../components/FavoriteButton'
+import SimilarListings from '../components/SimilarListings'
 import ListingDetailSkeleton from './ListingDetailSkeleton'
 import './ListingDetail.css'
 
@@ -244,6 +245,8 @@ function ListingDetail() {
           )}
         </div>
       </div>
+
+      {!isOwner && <SimilarListings listing={listing} excludeProfileId={user?.id} />}
     </div>
   )
 }
