@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getUniversalSearchResults } from '../lib/api/search'
+import { postRequirementTarget } from '../lib/searchHints'
 import { DOMAINS, DOMAIN_LIST } from '../lib/domains'
 import ListingCard from '../domains/marketplace/components/ListingCard'
 import RequirementCard from './RequirementCard'
@@ -31,6 +32,8 @@ function renderPreview(surfaceKey, item) {
 function SearchOverlay({ onClose, placeholder = 'Search machinery, services, jobs…' }) {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const postTarget = postRequirementTarget(pathname)
   const inputRef = useRef(null)
   const [query, setQuery] = useState('')
   const [term, setTerm] = useState('')
@@ -86,6 +89,13 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
     onClose()
   }
 
+  // The search term rides along in router state (not the URL) so the post
+  // form can pre-fill its title with what the user was looking for.
+  const goToPost = () => {
+    navigate(postTarget.to, { state: { prefillTitle: term } })
+    onClose()
+  }
+
   const orderedResults = DOMAIN_LIST.flatMap(domain => results.filter(r => r.group === domain.key))
 
   return (
@@ -119,7 +129,13 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
         {loading && <div className="search-overlay__loading">Searching…</div>}
 
         {!loading && !error && term.length >= 2 && orderedResults.length === 0 && (
-          <p className="search-overlay__empty">No matches for "{term}" anywhere on the platform.</p>
+          <div className="search-overlay__empty" aria-live="polite">
+            <p className="search-overlay__empty-title">Nothing found for "{term}"</p>
+            <p>Tell us what you need. {postTarget.note}</p>
+            <button type="button" className="btn btn--primary btn--block" onClick={goToPost}>
+              {postTarget.label}
+            </button>
+          </div>
         )}
 
         {orderedResults.map(result => {

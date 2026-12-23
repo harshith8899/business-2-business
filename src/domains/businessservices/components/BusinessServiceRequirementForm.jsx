@@ -25,8 +25,8 @@ export const REQUIREMENT_COPY = {
  * domain rather than a reuse of EntityRequirementForm, which is built around
  * a required machine category.
  */
-function BusinessServiceRequirementForm({ copy, initialValues, onSubmit, submitLabel, saving, error }) {
-  const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
+function BusinessServiceRequirementForm({ copy, initialValues, prefillTitle, onSubmit, submitLabel, saving, error }) {
+  const [form, setForm] = useState({ ...EMPTY_FORM, title: prefillTitle || '', ...initialValues })
   const [fieldErrors, setFieldErrors] = useState({})
 
   const handleChange = (field) => (e) => {

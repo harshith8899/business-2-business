@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { usePrefillTitle } from '../../../lib/usePrefillTitle'
 import { createJobPost } from '../api/jobPosts'
 import { useAuth } from '../../../context/AuthContext'
 import { JOB_CATEGORIES } from '../../../lib/constants'
@@ -17,6 +18,7 @@ const COPY = {
 
 function PostJob() {
   const navigate = useNavigate()
+  const prefillTitle = usePrefillTitle()
   const { user } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -48,6 +50,7 @@ function PostJob() {
         </button>
 
         <EntityRequirementForm
+          prefillTitle={prefillTitle}
           categoryRequired={false}
           copy={COPY}
           onSubmit={handleSubmit}

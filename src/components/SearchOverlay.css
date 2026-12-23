@@ -47,6 +47,26 @@
   font-size: 14px;
 }
 
+.search-overlay__empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.search-overlay__empty p {
+  margin: 0;
+}
+
+.search-overlay__empty-title {
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.search-overlay__empty .btn {
+  margin-top: var(--spacing-sm);
+}
+
 .search-overlay__group {
   margin-bottom: var(--spacing-lg);
 }

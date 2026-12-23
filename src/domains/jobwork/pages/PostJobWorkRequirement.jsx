@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { usePrefillTitle } from '../../../lib/usePrefillTitle'
 import { createJobWorkRequirement } from '../api/jobworkRequirements'
 import { useAuth } from '../../../context/AuthContext'
 import EntityRequirementForm from '../../../components/EntityRequirementForm'
@@ -16,6 +17,7 @@ const COPY = {
 
 function PostJobWorkRequirement() {
   const navigate = useNavigate()
+  const prefillTitle = usePrefillTitle()
   const { user } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -42,6 +44,7 @@ function PostJobWorkRequirement() {
         <h1 className="post__title">Post a job-work requirement</h1>
 
         <EntityRequirementForm
+          prefillTitle={prefillTitle}
           copy={COPY}
           onSubmit={handleSubmit}
           submitLabel="Post requirement"

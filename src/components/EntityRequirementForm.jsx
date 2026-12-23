@@ -11,8 +11,8 @@ const EMPTY_FORM = {
   state: ''
 }
 
-function EntityRequirementForm({ categoryRequired = true, copy, initialValues, onSubmit, submitLabel, saving, error, extraFields }) {
-  const [form, setForm] = useState({ ...EMPTY_FORM, ...initialValues })
+function EntityRequirementForm({ categoryRequired = true, copy, initialValues, prefillTitle, onSubmit, submitLabel, saving, error, extraFields }) {
+  const [form, setForm] = useState({ ...EMPTY_FORM, title: prefillTitle || '', ...initialValues })
   const [titleError, setTitleError] = useState('')
 
   const handleChange = (field) => (e) => {
