@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { fromWithSearch } from './searchSource'
+import { runSearch } from './searchSource'
 
 /**
  * Factory for the "capability profile" CRUD shape shared by
@@ -31,29 +31,29 @@ export function createCapabilityApi({ table, categoryTable, fkConstraint, fields
     const hasCategoryFilter = categoryIds && categoryIds.length > 0
 
     // A search starts from search_<table>() and comes back best match
-    // first; otherwise newest first.
-    const { query: base, ranked } = fromWithSearch(table, `
+    // first (see runSearch, incl. its plain fallback); otherwise newest first.
+    const select = `
         ${fields},
         ${categoryTable}${hasCategoryFilter ? '!inner' : ''} ( machine_category_id, machine_categories ( id, name ) )
-      `, search)
-    let query = base.eq('is_active', true)
-    if (!ranked) query = query.order('created_at', { ascending: false })
+      `
+    const { data, error } = await runSearch({ table, select, search }, (base, ranked) => {
+      let query = base.eq('is_active', true)
+      if (!ranked) query = query.order('created_at', { ascending: false })
 
-    if (hasCategoryFilter) {
-      query = query.in(`${categoryTable}.machine_category_id`, categoryIds)
-    }
+      if (hasCategoryFilter) {
+        query = query.in(`${categoryTable}.machine_category_id`, categoryIds)
+      }
 
-    if (city) {
-      query = query.ilike('city', `%${city}%`)
-    }
+      if (city) {
+        query = query.ilike('city', `%${city}%`)
+      }
 
-    if (excludeProfileId) {
-      query = query.neq('profile_id', excludeProfileId)
-    }
+      if (excludeProfileId) {
+        query = query.neq('profile_id', excludeProfileId)
+      }
 
-    query = query.range(offset, offset + limit - 1)
-
-    const { data, error } = await query
+      return query.range(offset, offset + limit - 1)
+    })
 
     if (error) throw error
 

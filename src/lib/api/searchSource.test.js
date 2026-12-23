@@ -6,45 +6,85 @@ vi.mock('../supabase', () => ({
 }))
 
 import { supabase } from '../supabase'
-import { fromWithSearch } from './searchSource'
+import { runSearch } from './searchSource'
 
-describe('fromWithSearch', () => {
+const OK = { data: [{ id: 1 }], error: null }
+const MISSING = { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }
+
+// What callers do: add a filter, order only when not ranked, run it.
+const finish = (query, ranked) => {
+  let q = query.eq('status', 'ACTIVE')
+  if (!ranked) q = q.order('created_at', { ascending: false })
+  return q
+}
+
+describe('runSearch', () => {
   beforeEach(() => {
     supabase.from.mockReset()
     supabase.rpc.mockReset()
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
   })
 
-  it('reads the table directly when there is no search', () => {
-    const builder = createQueryBuilder()
+  it('reads the table, newest first, when there is no search', async () => {
+    const builder = createQueryBuilder(OK)
     supabase.from.mockReturnValue(builder)
 
-    const { ranked } = fromWithSearch('job_posts', 'id, title', undefined)
+    const result = await runSearch({ table: 'job_posts', select: 'id' }, finish)
 
-    expect(ranked).toBe(false)
-    expect(supabase.from).toHaveBeenCalledWith('job_posts')
-    expect(builder.__calls).toEqual([['select', 'id, title', undefined]])
+    expect(result).toEqual(OK)
+    expect(supabase.rpc).not.toHaveBeenCalled()
+    expect(builder.__calls).toContainEqual(['order', 'created_at', { ascending: false }])
   })
 
-  it('treats a search with no usable words like no search', () => {
-    supabase.from.mockReturnValue(createQueryBuilder())
-    expect(fromWithSearch('job_posts', 'id', 'a ,').ranked).toBe(false)
+  it('treats a search with no usable words like no search', async () => {
+    supabase.from.mockReturnValue(createQueryBuilder(OK))
+    await runSearch({ table: 'job_posts', select: 'id', search: 'a ,' }, finish)
     expect(supabase.rpc).not.toHaveBeenCalled()
   })
 
-  it('starts from search_<table>() with the normalised words, and passes count and categories', () => {
-    const builder = createQueryBuilder()
+  it('searches through search_<table>() with normalised words, unordered, passing count and categories', async () => {
+    const builder = createQueryBuilder(OK)
     supabase.rpc.mockReturnValue(builder)
 
-    const { ranked } = fromWithSearch('marketplace_listings', 'id', 'Used CNC Lathes', { count: 'exact', categoryIds: ['c1'] })
+    const result = await runSearch({ table: 'marketplace_listings', select: 'id', search: 'Used CNC Lathes', count: 'exact', categoryIds: ['c1'] }, finish)
 
-    expect(ranked).toBe(true)
+    expect(result).toEqual(OK)
     expect(supabase.rpc).toHaveBeenCalledWith('search_marketplace_listings', { p_tokens: ['cnc', 'lathe'], p_category_ids: ['c1'] }, { count: 'exact' })
-    expect(builder.__calls).toEqual([['select', 'id']])
+    expect(builder.__calls).toEqual([['select', 'id'], ['eq', 'status', 'ACTIVE']])
+    expect(supabase.from).not.toHaveBeenCalled()
   })
 
-  it('leaves out an empty category list', () => {
-    supabase.rpc.mockReturnValue(createQueryBuilder())
-    fromWithSearch('service_requirements', 'id', 'spindle', { categoryIds: [] })
-    expect(supabase.rpc).toHaveBeenCalledWith('search_service_requirements', { p_tokens: ['spindle'] }, undefined)
+  it('returns other errors from the search function as they are', async () => {
+    const failure = { data: null, error: { code: '42501', message: 'permission denied' } }
+    supabase.rpc.mockReturnValue(createQueryBuilder(failure))
+
+    const result = await runSearch({ table: 'job_posts', select: 'id', search: 'welder' }, finish)
+
+    expect(result).toEqual(failure)
+    expect(supabase.from).not.toHaveBeenCalled()
+  })
+
+  it('falls back to plain word-by-word search when the function is not deployed yet', async () => {
+    supabase.rpc.mockReturnValue(createQueryBuilder(MISSING))
+    const plain = createQueryBuilder(OK)
+    supabase.from.mockReturnValue(plain)
+
+    const result = await runSearch({ table: 'job_seeker_profiles', select: 'id', search: 'cnc operator' }, finish)
+
+    expect(result).toEqual(OK)
+    expect(plain.__calls).toContainEqual(['or', 'headline.ilike.%cnc%,about.ilike.%cnc%'])
+    expect(plain.__calls).toContainEqual(['or', 'headline.ilike.%operator%,about.ilike.%operator%'])
+    expect(plain.__calls).toContainEqual(['order', 'created_at', { ascending: false }])
+  })
+
+  it('keeps the category match in the fallback', async () => {
+    supabase.rpc.mockReturnValue(createQueryBuilder(MISSING))
+    const plain = createQueryBuilder(OK)
+    supabase.from.mockReturnValue(plain)
+
+    await runSearch({ table: 'marketplace_listings', select: 'id', search: 'cnc lathe', categoryIds: ['c1', 'c2'] }, finish)
+
+    expect(plain.__calls).toContainEqual(['or',
+      'and(or(title.ilike.%cnc%,description.ilike.%cnc%),or(title.ilike.%lathe%,description.ilike.%lathe%)),machine_category_id.in.(c1,c2)'])
   })
 })

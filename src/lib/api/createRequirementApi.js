@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { fromWithSearch } from './searchSource'
+import { runSearch } from './searchSource'
 
 /**
  * Factory for the "requirement" CRUD shape shared by serviceRequirements.js,
@@ -26,26 +26,25 @@ import { fromWithSearch } from './searchSource'
 export function createRequirementApi({ table, summarySelect, detailSelect, applyFilters, beforeDelete }) {
   async function getMany({ categoryIds, search, excludeProfileId, limit = 50, offset = 0, ...extraFilters } = {}) {
     // A search starts from search_<table>() and comes back best match
-    // first; otherwise newest first.
-    const { query: base, ranked } = fromWithSearch(table, summarySelect, search)
-    let query = base.eq('status', 'ACTIVE')
-    if (!ranked) query = query.order('created_at', { ascending: false })
+    // first (see runSearch, incl. its plain fallback); otherwise newest first.
+    const { data, error } = await runSearch({ table, select: summarySelect, search }, (base, ranked) => {
+      let query = base.eq('status', 'ACTIVE')
+      if (!ranked) query = query.order('created_at', { ascending: false })
 
-    if (categoryIds && categoryIds.length > 0) {
-      query = query.in('machine_category_id', categoryIds)
-    }
+      if (categoryIds && categoryIds.length > 0) {
+        query = query.in('machine_category_id', categoryIds)
+      }
 
-    if (applyFilters) {
-      query = applyFilters(query, extraFilters)
-    }
+      if (applyFilters) {
+        query = applyFilters(query, extraFilters)
+      }
 
-    if (excludeProfileId) {
-      query = query.neq('profile_id', excludeProfileId)
-    }
+      if (excludeProfileId) {
+        query = query.neq('profile_id', excludeProfileId)
+      }
 
-    query = query.range(offset, offset + limit - 1)
-
-    const { data, error } = await query
+      return query.range(offset, offset + limit - 1)
+    })
 
     if (error) throw error
 

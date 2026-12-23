@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase'
-import { fromWithSearch } from '../../../lib/api/searchSource'
+import { runSearch } from '../../../lib/api/searchSource'
 
 const CAPABILITY_FIELDS = `
   profile_id,
@@ -23,25 +23,24 @@ const CAPABILITY_FIELDS = `
 export async function getInvestors({ sector, search, city, excludeProfileId, limit = 50, offset = 0 } = {}) {
   // A search starts from search_investor_capabilities() and comes back best match
   // first; otherwise newest first.
-  const { query: base, ranked } = fromWithSearch('investor_capabilities', CAPABILITY_FIELDS, search)
-  let query = base.eq('is_active', true)
-  if (!ranked) query = query.order('created_at', { ascending: false })
+  const { data, error } = await runSearch({ table: 'investor_capabilities', select: CAPABILITY_FIELDS, search }, (base, ranked) => {
+    let query = base.eq('is_active', true)
+    if (!ranked) query = query.order('created_at', { ascending: false })
 
-  if (sector) {
-    query = query.contains('sectors', [sector])
-  }
+    if (sector) {
+      query = query.contains('sectors', [sector])
+    }
 
-  if (city) {
-    query = query.ilike('city', `%${city}%`)
-  }
+    if (city) {
+      query = query.ilike('city', `%${city}%`)
+    }
 
-  if (excludeProfileId) {
-    query = query.neq('profile_id', excludeProfileId)
-  }
+    if (excludeProfileId) {
+      query = query.neq('profile_id', excludeProfileId)
+    }
 
-  query = query.range(offset, offset + limit - 1)
-
-  const { data, error } = await query
+    return query.range(offset, offset + limit - 1)
+  })
 
   if (error) throw error
 

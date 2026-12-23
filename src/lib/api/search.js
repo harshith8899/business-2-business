@@ -1,6 +1,6 @@
 import { getMachineCategories, categoryAndDescendantIds } from './categories'
 import { sanitizeTerm, suggestCategories, searchTokens } from './searchUtil'
-import { fromWithSearch } from './searchSource'
+import { runSearch } from './searchSource'
 
 const PREVIEW_LIMIT = 3
 
@@ -189,12 +189,17 @@ function toGroupResult(surface, data, count) {
 // tolerant), or — for direct-category surfaces — the row is in a category
 // the term named.
 async function runSurface(surface, term, categoryIds, excludeProfileId) {
-  let { query } = fromWithSearch(surface.table, surface.select, term, { count: 'exact', categoryIds })
-  query = surface.statusFilter(query)
-  if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
-  query = query.limit(PREVIEW_LIMIT)
-
-  const { data, error, count } = await query
+  const { data, error, count } = await runSearch(
+    { table: surface.table, select: surface.select, search: term, count: 'exact', categoryIds },
+    (base, ranked) => {
+      let query = surface.statusFilter(base)
+      if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
+      // Ranked rows are already best match first; the plain fallback
+      // shows newest first, as search did before migration 041.
+      if (!ranked) query = query.order('created_at', { ascending: false })
+      return query.limit(PREVIEW_LIMIT)
+    }
+  )
   if (error) throw error
   return toGroupResult(surface, data, count)
 }
