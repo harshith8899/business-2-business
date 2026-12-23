@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { sanitizeTerm } from './searchUtil'
+import { applyTextSearch } from './searchUtil'
 
 /**
  * Factory for the "requirement" CRUD shape shared by serviceRequirements.js,
@@ -44,8 +44,7 @@ export function createRequirementApi({ table, summarySelect, detailSelect, apply
     }
 
     if (search) {
-      const term = sanitizeTerm(search)
-      query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`)
+      query = applyTextSearch(query, ['title', 'description'], search)
     }
 
     query = query.range(offset, offset + limit - 1)

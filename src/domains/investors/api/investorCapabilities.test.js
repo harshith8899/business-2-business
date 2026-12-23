@@ -58,7 +58,10 @@ describe('getInvestors', () => {
 
     await getInvestors({ search: 'manufacturing,export(trade)' })
 
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%manufacturing export trade%,description.ilike.%manufacturing export trade%'])
+    // Each word must match on its own (successive or-filters AND together).
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%manufacturing%,description.ilike.%manufacturing%'])
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%export%,description.ilike.%export%'])
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%trade%,description.ilike.%trade%'])
   })
 
   it('applies the requested page via range()', async () => {

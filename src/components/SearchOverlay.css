@@ -111,3 +111,17 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+.search-overlay__suggest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-sm) 0;
+}
+
+.search-overlay__suggest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

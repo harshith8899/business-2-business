@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { sanitizeTerm } from './searchUtil'
+import { applyTextSearch } from './searchUtil'
 
 /**
  * Factory for the "capability profile" CRUD shape shared by
@@ -55,8 +55,7 @@ export function createCapabilityApi({ table, categoryTable, fkConstraint, fields
     }
 
     if (search) {
-      const term = sanitizeTerm(search)
-      query = query.or(`${searchField1}.ilike.%${term}%,${searchField2}.ilike.%${term}%`)
+      query = applyTextSearch(query, [searchField1, searchField2], search)
     }
 
     query = query.range(offset, offset + limit - 1)

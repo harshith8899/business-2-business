@@ -1,13 +1,19 @@
 import { supabase } from '../supabase'
 import { getMachineCategories, categoryAndDescendantIds } from './categories'
-import { sanitizeTerm } from './searchUtil'
+import { sanitizeTerm, suggestCategories, searchTokens, tokenFilter, applyTextSearch } from './searchUtil'
 
 const PREVIEW_LIMIT = 3
 
+// Categories whose name contains every search word ("cnc lathe" →
+// "CNC Lathe"; "used lathes" → "Lathe Machines"), plus their sub-categories.
 async function matchedCategoryIds(term) {
   const categories = await getMachineCategories()
-  const lower = term.toLowerCase()
-  const matches = categories.filter(c => c.name.toLowerCase().includes(lower))
+  const tokens = searchTokens(term)
+  if (tokens.length === 0) return []
+  const matches = categories.filter(c => {
+    const name = c.name.toLowerCase()
+    return tokens.every(token => name.includes(token))
+  })
   if (matches.length === 0) return []
 
   const ids = new Set()
@@ -197,11 +203,17 @@ async function runDirectCategorySurface(surface, term, categoryIds, excludeProfi
   if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
   query = query.order('created_at', { ascending: false }).limit(PREVIEW_LIMIT)
 
-  const textClauses = surface.textColumns.map(col => `${col}.ilike.%${term}%`)
-  const clauses = categoryIds.length > 0
-    ? [...textClauses, `machine_category_id.in.(${categoryIds.join(',')})`]
-    : textClauses
-  query = query.or(clauses.join(','))
+  if (categoryIds.length === 0) {
+    query = applyTextSearch(query, surface.textColumns, term)
+  } else {
+    // Every word matches some text column, OR the row is in a matched
+    // category: or(and(or(<word 1>),or(<word 2>)),machine_category_id.in.(…)).
+    const tokens = searchTokens(term)
+    const textMatch = tokens.length === 1
+      ? tokenFilter(surface.textColumns, tokens[0])
+      : `and(${tokens.map(token => `or(${tokenFilter(surface.textColumns, token)})`).join(',')})`
+    query = query.or(`${textMatch},machine_category_id.in.(${categoryIds.join(',')})`)
+  }
 
   const { data, error, count } = await query
   if (error) throw error
@@ -214,7 +226,7 @@ async function runTextOnlySurface(surface, term, excludeProfileId) {
   if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
   query = query.order('created_at', { ascending: false }).limit(PREVIEW_LIMIT)
 
-  query = query.or(surface.textColumns.map(col => `${col}.ilike.%${term}%`).join(','))
+  query = applyTextSearch(query, surface.textColumns, term)
 
   const { data, error, count } = await query
   if (error) throw error
@@ -233,7 +245,9 @@ async function runTextOnlySurface(surface, term, excludeProfileId) {
  */
 export async function getUniversalSearchResults(rawTerm, { excludeProfileId } = {}) {
   const term = sanitizeTerm(rawTerm)
-  if (term.length < 2) return []
+  // No usable words (e.g. "a b") would mean no text filter at all, i.e.
+  // "match everything" — treat it as too short instead.
+  if (term.length < 2 || searchTokens(term).length === 0) return []
 
   const categoryIds = await matchedCategoryIds(term)
 
@@ -243,4 +257,14 @@ export async function getUniversalSearchResults(rawTerm, { excludeProfileId } = 
   ])
 
   return results.filter(r => r.items.length > 0)
+}
+
+/**
+ * Machine categories to suggest when a universal search comes back empty,
+ * so the user still has somewhere relevant to browse.
+ */
+export async function getCategorySuggestions(rawTerm) {
+  const term = sanitizeTerm(rawTerm)
+  if (term.length < 2) return []
+  return suggestCategories(term, await getMachineCategories())
 }

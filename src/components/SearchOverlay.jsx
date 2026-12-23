@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getUniversalSearchResults } from '../lib/api/search'
+import { getUniversalSearchResults, getCategorySuggestions } from '../lib/api/search'
 import { postRequirementTarget } from '../lib/searchHints'
 import { DOMAINS, DOMAIN_LIST } from '../lib/domains'
 import ListingCard from '../domains/marketplace/components/ListingCard'
@@ -40,6 +40,7 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [suggestions, setSuggestions] = useState([])
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -53,6 +54,7 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
   useEffect(() => {
     if (term.length < 2) {
       setResults([])
+      setSuggestions([])
       setLoading(false)
       setError('')
       return
@@ -63,8 +65,18 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
     setError('')
 
     getUniversalSearchResults(term, { excludeProfileId: user?.id })
-      .then(data => {
+      .then(async data => {
         if (cancelled) return
+        // Nothing matched: look for related categories to offer instead.
+        // A failure here only costs the suggestions, not the search.
+        const related = data.length > 0
+          ? []
+          : await getCategorySuggestions(term).catch(err => {
+            console.error('Error loading category suggestions:', err)
+            return []
+          })
+        if (cancelled) return
+        setSuggestions(related)
         setResults(data)
       })
       .catch(err => {
@@ -93,6 +105,11 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
   // form can pre-fill its title with what the user was looking for.
   const goToPost = () => {
     navigate(postTarget.to, { state: { prefillTitle: term } })
+    onClose()
+  }
+
+  const goToCategory = (category) => {
+    navigate(`/marketplace/categories/${category.id}`)
     onClose()
   }
 
@@ -131,7 +148,19 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
         {!loading && !error && term.length >= 2 && orderedResults.length === 0 && (
           <div className="search-overlay__empty" aria-live="polite">
             <p className="search-overlay__empty-title">Nothing found for "{term}"</p>
-            <p>Tell us what you need. {postTarget.note}</p>
+            {suggestions.length > 0 && (
+              <div className="search-overlay__suggest">
+                <p>Try browsing a related category:</p>
+                <div className="search-overlay__suggest-chips">
+                  {suggestions.map(category => (
+                    <button key={category.id} type="button" className="chip" onClick={() => goToCategory(category)}>
+                      {category.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p>{suggestions.length > 0 ? 'Or tell us what you need.' : 'Tell us what you need.'} {postTarget.note}</p>
             <button type="button" className="btn btn--primary btn--block" onClick={goToPost}>
               {postTarget.label}
             </button>

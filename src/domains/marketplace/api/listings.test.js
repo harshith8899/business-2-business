@@ -47,7 +47,10 @@ describe('getListings', () => {
 
     await getListings({ search: 'lathe,cnc(mill)' })
 
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%lathe cnc mill%,description.ilike.%lathe cnc mill%'])
+    // Each word must match on its own (successive or-filters AND together).
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%lathe%,description.ilike.%lathe%'])
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%cnc%,description.ilike.%cnc%'])
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%mill%,description.ilike.%mill%'])
   })
 
   it('omits price filters when min/max price are empty strings', async () => {

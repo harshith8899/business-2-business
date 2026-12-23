@@ -34,7 +34,10 @@ describe('getFundingRequirements', () => {
 
     await getFundingRequirements({ search: 'cnc,unit(expansion)' })
 
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%cnc unit expansion%,description.ilike.%cnc unit expansion%'])
+    // Each word must match on its own (successive or-filters AND together).
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%cnc%,description.ilike.%cnc%'])
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%unit%,description.ilike.%unit%'])
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%expansion%,description.ilike.%expansion%'])
   })
 
   it('excludes the caller\'s own profile when excludeProfileId is given', async () => {

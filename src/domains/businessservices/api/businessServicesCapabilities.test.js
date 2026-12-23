@@ -58,7 +58,10 @@ describe('getBusinessServiceProviders', () => {
 
     await getBusinessServiceProviders({ search: 'audit,tax(gst)' })
 
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%audit tax gst%,description.ilike.%audit tax gst%'])
+    // Each word must match on its own (successive or-filters AND together).
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%audit%,description.ilike.%audit%'])
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%tax%,description.ilike.%tax%'])
+    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%gst%,description.ilike.%gst%'])
   })
 
   it('applies the requested page via range()', async () => {

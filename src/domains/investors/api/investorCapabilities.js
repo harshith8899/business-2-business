@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase'
-import { sanitizeTerm } from '../../../lib/api/searchUtil'
+import { applyTextSearch } from '../../../lib/api/searchUtil'
 
 const CAPABILITY_FIELDS = `
   profile_id,
@@ -40,8 +40,7 @@ export async function getInvestors({ sector, search, city, excludeProfileId, lim
   }
 
   if (search) {
-    const term = sanitizeTerm(search)
-    query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`)
+    query = applyTextSearch(query, ['title', 'description'], search)
   }
 
   query = query.range(offset, offset + limit - 1)
