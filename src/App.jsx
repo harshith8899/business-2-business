@@ -1,4 +1,5 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import Login from './pages/Login'
@@ -7,6 +8,9 @@ import ForgotPassword from './pages/ForgotPassword'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import Home from './pages/Home'
+import Landing from './pages/landing/Landing'
+import PublicSearch from './pages/landing/PublicSearch'
+import { saveReturnPath, peekReturnPath, clearReturnPath } from './lib/authReturn'
 import BrowseHub from './pages/BrowseHub'
 import Browse from './domains/marketplace/pages/Browse'
 import BrowseRequirements from './domains/marketplace/pages/BrowseRequirements'
@@ -71,7 +75,32 @@ import './App.css'
 
 function PrivateRoute({ children }) {
   const { user } = useAuth()
-  return user ? children : <Navigate to="/login" />
+  const location = useLocation()
+  if (user) return children
+  // Remember the deep link so sign-in can bring the visitor back to it.
+  saveReturnPath(location.pathname + location.search)
+  return <Navigate to="/login" />
+}
+
+// `/`: signed-out visitors get the landing page; signed-in users get Home,
+// or the place they were headed before signing in (see authReturn.js).
+function RootRoute() {
+  const { user } = useAuth()
+  const returnTo = user ? peekReturnPath() : null
+  // Cleared after render, not during it, so StrictMode's double render
+  // still sees the path.
+  useEffect(() => {
+    if (returnTo) clearReturnPath()
+  }, [returnTo])
+  if (!user) return <Landing />
+  if (returnTo) return <Navigate to={returnTo} replace />
+  return <Layout />
+}
+
+// Public pages that only make sense before sign-in.
+function GuestRoute({ children }) {
+  const { user } = useAuth()
+  return user ? <Navigate to="/" replace /> : children
 }
 
 function AdminRoute({ children }) {
@@ -94,8 +123,13 @@ function App() {
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
 
+          <Route path="/find" element={<GuestRoute><PublicSearch /></GuestRoute>} />
+
+          <Route path="/" element={<RootRoute />}>
+            <Route index element={<Home />} />
+          </Route>
+
           <Route element={<PrivateRoute><Layout /></PrivateRoute>}>
-            <Route path="/" element={<Home />} />
             <Route path="/browse" element={<BrowseHub />} />
 
             <Route path="/marketplace" element={<Browse section="MACHINERY" />} />
