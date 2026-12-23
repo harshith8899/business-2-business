@@ -18,7 +18,7 @@ database. You review it, then push it by hand (steps below).
 | `out/demo_seed.sql` | Generated SQL (one transaction, idempotent). |
 | `out/demo_cleanup.sql` | Generated SQL that removes all demo data again. |
 | `out/manifest.json` | Generated list of storage files (photos → `listing-images`, resumes → `resumes`). |
-| `assets/photos/` | Listing photos (Wikimedia Commons, free licences — see `CREDITS.md` there). |
+| `assets/photos/` | Listing photos (Wikimedia Commons, free licences — see `CREDITS.md` there). **Not in git** (ignored); they're already in staging/prod storage. To get them locally: `python -I supabase/seed/demo/tools/fetch_photos.py download supabase/seed/demo/tools/photo-picks.json supabase/seed/demo/assets/photos`. |
 | `assets/resumes/` | One PDF resume per job seeker. |
 | `build.mjs` | Validates `data/` against the schema rules and regenerates `out/`. |
 | `make-resumes.mjs` | Regenerates the resume PDFs from `data/jobs.mjs`. |

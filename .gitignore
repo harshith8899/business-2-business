@@ -17,6 +17,11 @@ build/
 .env.e2e
 .env.staging
 .wrangler/
+.env.old
+
+# Demo seed listing photos: already in staging/prod storage; re-download with
+# supabase/seed/demo/tools/fetch_photos.py (see the seed README)
+supabase/seed/demo/assets/photos/
 
 # Logs
 logs
