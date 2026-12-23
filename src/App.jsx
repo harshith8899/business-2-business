@@ -1,4 +1,5 @@
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { FavoritesProvider } from './context/FavoritesContext'
 import Layout from './components/Layout'
@@ -8,6 +9,9 @@ import ForgotPassword from './pages/ForgotPassword'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import Home from './pages/Home'
+import Landing from './pages/landing/Landing'
+import PublicSearch from './pages/landing/PublicSearch'
+import { saveReturnPath, peekReturnPath, clearReturnPath } from './lib/authReturn'
 import BrowseHub from './pages/BrowseHub'
 import Browse from './domains/marketplace/pages/Browse'
 import BrowseRequirements from './domains/marketplace/pages/BrowseRequirements'
@@ -72,7 +76,32 @@ import './App.css'
 
 function PrivateRoute({ children }) {
   const { user } = useAuth()
-  return user ? children : <Navigate to="/login" />
+  const location = useLocation()
+  if (user) return children
+  // Remember the deep link so sign-in can bring the visitor back to it.
+  saveReturnPath(location.pathname + location.search)
+  return <Navigate to="/login" />
+}
+
+// `/`: signed-out visitors get the landing page; signed-in users get Home,
+// or the place they were headed before signing in (see authReturn.js).
+function RootRoute() {
+  const { user } = useAuth()
+  const returnTo = user ? peekReturnPath() : null
+  // Cleared after render, not during it, so StrictMode's double render
+  // still sees the path.
+  useEffect(() => {
+    if (returnTo) clearReturnPath()
+  }, [returnTo])
+  if (!user) return <Landing />
+  if (returnTo) return <Navigate to={returnTo} replace />
+  return <Layout />
+}
+
+// Public pages that only make sense before sign-in.
+function GuestRoute({ children }) {
+  const { user } = useAuth()
+  return user ? <Navigate to="/" replace /> : children
 }
 
 function AdminRoute({ children }) {
@@ -95,39 +124,44 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
-  
+
+            <Route path="/find" element={<GuestRoute><PublicSearch /></GuestRoute>} />
+
+            <Route path="/" element={<RootRoute />}>
+              <Route index element={<Home />} />
+            </Route>
+
             <Route element={<PrivateRoute><Layout /></PrivateRoute>}>
-              <Route path="/" element={<Home />} />
               <Route path="/browse" element={<BrowseHub />} />
-  
+
               <Route path="/marketplace" element={<Browse section="MACHINERY" />} />
               <Route path="/marketplace/tools-accessories" element={<Browse section="TOOLS_ACCESSORIES" />} />
               <Route path="/marketplace/scrap" element={<Browse section="SCRAP" />} />
               <Route path="/marketplace/property" element={<Browse section="PROPERTY" />} />
-  
+
               <Route path="/marketplace/requirements" element={<BrowseRequirements section="MACHINERY" />} />
               <Route path="/marketplace/tools-accessories/requirements" element={<BrowseRequirements section="TOOLS_ACCESSORIES" />} />
               <Route path="/marketplace/scrap/requirements" element={<BrowseRequirements section="SCRAP" />} />
               <Route path="/marketplace/property/requirements" element={<BrowseRequirements section="PROPERTY" />} />
-  
+
               <Route path="/marketplace/requirements/new" element={<PostRequirement section="MACHINERY" />} />
               <Route path="/marketplace/tools-accessories/requirements/new" element={<PostRequirement section="TOOLS_ACCESSORIES" />} />
               <Route path="/marketplace/scrap/requirements/new" element={<PostRequirement section="SCRAP" />} />
               <Route path="/marketplace/property/requirements/new" element={<PostRequirement section="PROPERTY" />} />
-  
+
               <Route path="/marketplace/sell/new" element={<Post section="MACHINERY" />} />
               <Route path="/marketplace/tools-accessories/sell/new" element={<Post section="TOOLS_ACCESSORIES" />} />
               <Route path="/marketplace/scrap/sell/new" element={<Post section="SCRAP" />} />
               <Route path="/marketplace/property/sell/new" element={<Post section="PROPERTY" />} />
               <Route path="/marketplace/sell/done/:id" element={<SellDone />} />
               <Route path="/marketplace/featured" element={<Featured />} />
-  
+
               <Route path="/marketplace/categories" element={<Categories />} />
               <Route path="/marketplace/categories/:categoryId" element={<CategoryDetail />} />
-  
+
               <Route path="/marketplace/post/edit/:id" element={<EditListing />} />
               <Route path="/marketplace/:id" element={<ListingDetail />} />
-  
+
               <Route path="/services" element={<ServiceProviders />} />
               <Route path="/services/providers/:profileId" element={<ServiceProviderDetail />} />
               <Route path="/services/provider/setup" element={<ServiceProviderSetup />} />
@@ -135,7 +169,7 @@ function App() {
               <Route path="/services/requirements/new" element={<PostServiceRequirement />} />
               <Route path="/services/requirements/edit/:id" element={<EditServiceRequirement />} />
               <Route path="/services/requirements/:id" element={<ServiceRequirementDetail />} />
-  
+
               <Route path="/jobs" element={<Jobs />} />
               <Route path="/jobs/new" element={<PostJob />} />
               <Route path="/jobs/edit/:id" element={<EditJobPost />} />
@@ -143,7 +177,7 @@ function App() {
               <Route path="/jobs/seeker/setup" element={<JobSeekerProfileSetup />} />
               <Route path="/jobs/seekers/:profileId" element={<JobSeekerDetail />} />
               <Route path="/jobs/:id" element={<JobPostDetail />} />
-  
+
               <Route path="/job-work" element={<JobWorkVendors />} />
               <Route path="/job-work/vendors/:profileId" element={<JobWorkVendorDetail />} />
               <Route path="/job-work/vendor/setup" element={<JobWorkVendorSetup />} />
@@ -151,7 +185,7 @@ function App() {
               <Route path="/job-work/requirements/new" element={<PostJobWorkRequirement />} />
               <Route path="/job-work/requirements/edit/:id" element={<EditJobWorkRequirement />} />
               <Route path="/job-work/requirements/:id" element={<JobWorkRequirementDetail />} />
-  
+
               <Route path="/packers-movers" element={<PackersMoversVendors />} />
               <Route path="/packers-movers/vendors/:profileId" element={<PackersMoversVendorDetail />} />
               <Route path="/packers-movers/vendor/setup" element={<PackersMoversVendorSetup />} />
@@ -160,7 +194,7 @@ function App() {
               <Route path="/packers-movers/requirements/shop-lifting/new" element={<PostShopLifting />} />
               <Route path="/packers-movers/requirements/edit/:id" element={<EditPackersMoversRequirement />} />
               <Route path="/packers-movers/requirements/:id" element={<PackersMoversRequirementDetail />} />
-  
+
               <Route path="/business-services" element={<BusinessProviders />} />
               <Route path="/business-services/providers/:profileId" element={<BusinessProviderDetail />} />
               <Route path="/business-services/provider/setup" element={<BusinessProviderSetup />} />
@@ -168,7 +202,7 @@ function App() {
               <Route path="/business-services/requirements/new" element={<PostBusinessRequirement />} />
               <Route path="/business-services/requirements/edit/:id" element={<EditBusinessRequirement />} />
               <Route path="/business-services/requirements/:id" element={<BusinessRequirementDetail />} />
-  
+
               <Route path="/investors" element={<Investors />} />
               <Route path="/investors/profiles/:profileId" element={<InvestorDetail />} />
               <Route path="/investors/profile/setup" element={<InvestorSetup />} />
@@ -176,7 +210,7 @@ function App() {
               <Route path="/investors/requirements/new" element={<PostFundingRequirement />} />
               <Route path="/investors/requirements/edit/:id" element={<EditFundingRequirement />} />
               <Route path="/investors/requirements/:id" element={<FundingRequirementDetail />} />
-  
+
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/enquiries" element={<Enquiries />} />
               <Route path="/enquiries/:id" element={<Enquiries />} />
