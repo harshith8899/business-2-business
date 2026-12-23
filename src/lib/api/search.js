@@ -79,19 +79,26 @@ const DIRECT_CATEGORY_SURFACES = [
     path: '/jobs',
     itemKey: item => item.id,
     detailPath: item => `/jobs/${item.id}`
+  },
+  {
+    key: 'packers-movers-requirements',
+    table: 'packers_movers_requirements',
+    // city/state are the pickup location, as on the browse page.
+    select: 'id, title, description, city:pickup_city, state:pickup_state, created_at, machine_categories:machine_category_id ( name )',
+    statusFilter: q => q.eq('status', 'ACTIVE'),
+    group: 'packersmovers',
+    label: 'Movers · Requirements',
+    path: '/packers-movers/requirements',
+    itemKey: item => item.id,
+    detailPath: item => `/packers-movers/requirements/${item.id}`
   }
 ]
 
-// Surfaces where category coverage lives in a many-to-many join table
-// (capability profiles can cover several categories), or that have no
-// category column at all. These stay text-only for this preview search —
-// the category boost is a nice-to-have, not worth doubling the query count
-// for 7 of 12 surfaces. Full category filtering is still
-// available on each surface's own browse page via CategoryFilterSheet.
-// Business Services and Investors have no machine-category join table at
-// all (service_types/sectors are plain TEXT[] columns), so they land here
-// too rather than in DIRECT_CATEGORY_SURFACES.
-const TEXT_ONLY_SURFACES = [
+// Provider surfaces whose categories live in a many-to-many join table
+// (a profile can cover several categories). Their search_<table>()
+// functions check the join table for matched categories, so a term naming
+// a category finds providers tagged with it too.
+const JOIN_CATEGORY_SURFACES = [
   {
     key: 'service-providers',
     table: 'service_capabilities',
@@ -125,6 +132,22 @@ const TEXT_ONLY_SURFACES = [
     itemKey: item => item.profile_id,
     detailPath: item => `/jobs/seekers/${item.profile_id}`
   },
+  {
+    key: 'packers-movers-vendors',
+    table: 'packers_movers_capabilities',
+    select: 'profile_id, title, city, state, packers_movers_capability_categories ( machine_categories ( name ) )',
+    statusFilter: q => q.eq('is_active', true),
+    group: 'packersmovers',
+    label: 'Movers · Vendors',
+    path: '/packers-movers',
+    itemKey: item => item.profile_id,
+    detailPath: item => `/packers-movers/vendors/${item.profile_id}`
+  }
+]
+
+// Business Services and Investors have no machine categories at all
+// (service_types/sectors are plain TEXT[] columns): text match only.
+const TEXT_ONLY_SURFACES = [
   {
     key: 'business-service-providers',
     table: 'business_service_capabilities',
@@ -205,14 +228,14 @@ async function runSurface(surface, term, categoryIds, excludeProfileId) {
 }
 
 /**
- * Universal search across all 12 browse surfaces (see DATABASE_SCHEMA.md's
- * conceptual model — the original 4 domains each with a demand and a supply
- * side, plus Business Services and Investors). Returns one entry per
- * surface that has at least one match, each capped at PREVIEW_LIMIT items
- * plus a total count for "See all N". A term that also matches a
- * machine_categories name additionally pulls in rows tagged
- * under that category (and its sub-categories) for the 5 surfaces with a
- * direct category column — see TEXT_ONLY_SURFACES for the 3 that don't.
+ * Universal search across all 14 browse surfaces: every domain's demand
+ * and supply side (Marketplace listings and requirements, Services,
+ * Job Work, Jobs, Packers & Movers, Business Services, Investors). Returns
+ * one entry per surface that has at least one match, each capped at
+ * PREVIEW_LIMIT items plus a total count for "See all N". A term that also
+ * matches a machine_categories name additionally pulls in rows tagged under
+ * that category (and its sub-categories) on every surface that has machine
+ * categories — all but Business Services and Investors.
  */
 export async function getUniversalSearchResults(rawTerm, { excludeProfileId } = {}) {
   const term = sanitizeTerm(rawTerm)
@@ -224,6 +247,7 @@ export async function getUniversalSearchResults(rawTerm, { excludeProfileId } = 
 
   const results = await Promise.all([
     ...DIRECT_CATEGORY_SURFACES.map(s => runSurface(s, term, categoryIds, excludeProfileId)),
+    ...JOIN_CATEGORY_SURFACES.map(s => runSurface(s, term, categoryIds, excludeProfileId)),
     ...TEXT_ONLY_SURFACES.map(s => runSurface(s, term, undefined, excludeProfileId))
   ])
 

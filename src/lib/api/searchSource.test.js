@@ -87,4 +87,15 @@ describe('runSearch', () => {
     expect(plain.__calls).toContainEqual(['or',
       'and(or(title.ilike.%cnc%,description.ilike.%cnc%),or(title.ilike.%lathe%,description.ilike.%lathe%)),machine_category_id.in.(c1,c2)'])
   })
+
+  it('drops the category match in the fallback for join-table providers (no direct column to filter)', async () => {
+    supabase.rpc.mockReturnValue(createQueryBuilder(MISSING))
+    const plain = createQueryBuilder(OK)
+    supabase.from.mockReturnValue(plain)
+
+    await runSearch({ table: 'service_capabilities', select: 'profile_id', search: 'cnc', categoryIds: ['c1'] }, finish)
+
+    expect(plain.__calls).toContainEqual(['or', 'title.ilike.%cnc%,description.ilike.%cnc%'])
+    expect(plain.__calls.some(([, arg]) => typeof arg === 'string' && arg.includes('machine_category_id'))).toBe(false)
+  })
 })

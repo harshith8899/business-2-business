@@ -5,6 +5,10 @@ import { searchTokens } from './searchUtil'
 // the plain fallback below; the database functions define their own.
 const TEXT_COLUMNS = { job_seeker_profiles: ['headline', 'about'] }
 const DEFAULT_TEXT_COLUMNS = ['title', 'description']
+// Tables with a machine_category_id column. In the plain fallback a
+// category match can only be OR-ed in for these; join-table providers fall
+// back to text matching alone.
+const DIRECT_CATEGORY_TABLES = new Set(['marketplace_listings', 'service_requirements', 'jobwork_requirements', 'job_posts', 'packers_movers_requirements'])
 
 // PostgREST's "function not found in the schema cache" error.
 const MISSING_FUNCTION = 'PGRST202'
@@ -45,12 +49,12 @@ function applyPlainSearch(query, columns, tokens, categoryIds) {
  * deployed before the migration), it quietly reruns as the plain
  * word-by-word search, newest first, instead of failing every search.
  * TEMPORARY: once 041 is applied and verified on staging and production,
- * remove the fallback (applyPlainSearch, TEXT_COLUMNS and the
- * MISSING_FUNCTION branch) so a broken search function fails visibly
+ * remove the fallback (applyPlainSearch, TEXT_COLUMNS,
+ * DIRECT_CATEGORY_TABLES and the MISSING_FUNCTION branch) so a broken search function fails visibly
  * instead of silently degrading.
  *
- * `categoryIds` (five tables only, see the migration) also matches rows in
- * those categories; `count` is passed through for "See all N" totals.
+ * `categoryIds` (tables with machine categories, see the migration) also
+ * matches rows in those categories; `count` is passed through for "See all N" totals.
  */
 export async function runSearch({ table, select, search, count, categoryIds }, finish) {
   const tokens = search ? searchTokens(search) : []
@@ -71,7 +75,7 @@ export async function runSearch({ table, select, search, count, categoryIds }, f
 
   let query = supabase.from(table).select(select, countOption)
   if (tokens.length > 0) {
-    query = applyPlainSearch(query, TEXT_COLUMNS[table] || DEFAULT_TEXT_COLUMNS, tokens, categoryIds)
+    query = applyPlainSearch(query, TEXT_COLUMNS[table] || DEFAULT_TEXT_COLUMNS, tokens, DIRECT_CATEGORY_TABLES.has(table) ? categoryIds : undefined)
   }
   return finish(query, false)
 }

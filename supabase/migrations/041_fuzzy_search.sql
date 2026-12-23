@@ -23,10 +23,13 @@
 --       returns that table's own rows (active ones only), best match
 --       first, so the app keeps its existing select/embeds/filters and
 --       just starts the query from the function instead of the table.
---       The five tables with machine_category_id also take
+--       Every table tagged with machine categories also takes
 --       p_category_ids: rows in those categories match too, ranked like an
 --       exact title match (used by global search when the term names a
---       category).
+--       category). That is the five tables with a machine_category_id
+--       column, and the four provider tables whose categories live in a
+--       join table (service, job work, packers & movers, job seekers).
+--       Business Services and Investors have no machine categories.
 --     * The app splits and normalises the search into words
 --       (src/lib/api/searchUtil.js searchTokens) and passes them as
 --       p_tokens.
@@ -290,7 +293,7 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.search_funding_requirements(TEXT[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.search_funding_requirements(TEXT[]) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.search_service_capabilities(p_tokens TEXT[])
+CREATE OR REPLACE FUNCTION public.search_service_capabilities(p_tokens TEXT[], p_category_ids UUID[] DEFAULT NULL)
 RETURNS SETOF public.service_capabilities
 LANGUAGE plpgsql
 STABLE
@@ -302,7 +305,15 @@ BEGIN
     SELECT t.*
     FROM public.service_capabilities t
     CROSS JOIN LATERAL (
-        SELECT public.search_score(p_tokens, t.title, t.description) AS score
+        SELECT GREATEST(
+               public.search_score(p_tokens, t.title, t.description),
+               CASE WHEN EXISTS (
+                        SELECT 1 FROM public.service_capability_categories c
+                        WHERE c.profile_id = t.profile_id
+                          AND c.machine_category_id = ANY (p_category_ids)
+                    )
+                    THEN cardinality(p_tokens)::REAL END
+           ) AS score
     ) s
     WHERE t.is_active
       AND s.score IS NOT NULL
@@ -310,10 +321,10 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.search_service_capabilities(TEXT[]) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.search_service_capabilities(TEXT[]) TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.search_service_capabilities(TEXT[], UUID[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.search_service_capabilities(TEXT[], UUID[]) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.search_jobwork_capabilities(p_tokens TEXT[])
+CREATE OR REPLACE FUNCTION public.search_jobwork_capabilities(p_tokens TEXT[], p_category_ids UUID[] DEFAULT NULL)
 RETURNS SETOF public.jobwork_capabilities
 LANGUAGE plpgsql
 STABLE
@@ -325,7 +336,15 @@ BEGIN
     SELECT t.*
     FROM public.jobwork_capabilities t
     CROSS JOIN LATERAL (
-        SELECT public.search_score(p_tokens, t.title, t.description) AS score
+        SELECT GREATEST(
+               public.search_score(p_tokens, t.title, t.description),
+               CASE WHEN EXISTS (
+                        SELECT 1 FROM public.jobwork_capability_categories c
+                        WHERE c.profile_id = t.profile_id
+                          AND c.machine_category_id = ANY (p_category_ids)
+                    )
+                    THEN cardinality(p_tokens)::REAL END
+           ) AS score
     ) s
     WHERE t.is_active
       AND s.score IS NOT NULL
@@ -333,10 +352,10 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.search_jobwork_capabilities(TEXT[]) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.search_jobwork_capabilities(TEXT[]) TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.search_jobwork_capabilities(TEXT[], UUID[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.search_jobwork_capabilities(TEXT[], UUID[]) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.search_packers_movers_capabilities(p_tokens TEXT[])
+CREATE OR REPLACE FUNCTION public.search_packers_movers_capabilities(p_tokens TEXT[], p_category_ids UUID[] DEFAULT NULL)
 RETURNS SETOF public.packers_movers_capabilities
 LANGUAGE plpgsql
 STABLE
@@ -348,7 +367,15 @@ BEGIN
     SELECT t.*
     FROM public.packers_movers_capabilities t
     CROSS JOIN LATERAL (
-        SELECT public.search_score(p_tokens, t.title, t.description) AS score
+        SELECT GREATEST(
+               public.search_score(p_tokens, t.title, t.description),
+               CASE WHEN EXISTS (
+                        SELECT 1 FROM public.packers_movers_capability_categories c
+                        WHERE c.profile_id = t.profile_id
+                          AND c.machine_category_id = ANY (p_category_ids)
+                    )
+                    THEN cardinality(p_tokens)::REAL END
+           ) AS score
     ) s
     WHERE t.is_active
       AND s.score IS NOT NULL
@@ -356,10 +383,10 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.search_packers_movers_capabilities(TEXT[]) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.search_packers_movers_capabilities(TEXT[]) TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.search_packers_movers_capabilities(TEXT[], UUID[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.search_packers_movers_capabilities(TEXT[], UUID[]) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.search_job_seeker_profiles(p_tokens TEXT[])
+CREATE OR REPLACE FUNCTION public.search_job_seeker_profiles(p_tokens TEXT[], p_category_ids UUID[] DEFAULT NULL)
 RETURNS SETOF public.job_seeker_profiles
 LANGUAGE plpgsql
 STABLE
@@ -371,7 +398,15 @@ BEGIN
     SELECT t.*
     FROM public.job_seeker_profiles t
     CROSS JOIN LATERAL (
-        SELECT public.search_score(p_tokens, t.headline, t.about) AS score
+        SELECT GREATEST(
+               public.search_score(p_tokens, t.headline, t.about),
+               CASE WHEN EXISTS (
+                        SELECT 1 FROM public.job_seeker_categories c
+                        WHERE c.profile_id = t.profile_id
+                          AND c.machine_category_id = ANY (p_category_ids)
+                    )
+                    THEN cardinality(p_tokens)::REAL END
+           ) AS score
     ) s
     WHERE t.is_active
       AND s.score IS NOT NULL
@@ -379,8 +414,8 @@ BEGIN
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.search_job_seeker_profiles(TEXT[]) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.search_job_seeker_profiles(TEXT[]) TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.search_job_seeker_profiles(TEXT[], UUID[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.search_job_seeker_profiles(TEXT[], UUID[]) TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.search_business_service_capabilities(p_tokens TEXT[])
 RETURNS SETOF public.business_service_capabilities
