@@ -86,6 +86,7 @@ auth.users (Supabase Auth)
 
 - **`pgcrypto`** — provides `gen_random_uuid()` used for all primary keys.
 - **`public.update_updated_at_column()`** — trigger function that sets `updated_at = NOW()` on `UPDATE`. Attached via a `BEFORE UPDATE` trigger to every table that has an `updated_at` column.
+- **`pg_trgm`** (in the `extensions` schema, added by `041_fuzzy_search.sql`) — trigram `word_similarity()`, used by the search functions below.
 
 ## Enum types (`002_enums.sql`)
 
@@ -415,6 +416,19 @@ All are `SECURITY DEFINER`, read-only, and call `assert_admin()` first, which ra
 | `admin_user_last_seen()` | Internal helper: latest of `last_sign_in_at` and the user's most recent session refresh. Not executable by any client role. | the RPCs above |
 
 "Active users" is an approximation: Supabase keeps only each user's latest sign-in and session refresh, so these functions can say who was active in the last N days but cannot reconstruct historical daily-active counts. Moderation writes (deactivate listing, suspend user, remove boost) go through the admin `UPDATE` policies from `021_admin_role.sql`, not these RPCs.
+
+### Search functions (`041_fuzzy_search.sql`)
+
+Typo-tolerant, ranked text search behind every browse page's search and the global search. The app splits the search into words (`searchTokens` in `src/lib/api/searchUtil.js`) and starts the list query from the table's function instead of the table (`fromWithSearch` in `src/lib/api/searchSource.js`), keeping its usual select, embeds and filters.
+
+| Function | Notes |
+|---|---|
+| `search_<table>(p_tokens TEXT[])` | One per searched table: `marketplace_listings`, `service_requirements`, `jobwork_requirements`, `job_posts`, `packers_movers_requirements`, `business_service_requirements`, `funding_requirements`, `service_capabilities`, `jobwork_capabilities`, `packers_movers_capabilities`, `job_seeker_profiles` (headline/about), `business_service_capabilities`, `investor_capabilities`. Returns `SETOF` that table: active rows (`status = 'ACTIVE'` / `is_active`) where every word matches the title or description, best match first, then newest. `SECURITY INVOKER`, so the table's RLS applies; `EXECUTE` granted to `authenticated` only. |
+| `p_category_ids UUID[]` (optional 2nd arg) | Only on the five tables with `machine_category_id` (the first five above): rows in those categories also match, ranked like an exact title match. Used by global search when the term names a category. |
+| `search_score(p_tokens, p_main, p_extra)` | Rank for a row, or `NULL` when any word scores below 0.6 against both texts. Sum of each word's best score; description matches weighted 0.8. |
+| `search_token_score(p_token, p_text)` | 1 for an exact case-insensitive substring; else `word_similarity()`; 0 for words under 4 letters (they must match exactly). |
+
+`public_browse()` (signed-out search, `040`) uses the same `search_score()` on title and category name since `041`, and ranks by it.
 
 ---
 

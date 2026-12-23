@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { applyTextSearch } from './searchUtil'
+import { fromWithSearch } from './searchSource'
 
 /**
  * Factory for the "capability profile" CRUD shape shared by
@@ -17,13 +17,10 @@ import { applyTextSearch } from './searchUtil'
  *   categoryTable - many-to-many category tags table (e.g. 'service_capability_categories')
  *   fkConstraint  - FK constraint name for the `profiles!...` embed in the detail query
  *   fields        - SELECT fields block for the main table's own columns
- *   searchFields  - [field1, field2] used to build the `or(...)` search filter
  *   toRow(input)  - maps the save() input object to the upsert row (everything
  *                   except profile_id, which the factory adds itself)
  */
-export function createCapabilityApi({ table, categoryTable, fkConstraint, fields, searchFields, toRow }) {
-  const [searchField1, searchField2] = searchFields
-
+export function createCapabilityApi({ table, categoryTable, fkConstraint, fields, toRow }) {
   /**
    * Active rows, optionally filtered by category. Category filtering is a
    * many-to-many inner join against categoryTable (a profile can cover
@@ -33,14 +30,14 @@ export function createCapabilityApi({ table, categoryTable, fkConstraint, fields
   async function getMany({ categoryIds, search, city, excludeProfileId, limit = 50, offset = 0 } = {}) {
     const hasCategoryFilter = categoryIds && categoryIds.length > 0
 
-    let query = supabase
-      .from(table)
-      .select(`
+    // A search starts from search_<table>() and comes back best match
+    // first; otherwise newest first.
+    const { query: base, ranked } = fromWithSearch(table, `
         ${fields},
         ${categoryTable}${hasCategoryFilter ? '!inner' : ''} ( machine_category_id, machine_categories ( id, name ) )
-      `)
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
+      `, search)
+    let query = base.eq('is_active', true)
+    if (!ranked) query = query.order('created_at', { ascending: false })
 
     if (hasCategoryFilter) {
       query = query.in(`${categoryTable}.machine_category_id`, categoryIds)
@@ -52,10 +49,6 @@ export function createCapabilityApi({ table, categoryTable, fkConstraint, fields
 
     if (excludeProfileId) {
       query = query.neq('profile_id', excludeProfileId)
-    }
-
-    if (search) {
-      query = applyTextSearch(query, [searchField1, searchField2], search)
     }
 
     query = query.range(offset, offset + limit - 1)

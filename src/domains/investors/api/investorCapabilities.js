@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase'
-import { applyTextSearch } from '../../../lib/api/searchUtil'
+import { fromWithSearch } from '../../../lib/api/searchSource'
 
 const CAPABILITY_FIELDS = `
   profile_id,
@@ -21,11 +21,11 @@ const CAPABILITY_FIELDS = `
 
 /** Active investors, optionally narrowed to ones covering `sector`. */
 export async function getInvestors({ sector, search, city, excludeProfileId, limit = 50, offset = 0 } = {}) {
-  let query = supabase
-    .from('investor_capabilities')
-    .select(CAPABILITY_FIELDS)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
+  // A search starts from search_investor_capabilities() and comes back best match
+  // first; otherwise newest first.
+  const { query: base, ranked } = fromWithSearch('investor_capabilities', CAPABILITY_FIELDS, search)
+  let query = base.eq('is_active', true)
+  if (!ranked) query = query.order('created_at', { ascending: false })
 
   if (sector) {
     query = query.contains('sectors', [sector])
@@ -37,10 +37,6 @@ export async function getInvestors({ sector, search, city, excludeProfileId, lim
 
   if (excludeProfileId) {
     query = query.neq('profile_id', excludeProfileId)
-  }
-
-  if (search) {
-    query = applyTextSearch(query, ['title', 'description'], search)
   }
 
   query = query.range(offset, offset + limit - 1)

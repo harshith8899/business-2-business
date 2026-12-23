@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import { applyTextSearch } from './searchUtil'
+import { fromWithSearch } from './searchSource'
 
 /**
  * Factory for the "requirement" CRUD shape shared by serviceRequirements.js,
@@ -25,11 +25,11 @@ import { applyTextSearch } from './searchUtil'
  */
 export function createRequirementApi({ table, summarySelect, detailSelect, applyFilters, beforeDelete }) {
   async function getMany({ categoryIds, search, excludeProfileId, limit = 50, offset = 0, ...extraFilters } = {}) {
-    let query = supabase
-      .from(table)
-      .select(summarySelect)
-      .eq('status', 'ACTIVE')
-      .order('created_at', { ascending: false })
+    // A search starts from search_<table>() and comes back best match
+    // first; otherwise newest first.
+    const { query: base, ranked } = fromWithSearch(table, summarySelect, search)
+    let query = base.eq('status', 'ACTIVE')
+    if (!ranked) query = query.order('created_at', { ascending: false })
 
     if (categoryIds && categoryIds.length > 0) {
       query = query.in('machine_category_id', categoryIds)
@@ -41,10 +41,6 @@ export function createRequirementApi({ table, summarySelect, detailSelect, apply
 
     if (excludeProfileId) {
       query = query.neq('profile_id', excludeProfileId)
-    }
-
-    if (search) {
-      query = applyTextSearch(query, ['title', 'description'], search)
     }
 
     query = query.range(offset, offset + limit - 1)

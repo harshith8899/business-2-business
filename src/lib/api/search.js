@@ -1,6 +1,6 @@
-import { supabase } from '../supabase'
 import { getMachineCategories, categoryAndDescendantIds } from './categories'
-import { sanitizeTerm, suggestCategories, searchTokens, tokenFilter, applyTextSearch } from './searchUtil'
+import { sanitizeTerm, suggestCategories, searchTokens } from './searchUtil'
+import { fromWithSearch } from './searchSource'
 
 const PREVIEW_LIMIT = 3
 
@@ -22,15 +22,14 @@ async function matchedCategoryIds(term) {
 }
 
 // Surfaces backed by a direct machine_category_id column on the table
-// itself — a matched category can be OR-ed into the same query as the text
-// match in one round trip.
+// itself — their search_<table>() function also takes matched category ids,
+// so rows in a category the term names come back in the same round trip.
 const DIRECT_CATEGORY_SURFACES = [
   {
     key: 'marketplace-listings',
     table: 'marketplace_listings',
     select: 'id, title, city, state, condition, price, intent, section, deal_type, property_type, machine_categories:machine_category_id ( name )',
     statusFilter: q => q.eq('status', 'ACTIVE').eq('intent', 'SELL'),
-    textColumns: ['title', 'description'],
     group: 'marketplace',
     label: 'Marketplace · Listings',
     path: '/marketplace',
@@ -42,7 +41,6 @@ const DIRECT_CATEGORY_SURFACES = [
     table: 'marketplace_listings',
     select: 'id, title, city, state, condition, price, intent, section, deal_type, property_type, machine_categories:machine_category_id ( name )',
     statusFilter: q => q.eq('status', 'ACTIVE').eq('intent', 'REQUIREMENT'),
-    textColumns: ['title', 'description'],
     group: 'marketplace',
     label: 'Marketplace · Requirements',
     path: '/marketplace/requirements',
@@ -54,7 +52,6 @@ const DIRECT_CATEGORY_SURFACES = [
     table: 'service_requirements',
     select: 'id, title, description, city, state, created_at, machine_categories:machine_category_id ( name )',
     statusFilter: q => q.eq('status', 'ACTIVE'),
-    textColumns: ['title', 'description'],
     group: 'services',
     label: 'Services · Requirements',
     path: '/services/requirements',
@@ -66,7 +63,6 @@ const DIRECT_CATEGORY_SURFACES = [
     table: 'jobwork_requirements',
     select: 'id, title, description, city, state, created_at, machine_categories:machine_category_id ( name )',
     statusFilter: q => q.eq('status', 'ACTIVE'),
-    textColumns: ['title', 'description'],
     group: 'jobwork',
     label: 'Job Work · Requirements',
     path: '/job-work/requirements',
@@ -78,7 +74,6 @@ const DIRECT_CATEGORY_SURFACES = [
     table: 'job_posts',
     select: 'id, title, description, city, state, created_at, machine_categories:machine_category_id ( name )',
     statusFilter: q => q.eq('status', 'ACTIVE'),
-    textColumns: ['title', 'description'],
     group: 'jobs',
     label: 'Jobs · Job Posts',
     path: '/jobs',
@@ -88,11 +83,10 @@ const DIRECT_CATEGORY_SURFACES = [
 ]
 
 // Surfaces where category coverage lives in a many-to-many join table
-// (capability profiles can cover several categories). OR-ing a join-table
-// match into the same query as a text match on the base table doesn't
-// compose cleanly in PostgREST, so these stay text-only for this preview
-// search — the category boost is a nice-to-have, not worth doubling the
-// query count for 7 of 12 surfaces. Full category filtering is still
+// (capability profiles can cover several categories), or that have no
+// category column at all. These stay text-only for this preview search —
+// the category boost is a nice-to-have, not worth doubling the query count
+// for 7 of 12 surfaces. Full category filtering is still
 // available on each surface's own browse page via CategoryFilterSheet.
 // Business Services and Investors have no machine-category join table at
 // all (service_types/sectors are plain TEXT[] columns), so they land here
@@ -103,7 +97,6 @@ const TEXT_ONLY_SURFACES = [
     table: 'service_capabilities',
     select: 'profile_id, title, city, state, service_capability_categories ( machine_categories ( name ) )',
     statusFilter: q => q.eq('is_active', true),
-    textColumns: ['title', 'description'],
     group: 'services',
     label: 'Services · Providers',
     path: '/services',
@@ -115,7 +108,6 @@ const TEXT_ONLY_SURFACES = [
     table: 'jobwork_capabilities',
     select: 'profile_id, title, city, state, jobwork_capability_categories ( machine_categories ( name ) )',
     statusFilter: q => q.eq('is_active', true),
-    textColumns: ['title', 'description'],
     group: 'jobwork',
     label: 'Job Work · Vendors',
     path: '/job-work',
@@ -127,7 +119,6 @@ const TEXT_ONLY_SURFACES = [
     table: 'job_seeker_profiles',
     select: 'profile_id, headline, city, state, experience_years, job_seeker_categories ( machine_categories ( name ) )',
     statusFilter: q => q.eq('is_active', true),
-    textColumns: ['headline', 'about'],
     group: 'jobs',
     label: 'Jobs · Job Seekers',
     path: '/jobs/seekers',
@@ -139,7 +130,6 @@ const TEXT_ONLY_SURFACES = [
     table: 'business_service_capabilities',
     select: 'profile_id, title, description, city, state, service_types',
     statusFilter: q => q.eq('is_active', true),
-    textColumns: ['title', 'description'],
     group: 'businessservices',
     label: 'Business Services · Providers',
     path: '/business-services',
@@ -151,7 +141,6 @@ const TEXT_ONLY_SURFACES = [
     table: 'business_service_requirements',
     select: 'id, title, description, city, state, created_at, service_type',
     statusFilter: q => q.eq('status', 'ACTIVE'),
-    textColumns: ['title', 'description'],
     group: 'businessservices',
     label: 'Business Services · Requirements',
     path: '/business-services/requirements',
@@ -163,7 +152,6 @@ const TEXT_ONLY_SURFACES = [
     table: 'investor_capabilities',
     select: 'profile_id, title, description, city, state, sectors',
     statusFilter: q => q.eq('is_active', true),
-    textColumns: ['title', 'description'],
     group: 'investors',
     label: 'Investors · Profiles',
     path: '/investors',
@@ -175,7 +163,6 @@ const TEXT_ONLY_SURFACES = [
     table: 'funding_requirements',
     select: 'id, title, description, city, state, created_at',
     statusFilter: q => q.eq('status', 'ACTIVE'),
-    textColumns: ['title', 'description'],
     group: 'investors',
     label: 'Investors · Funding Requests',
     path: '/investors/requirements',
@@ -197,36 +184,15 @@ function toGroupResult(surface, data, count) {
   }
 }
 
-async function runDirectCategorySurface(surface, term, categoryIds, excludeProfileId) {
-  let query = supabase.from(surface.table).select(surface.select, { count: 'exact' })
+// Starts from the table's search_<table>() function (see searchSource.js),
+// so rows come back best match first: every search word must match (typo-
+// tolerant), or — for direct-category surfaces — the row is in a category
+// the term named.
+async function runSurface(surface, term, categoryIds, excludeProfileId) {
+  let { query } = fromWithSearch(surface.table, surface.select, term, { count: 'exact', categoryIds })
   query = surface.statusFilter(query)
   if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
-  query = query.order('created_at', { ascending: false }).limit(PREVIEW_LIMIT)
-
-  if (categoryIds.length === 0) {
-    query = applyTextSearch(query, surface.textColumns, term)
-  } else {
-    // Every word matches some text column, OR the row is in a matched
-    // category: or(and(or(<word 1>),or(<word 2>)),machine_category_id.in.(…)).
-    const tokens = searchTokens(term)
-    const textMatch = tokens.length === 1
-      ? tokenFilter(surface.textColumns, tokens[0])
-      : `and(${tokens.map(token => `or(${tokenFilter(surface.textColumns, token)})`).join(',')})`
-    query = query.or(`${textMatch},machine_category_id.in.(${categoryIds.join(',')})`)
-  }
-
-  const { data, error, count } = await query
-  if (error) throw error
-  return toGroupResult(surface, data, count)
-}
-
-async function runTextOnlySurface(surface, term, excludeProfileId) {
-  let query = supabase.from(surface.table).select(surface.select, { count: 'exact' })
-  query = surface.statusFilter(query)
-  if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
-  query = query.order('created_at', { ascending: false }).limit(PREVIEW_LIMIT)
-
-  query = applyTextSearch(query, surface.textColumns, term)
+  query = query.limit(PREVIEW_LIMIT)
 
   const { data, error, count } = await query
   if (error) throw error
@@ -252,8 +218,8 @@ export async function getUniversalSearchResults(rawTerm, { excludeProfileId } = 
   const categoryIds = await matchedCategoryIds(term)
 
   const results = await Promise.all([
-    ...DIRECT_CATEGORY_SURFACES.map(s => runDirectCategorySurface(s, term, categoryIds, excludeProfileId)),
-    ...TEXT_ONLY_SURFACES.map(s => runTextOnlySurface(s, term, excludeProfileId))
+    ...DIRECT_CATEGORY_SURFACES.map(s => runSurface(s, term, categoryIds, excludeProfileId)),
+    ...TEXT_ONLY_SURFACES.map(s => runSurface(s, term, undefined, excludeProfileId))
   ])
 
   return results.filter(r => r.items.length > 0)

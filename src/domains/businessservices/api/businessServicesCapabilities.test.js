@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createQueryBuilder } from '../../../test/mockSupabaseQuery'
 
 vi.mock('../../../lib/supabase', () => ({
-  supabase: { from: vi.fn() }
+  supabase: { from: vi.fn(), rpc: vi.fn() }
 }))
 
 import { supabase } from '../../../lib/supabase'
@@ -52,16 +52,16 @@ describe('getBusinessServiceProviders', () => {
     expect(builder.__calls).toContainEqual(['neq', 'profile_id', 'profile-1'])
   })
 
-  it('sanitizes the search term before building the or-filter', async () => {
+  it('searches through search_business_service_capabilities() with sanitised words and keeps its ranking', async () => {
     const builder = createQueryBuilder({ data: [], error: null })
-    supabase.from.mockReturnValue(builder)
+    supabase.rpc.mockReturnValue(builder)
 
     await getBusinessServiceProviders({ search: 'audit,tax(gst)' })
 
-    // Each word must match on its own (successive or-filters AND together).
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%audit%,description.ilike.%audit%'])
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%tax%,description.ilike.%tax%'])
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%gst%,description.ilike.%gst%'])
+    expect(supabase.from).not.toHaveBeenCalled()
+    expect(supabase.rpc).toHaveBeenCalledWith('search_business_service_capabilities', { p_tokens: ['audit', 'tax', 'gst'] }, undefined)
+    // Best match first comes from the function; a created_at order would undo it.
+    expect(builder.__calls.some(([method]) => method === 'order')).toBe(false)
   })
 
   it('applies the requested page via range()', async () => {

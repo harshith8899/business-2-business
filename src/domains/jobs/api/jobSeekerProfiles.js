@@ -22,7 +22,6 @@ const api = createCapabilityApi({
   categoryTable: 'job_seeker_categories',
   fkConstraint: 'job_seeker_profiles_profile_id_fkey',
   fields: SEEKER_FIELDS,
-  searchFields: ['headline', 'about'],
   toRow: ({ headline, about, experienceYears, resumeUrl, city, state, isActive }) => ({
     headline,
     about,

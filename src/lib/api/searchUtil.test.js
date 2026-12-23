@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sanitizeTerm, suggestCategories, searchTokens, applyTextSearch } from './searchUtil'
-import { createQueryBuilder } from '../../test/mockSupabaseQuery'
+import { sanitizeTerm, suggestCategories, searchTokens } from './searchUtil'
 
 describe('sanitizeTerm', () => {
   it('trims surrounding whitespace', () => {
@@ -72,16 +71,5 @@ describe('searchTokens', () => {
   it('drops one-letter words and duplicates, and caps the count', () => {
     expect(searchTokens('a lathe lathe')).toEqual(['lathe'])
     expect(searchTokens('one two three four five six seven')).toHaveLength(5)
-  })
-})
-
-describe('applyTextSearch', () => {
-  it('adds one or-filter per word so every word has to match', () => {
-    const builder = createQueryBuilder()
-    applyTextSearch(builder, ['title', 'description'], 'cnc lathe')
-    expect(builder.__calls).toEqual([
-      ['or', 'title.ilike.%cnc%,description.ilike.%cnc%'],
-      ['or', 'title.ilike.%lathe%,description.ilike.%lathe%']
-    ])
   })
 })

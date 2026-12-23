@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase'
-import { applyTextSearch } from '../../../lib/api/searchUtil'
+import { fromWithSearch } from '../../../lib/api/searchSource'
 
 const CAPABILITY_FIELDS = `
   profile_id,
@@ -22,11 +22,11 @@ const CAPABILITY_FIELDS = `
 
 /** Active providers, optionally narrowed to ones offering `serviceType`. */
 export async function getBusinessServiceProviders({ serviceType, search, city, excludeProfileId, limit = 50, offset = 0 } = {}) {
-  let query = supabase
-    .from('business_service_capabilities')
-    .select(CAPABILITY_FIELDS)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
+  // A search starts from search_business_service_capabilities() and comes back best match
+  // first; otherwise newest first.
+  const { query: base, ranked } = fromWithSearch('business_service_capabilities', CAPABILITY_FIELDS, search)
+  let query = base.eq('is_active', true)
+  if (!ranked) query = query.order('created_at', { ascending: false })
 
   if (serviceType) {
     query = query.contains('service_types', [serviceType])
@@ -38,10 +38,6 @@ export async function getBusinessServiceProviders({ serviceType, search, city, e
 
   if (excludeProfileId) {
     query = query.neq('profile_id', excludeProfileId)
-  }
-
-  if (search) {
-    query = applyTextSearch(query, ['title', 'description'], search)
   }
 
   query = query.range(offset, offset + limit - 1)

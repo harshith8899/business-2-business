@@ -20,7 +20,6 @@ const api = createCapabilityApi({
   categoryTable: 'service_capability_categories',
   fkConstraint: 'service_capabilities_profile_id_fkey',
   fields: CAPABILITY_FIELDS,
-  searchFields: ['title', 'description'],
   toRow: ({ title, description, city, state, isActive }) => ({
     title,
     description,

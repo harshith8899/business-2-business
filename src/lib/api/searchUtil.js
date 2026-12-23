@@ -61,20 +61,3 @@ export function searchTokens(rawTerm) {
   const meaningful = all.filter(word => !GENERIC_WORDS.has(word))
   return [...new Set((meaningful.length > 0 ? meaningful : all).map(stem))].slice(0, MAX_TOKENS)
 }
-
-// PostgREST or-filter body: `token` appears in any of `columns`.
-export function tokenFilter(columns, token) {
-  return columns.map(column => `${column}.ilike.%${token}%`).join(',')
-}
-
-/**
- * Narrows `query` to rows where every search word appears in at least one
- * of `columns` (successive .or() calls are AND-ed by PostgREST), so
- * "used cnc lathe" finds "CNC Lathe – good condition".
- */
-export function applyTextSearch(query, columns, rawTerm) {
-  for (const token of searchTokens(rawTerm)) {
-    query = query.or(tokenFilter(columns, token))
-  }
-  return query
-}
