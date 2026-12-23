@@ -1,6 +1,17 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('PWA', () => {
+  // This build points at a placeholder Supabase project (see ci.yml), but
+  // signed-out visitors land on the landing page, which loads public
+  // previews from Supabase. Answer those calls with an empty list so these
+  // tests stay about the service worker, and the console-error check below
+  // doesn't trip on the placeholder host not resolving.
+  test.beforeEach(async ({ page }) => {
+    await page.route(/\.supabase\.co\//, route =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+    )
+  })
+
   test('registers a service worker on first load', async ({ page }) => {
     await page.goto('/')
 
