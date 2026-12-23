@@ -103,8 +103,8 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
 
   // The search term rides along in router state (not the URL) so the post
   // form can pre-fill its title with what the user was looking for.
-  const goToPost = () => {
-    navigate(postTarget.to, { state: { prefillTitle: term } })
+  const goToPost = (to) => {
+    navigate(to, { state: { prefillTitle: term } })
     onClose()
   }
 
@@ -161,9 +161,14 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
               </div>
             )}
             <p>{suggestions.length > 0 ? 'Or tell us what you need.' : 'Tell us what you need.'} {postTarget.note}</p>
-            <button type="button" className="btn btn--primary btn--block" onClick={goToPost}>
+            <button type="button" className="btn btn--primary btn--block" onClick={() => goToPost(postTarget.to)}>
               {postTarget.label}
             </button>
+            {postTarget.secondary && (
+              <button type="button" className="btn btn--ghost btn--block" onClick={() => goToPost(postTarget.secondary.to)}>
+                {postTarget.secondary.label}
+              </button>
+            )}
           </div>
         )}
 

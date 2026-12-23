@@ -44,7 +44,13 @@ const POST_TARGETS = [
   ['/services', { to: '/services/requirements/new', label: 'Post a requirement', note: 'Service providers will reach out to you.' }],
   ['/job-work', { to: '/job-work/requirements/new', label: 'Post a requirement', note: 'Job work vendors will reach out to you.' }],
   ['/jobs', { to: '/jobs/new', label: 'Post a job', note: 'Job seekers will reach out to you.' }],
-  ['/packers-movers', { to: '/packers-movers/requirements/machine-lifting/new', label: 'Post a requirement', note: 'Movers will reach out to you.' }],
+  // Two kinds of moving job, two forms: offer both.
+  ['/packers-movers', {
+    to: '/packers-movers/requirements/machine-lifting/new',
+    label: 'Post machine lifting',
+    secondary: { to: '/packers-movers/requirements/shop-lifting/new', label: 'Post shop lifting' },
+    note: 'Movers will reach out to you.'
+  }],
   ['/business-services', { to: '/business-services/requirements/new', label: 'Post a requirement', note: 'Providers will reach out to you.' }],
   ['/investors', { to: '/investors/requirements/new', label: 'Post your project', note: 'Investors will reach out to you.' }]
 ]

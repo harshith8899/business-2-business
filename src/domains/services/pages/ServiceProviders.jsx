@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useNavigateToPost } from '../../../lib/usePrefillTitle'
 import { useAuth } from '../../../context/AuthContext'
 import { getServiceProviders } from '../api/serviceCapabilities'
 import BrowseGrid from '../../../components/BrowseGrid'
@@ -7,6 +8,7 @@ import '../../../pages/Browse.css'
 
 function ServiceProviders() {
   const navigate = useNavigate()
+  const goToPost = useNavigateToPost()
   const { user } = useAuth()
 
   return (
@@ -39,7 +41,7 @@ function ServiceProviders() {
       <div className="browse__cta">
         <p className="browse__cta-title">Didn't find the right provider?</p>
         <p className="browse__cta-desc">Post your requirement — providers will reach out to you directly.</p>
-        <button className="btn btn--primary" onClick={() => navigate('/services/requirements/new')}>
+        <button className="btn btn--primary" onClick={() => goToPost('/services/requirements/new')}>
           Post a requirement
         </button>
       </div>

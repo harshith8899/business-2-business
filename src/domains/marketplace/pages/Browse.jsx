@@ -1,10 +1,10 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigateToPost } from '../../../lib/usePrefillTitle'
 import MarketplaceGrid from '../components/MarketplaceGrid'
 import { SECTION_LABELS, SECTION_PATH } from '../../../lib/constants'
 import '../../../pages/Browse.css'
 
 function Browse({ section = 'MACHINERY' }) {
-  const navigate = useNavigate()
+  const goToPost = useNavigateToPost()
   const requirementsNewPath = `/marketplace${SECTION_PATH[section]}/requirements/new`
 
   return (
@@ -17,7 +17,7 @@ function Browse({ section = 'MACHINERY' }) {
           </div>
           <button
             className="browse__quick-post"
-            onClick={() => navigate(requirementsNewPath)}
+            onClick={() => goToPost(requirementsNewPath)}
             aria-label="Post a requirement"
             title="Post a requirement"
           >
@@ -31,7 +31,7 @@ function Browse({ section = 'MACHINERY' }) {
       <div className="browse__cta">
         <p className="browse__cta-title">Didn't find what you're looking for?</p>
         <p className="browse__cta-desc">Post your requirement — sellers will reach out to you directly.</p>
-        <button className="btn btn--primary" onClick={() => navigate(requirementsNewPath)}>
+        <button className="btn btn--primary" onClick={() => goToPost(requirementsNewPath)}>
           Post your requirement
         </button>
       </div>

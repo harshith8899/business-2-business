@@ -23,6 +23,12 @@ describe('postRequirementTarget', () => {
     expect(postRequirementTarget('/investors').to).toBe('/investors/requirements/new')
   })
 
+  it('offers both Packers & Movers forms', () => {
+    const target = postRequirementTarget('/packers-movers/vendors')
+    expect(target.to).toBe('/packers-movers/requirements/machine-lifting/new')
+    expect(target.secondary.to).toBe('/packers-movers/requirements/shop-lifting/new')
+  })
+
   it('does not confuse /job-work with /jobs', () => {
     expect(postRequirementTarget('/job-work/vendors/1').label).toBe('Post a requirement')
     expect(postRequirementTarget('/jobs').label).toBe('Post a job')
