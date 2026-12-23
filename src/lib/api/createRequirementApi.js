@@ -34,7 +34,7 @@ const SIMILAR_LIMIT = 3
 export function createRequirementApi({ table, summarySelect, detailSelect, applyFilters, beforeDelete, similarBy }) {
   async function getMany({ categoryIds, search, excludeProfileId, limit = 50, offset = 0, ...extraFilters } = {}) {
     // A search starts from search_<table>() and comes back best match
-    // first (see runSearch, incl. its plain fallback); otherwise newest first.
+    // first (see runSearch); otherwise newest first.
     const { data, error } = await runSearch({ table, select: summarySelect, search }, (base, ranked) => {
       let query = base.eq('status', 'ACTIVE')
       if (!ranked) query = query.order('created_at', { ascending: false })

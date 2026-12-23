@@ -35,7 +35,7 @@ export function createCapabilityApi({ table, categoryTable, fkConstraint, fields
     const hasCategoryFilter = categoryIds && categoryIds.length > 0
 
     // A search starts from search_<table>() and comes back best match
-    // first (see runSearch, incl. its plain fallback); otherwise newest first.
+    // first (see runSearch); otherwise newest first.
     const select = `
         ${fields},
         ${categoryTable}${hasCategoryFilter ? '!inner' : ''} ( machine_category_id, machine_categories ( id, name ) )
