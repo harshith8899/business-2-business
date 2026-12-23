@@ -122,7 +122,7 @@ function Landing() {
       </div>
 
       <div className="lp-zone lp-zw">
-        <div className="lp-col">
+        <div className="lp-col lp-services">
           <JobWorkSection onAsk={ask} sectionRef={sectionRefs.jobwork} />
 
           <JobsSection onAsk={ask} sectionRef={sectionRefs.jobs} />
@@ -181,7 +181,7 @@ function Landing() {
       </div>
 
       <div className="lp-zone lp-zw">
-        <div className="lp-col">
+        <div className="lp-col lp-why">
           <section className="lp-sect">
             <h2>Why use DID?</h2>
             <div className="lp-vs">

@@ -65,8 +65,8 @@ function WantedCard({ item, onAsk }) {
 
 export function MachinesSection({ onAsk, sectionRef }) {
   const [tab, setTab] = useState('sale')
-  const sale = usePublicItems(PUBLIC_KINDS.SALE, 3)
-  const wanted = usePublicItems(PUBLIC_KINDS.WANTED, 3)
+  const sale = usePublicItems(PUBLIC_KINDS.SALE, 3, 'MACHINERY')
+  const wanted = usePublicItems(PUBLIC_KINDS.WANTED, 3, 'MACHINERY')
 
   return (
     <section className="lp-sect" id="lp-machines" ref={sectionRef}>

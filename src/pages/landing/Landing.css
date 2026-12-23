@@ -721,19 +721,140 @@
 .lp-none h1 { margin: 0; font-size: 20px; font-weight: 800; }
 .lp-none p { margin: 0; font-size: 15px; color: var(--color-steel); }
 
-/* Larger screens: the design's original sizes. */
-@media (min-width: 600px) {
+/* Tablet and desktop. Same breakpoints as the login/register pass (#96):
+   768px tablet, 1100px desktop. Phone styles above stay the base. */
+@media (min-width: 768px) {
+  .lp-col { max-width: 720px; padding-left: 24px; padding-right: 24px; }
+
   .lp h2 { font-size: 28px; }
-  .lp-h1 { font-size: 44px; line-height: 1.05; }
-  .lp-lead { font-size: 17px; }
+  .lp-h1 { font-size: 48px; line-height: 1.05; }
+  .lp-lead { font-size: 17px; max-width: 34em; }
   .btn.lp-cta { height: 58px; font-size: 17px; }
-  .lp-scene { height: 220px; }
-  .lp-tl { height: 156px; }
+  .lp-hero-cta,
+  .lp-dark .lp-textlink { max-width: 400px; }
+  .lp-scene { height: 260px; margin: 16px 0 0; }
+
+  /* Explore: 3 + 2, Movers fills the last two cells */
+  .lp-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lp-tl { height: 150px; }
+  .lp-tl--wide { grid-column: span 2; height: 150px; }
   .lp-tt { font-size: 21px; }
-  .lp-badge { width: 64px; height: 64px; }
-  .lp-pc { width: 262px; }
-  .lp-pc__ph { height: 150px; }
-  .lp-price { font-size: 23px; }
+  .lp-badge { width: 60px; height: 60px; }
+
+  /* Machines for sale: a grid instead of a sideways scroller */
+  .lp-hsc {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    margin: 0;
+    padding: 4px 0 16px;
+  }
+  .lp-pc { width: auto; }
+  .lp-pc__ph { height: 140px; }
+  .lp-price { font-size: 21px; }
+
+  /* "See all" / "Try a search": centred, not full width (beats .btn--block) */
+  .btn.lp-more {
+    display: flex;
+    width: fit-content;
+    min-width: 260px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Sell promo: text left, button right */
+  .lp-sell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'title button' 'text button';
+    column-gap: 24px;
+    align-items: center;
+    padding: 28px 32px;
+  }
+  .lp-sell h2 { grid-area: title; }
+  .lp-sell p { grid-area: text; margin-bottom: 0; }
+  .lp-sell .btn { grid-area: button; width: auto; padding: 0 32px; }
+
+  .lp-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lp-how li { flex-direction: column; align-items: flex-start; }
+
+  .lp-vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .lp-stickb__inner { max-width: 420px; }
+
+  /* Public search: wider column, results in two columns */
+  .lp-search { max-width: 720px; }
+  .lp-search__body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    align-items: start;
+  }
+  .lp-search__body > :not(.lp-res) { grid-column: 1 / -1; }
+  .lp-none { max-width: 420px; justify-self: center; }
+}
+
+@media (min-width: 1100px) {
+  .lp-col { max-width: 1120px; padding-left: 32px; padding-right: 32px; }
+
+  /* Hero: copy left, illustration right */
+  .lp-dark .lp-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'hd   hd'
+      'h1   art'
+      'lead art'
+      'cta  art'
+      'link art';
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 48px;
+  }
+  .lp-hd { grid-area: hd; }
+  .lp-h1 { grid-area: h1; font-size: 60px; margin-top: 48px; }
+  .lp-lead { grid-area: lead; font-size: 19px; }
+  .lp-hero-cta { grid-area: cta; margin-top: 28px; }
+  .lp-dark .lp-textlink { grid-area: link; justify-content: flex-start; align-self: start; width: auto; }
+  .lp-scene { grid-area: art; align-self: end; height: 340px; margin: 32px 0 0; }
+  .lp-dark { padding-bottom: 56px; }
+
+  .lp h2 { font-size: 32px; }
+  .lp-sect { padding-top: 48px; }
+  .lp-zone { padding-bottom: 80px; }
+
+  /* Explore: all five tiles in one row */
+  .lp-bento { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lp-tl,
+  .lp-tl--wide {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: stretch;
+    height: 168px;
+  }
+  .lp-tl--wide .lp-badge { align-self: flex-end; }
+
+  .lp-pc__ph { height: 160px; }
+  /* Previews come in threes: one column on tablet, three on desktop */
+  .lp-sect .lp-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+  /* Services: job work across the top, then Jobs / Repair / Movers side by side */
+  .lp-services {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 28px;
+    align-items: start;
+  }
+  .lp-services > :first-child { grid-column: 1 / -1; }
+
+  /* Why DID and common questions side by side */
+  .lp-why {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .lp-pop { max-width: 440px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
