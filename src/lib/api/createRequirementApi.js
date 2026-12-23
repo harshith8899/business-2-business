@@ -1,5 +1,9 @@
 import { supabase } from '../supabase'
 import { runSearch } from './searchSource'
+import { getMachineCategories, categoryFamilyIds } from './categories'
+import { fetchSimilar } from './similar'
+
+const SIMILAR_LIMIT = 3
 
 /**
  * Factory for the "requirement" CRUD shape shared by serviceRequirements.js,
@@ -22,8 +26,12 @@ import { runSearch } from './searchSource'
  *                   city/minPrice/maxPrice). Must return the (possibly chained) query.
  *   beforeDelete(id, extra) - optional hook run before the delete query
  *                   (listings.js uses this to remove Storage files first)
+ *   similarBy(item) - optional: a filter narrowing a query to items like
+ *                   `item`, for tables without machine_category_id
+ *                   (business_service_requirements: same service_type).
+ *                   Default: the same machine-category family.
  */
-export function createRequirementApi({ table, summarySelect, detailSelect, applyFilters, beforeDelete }) {
+export function createRequirementApi({ table, summarySelect, detailSelect, applyFilters, beforeDelete, similarBy }) {
   async function getMany({ categoryIds, search, excludeProfileId, limit = 50, offset = 0, ...extraFilters } = {}) {
     // A search starts from search_<table>() and comes back best match
     // first (see runSearch, incl. its plain fallback); otherwise newest first.
@@ -115,5 +123,32 @@ export function createRequirementApi({ table, summarySelect, detailSelect, apply
     return true
   }
 
-  return { getMany, getOne, getMine, create, update, remove }
+  /**
+   * Other active items like `item` for its detail page's "Similar …"
+   * section: the same category family (or `similarBy`) first, then the
+   * newest others. Never the item itself or the viewer's own posts.
+   */
+  async function getSimilar(item, { excludeProfileId, limit = SIMILAR_LIMIT } = {}) {
+    const others = () => {
+      let query = supabase
+        .from(table)
+        .select(summarySelect)
+        .eq('status', 'ACTIVE')
+        .neq('id', item.id)
+        .order('created_at', { ascending: false })
+        .limit(limit)
+      if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
+      return query
+    }
+
+    let narrow = similarBy ? similarBy(item) : null
+    if (!narrow && item.machine_category_id) {
+      const familyIds = categoryFamilyIds(item.machine_category_id, await getMachineCategories())
+      narrow = query => query.in('machine_category_id', familyIds)
+    }
+
+    return fetchSimilar({ narrowed: narrow && (() => narrow(others())), fallback: others, limit })
+  }
+
+  return { getMany, getOne, getMine, create, update, remove, getSimilar }
 }

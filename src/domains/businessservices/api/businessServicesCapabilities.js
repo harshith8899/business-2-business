@@ -1,5 +1,6 @@
 import { supabase } from '../../../lib/supabase'
 import { runSearch } from '../../../lib/api/searchSource'
+import { fetchSimilar } from '../../../lib/api/similar'
 
 const CAPABILITY_FIELDS = `
   profile_id,
@@ -105,4 +106,31 @@ export async function deleteBusinessServiceCapability(profileId) {
   if (error) throw error
 
   return true
+}
+
+/**
+ * Other active providers like `item` for its detail page: sharing at least one
+ * of its service_types first, then the newest others. Never the profile itself or
+ * the viewer's own.
+ */
+export async function getSimilarBusinessServiceProviders(item, { excludeProfileId, limit = 3 } = {}) {
+  const others = () => {
+    let query = supabase
+      .from('business_service_capabilities')
+      .select(CAPABILITY_FIELDS)
+      .eq('is_active', true)
+      .neq('profile_id', item.profile_id)
+      .order('created_at', { ascending: false })
+      .limit(limit)
+    if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
+    return query
+  }
+
+  const own = item.service_types || []
+  return fetchSimilar({
+    narrowed: own.length > 0 ? () => others().overlaps('service_types', own) : null,
+    fallback: others,
+    limit,
+    getKey: row => row.profile_id
+  })
 }

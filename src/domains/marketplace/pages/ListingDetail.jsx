@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { getListing, deleteListing } from '../api/listings'
@@ -13,7 +13,8 @@ import SimilarListings from '../components/SimilarListings'
 import ListingDetailSkeleton from './ListingDetailSkeleton'
 import './ListingDetail.css'
 
-function ListingDetailContent({ id }) {
+function ListingDetail() {
+  const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuth()
@@ -248,21 +249,6 @@ function ListingDetailContent({ id }) {
       {!isOwner && <SimilarListings listing={listing} excludeProfileId={user?.id} />}
     </div>
   )
-}
-
-// Keyed by id so moving to another listing (e.g. from Similar listings)
-// starts from fresh state — no carried-over "enquiry sent", notice or open
-// composer — and scrolls back to the top instead of staying at the foot of
-// the page where the similar listing was tapped.
-function ListingDetail() {
-  const { id } = useParams()
-  const firstId = useRef(id)
-
-  useEffect(() => {
-    if (id !== firstId.current) window.scrollTo(0, 0)
-  }, [id])
-
-  return <ListingDetailContent key={id} id={id} />
 }
 
 export default ListingDetail

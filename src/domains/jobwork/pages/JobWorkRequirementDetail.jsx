@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-import { getJobWorkRequirement, deleteJobWorkRequirement } from '../api/jobworkRequirements'
+import { getJobWorkRequirement, deleteJobWorkRequirement, getSimilarJobWorkRequirements } from '../api/jobworkRequirements'
 import { createEnquiry } from '../../../lib/api/enquiries'
 import { formatLocation, getInitials } from '../../../lib/format'
 import EnquiryComposer from '../../../components/EnquiryComposer'
+import SimilarItems from '../../../components/SimilarItems'
+import RequirementCard from '../../../components/RequirementCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
 
@@ -121,6 +123,17 @@ function JobWorkRequirementDetail() {
             <p className="entity-detail__contact-meta">{formatLocation(requirement.profiles || {})}</p>
           </div>
         </div>
+
+        {!isOwner && (
+          <SimilarItems
+            title="Similar requirements"
+            item={requirement}
+            getSimilar={getSimilarJobWorkRequirements}
+            excludeProfileId={user?.id}
+            renderItem={row => <RequirementCard item={row} />}
+            getItemPath={row => `/job-work/requirements/${row.id}`}
+          />
+        )}
       </div>
 
       <div className="sticky-bar">

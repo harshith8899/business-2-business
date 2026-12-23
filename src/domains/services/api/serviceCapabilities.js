@@ -31,6 +31,7 @@ const api = createCapabilityApi({
 
 export const getServiceProviders = api.getMany
 export const getServiceProvider = api.getOne
+export const getSimilarServiceProviders = api.getSimilar
 export const getMyServiceCapability = api.getMine
 export const saveServiceCapability = api.save
 export const deleteServiceCapability = api.remove

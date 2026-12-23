@@ -1,5 +1,9 @@
 import { supabase } from '../supabase'
 import { runSearch } from './searchSource'
+import { getMachineCategories, categoryFamilyIds } from './categories'
+import { fetchSimilar } from './similar'
+
+const SIMILAR_LIMIT = 3
 
 /**
  * Factory for the "capability profile" CRUD shape shared by
@@ -143,5 +147,38 @@ export function createCapabilityApi({ table, categoryTable, fkConstraint, fields
     return true
   }
 
-  return { getMany, getOne, getMine, save, remove }
+  /**
+   * Other active profiles like `item` (a getOne result) for its detail
+   * page's "Similar …" section: profiles tagged in the same category
+   * families first, then the newest others. Never the profile itself or
+   * the viewer's own.
+   */
+  async function getSimilar(item, { excludeProfileId, limit = SIMILAR_LIMIT } = {}) {
+    const others = (narrowed) => {
+      let query = supabase
+        .from(table)
+        .select(`
+          ${fields},
+          ${categoryTable}${narrowed ? '!inner' : ''} ( machine_category_id, machine_categories ( id, name ) )
+        `)
+        .eq('is_active', true)
+        .neq('profile_id', item.profile_id)
+        .order('created_at', { ascending: false })
+        .limit(limit)
+      if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
+      return query
+    }
+
+    const ownIds = (item[categoryTable] || []).map(c => c.machine_category_id).filter(Boolean)
+    let narrowed = null
+    if (ownIds.length > 0) {
+      const categories = await getMachineCategories()
+      const familyIds = [...new Set(ownIds.flatMap(id => categoryFamilyIds(id, categories)))]
+      narrowed = () => others(true).in(`${categoryTable}.machine_category_id`, familyIds)
+    }
+
+    return fetchSimilar({ narrowed, fallback: () => others(false), limit, getKey: row => row.profile_id })
+  }
+
+  return { getMany, getOne, getMine, save, remove, getSimilar }
 }

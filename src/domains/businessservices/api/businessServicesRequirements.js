@@ -33,11 +33,14 @@ const api = createRequirementApi({
     }
 
     return query
-  }
+  },
+  // No machine category here: "similar" means the same service type.
+  similarBy: item => (item.service_type ? query => query.eq('service_type', item.service_type) : null)
 })
 
 export const getBusinessServiceRequirements = api.getMany
 export const getBusinessServiceRequirement = api.getOne
+export const getSimilarBusinessServiceRequirements = api.getSimilar
 export const getMyBusinessServiceRequirements = api.getMine
 export const createBusinessServiceRequirement = api.create
 export const updateBusinessServiceRequirement = api.update

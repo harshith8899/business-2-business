@@ -31,6 +31,7 @@ const api = createCapabilityApi({
 
 export const getJobWorkVendors = api.getMany
 export const getJobWorkVendor = api.getOne
+export const getSimilarJobWorkVendors = api.getSimilar
 export const getMyJobWorkCapability = api.getMine
 export const saveJobWorkCapability = api.save
 export const deleteJobWorkCapability = api.remove

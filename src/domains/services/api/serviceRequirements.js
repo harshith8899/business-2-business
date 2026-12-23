@@ -32,6 +32,7 @@ const api = createRequirementApi({
 
 export const getServiceRequirements = api.getMany
 export const getServiceRequirement = api.getOne
+export const getSimilarServiceRequirements = api.getSimilar
 export const getMyServiceRequirements = api.getMine
 export const createServiceRequirement = api.create
 export const updateServiceRequirement = api.update

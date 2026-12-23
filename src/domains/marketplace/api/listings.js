@@ -1,6 +1,7 @@
 import { supabase } from '../../../lib/supabase'
 import { createRequirementApi } from '../../../lib/api/createRequirementApi'
-import { getMachineCategories, categoryAndDescendantIds } from '../../../lib/api/categories'
+import { getMachineCategories, categoryFamilyIds } from '../../../lib/api/categories'
+import { fetchSimilar } from '../../../lib/api/similar'
 import { deleteListingImageFiles } from './listingImages'
 
 export const LISTING_SUMMARY_SELECT = `
@@ -124,18 +125,12 @@ function sameSectionQuery(listing, { excludeProfileId, limit }) {
 }
 
 // What makes a listing "similar" within its section: the same category
-// family (its top-level category and every sub-category under it) for
-// machinery/tools, the same property type for property, the same material
-// for scrap. Returns a filter to apply to a query, or null when there is
-// nothing to narrow by. (It returns a function, not the narrowed query: a
-// Supabase query is thenable, so returning one from an async function would
-// run it here.)
+// family for machinery/tools, the same property type for property, the
+// same material for scrap. Returns a filter to apply to a query, or null
+// when there is nothing to narrow by.
 async function similarityFilter(listing) {
   if (listing.machine_category_id) {
-    const categories = await getMachineCategories()
-    const own = categories.find(c => c.id === listing.machine_category_id)
-    const familyRoot = own?.parent_id || listing.machine_category_id
-    const familyIds = categoryAndDescendantIds(familyRoot, categories)
+    const familyIds = categoryFamilyIds(listing.machine_category_id, await getMachineCategories())
     return query => query.in('machine_category_id', familyIds)
   }
   if (listing.section === 'PROPERTY' && listing.property_type) return query => query.eq('property_type', listing.property_type)
@@ -144,32 +139,21 @@ async function similarityFilter(listing) {
 }
 
 /**
- * Listings to show under "Similar listings" on a listing's detail page.
- * Closest matches first: the same sub-category, then the rest of its
- * category family; topped up from the same section when the family is thin
- * so the strip isn't empty on a young marketplace.
+ * Listings to show under "Similar listings" on a listing's detail page:
+ * the same sub-category first, then the rest of its category family, then
+ * the newest others in the same section (see fetchSimilar).
  */
 export async function getSimilarListings(listing, { excludeProfileId, limit = SIMILAR_LIMIT } = {}) {
-  let results = []
-
   const narrow = await similarityFilter(listing)
-  if (narrow) {
-    const { data, error } = await narrow(sameSectionQuery(listing, { excludeProfileId, limit }))
-    if (error) throw error
-    // Stable sort: exact sub-category matches ahead of the wider family.
-    results = [...data].sort((a, b) =>
-      (a.machine_category_id === listing.machine_category_id ? 0 : 1) -
-      (b.machine_category_id === listing.machine_category_id ? 0 : 1))
-  }
+  const sameSection = () => sameSectionQuery(listing, { excludeProfileId, limit })
+  const isExact = item => (item.machine_category_id === listing.machine_category_id ? 0 : 1)
 
-  if (results.length < limit) {
-    const { data, error } = await sameSectionQuery(listing, { excludeProfileId, limit })
-    if (error) throw error
-    const seen = new Set(results.map(item => item.id))
-    results = [...results, ...data.filter(item => !seen.has(item.id))].slice(0, limit)
-  }
-
-  return results
+  return fetchSimilar({
+    narrowed: narrow && (() => narrow(sameSection())),
+    fallback: sameSection,
+    limit,
+    rank: (a, b) => isExact(a) - isExact(b)
+  })
 }
 
 /**
