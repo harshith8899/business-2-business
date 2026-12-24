@@ -2,7 +2,7 @@
  * Sentry error tracking and light performance tracing (#113).
  *
  * Off unless VITE_SENTRY_DSN is set at build time, so local and CI builds
- * without a DSN send nothing. Imported first in main.jsx so it initialises
+ * without a DSN send nothing, and always off in unit tests. Imported first in main.jsx so it initialises
  * before the rest of the app loads.
  *
  * Privacy (DPDP Act): no default PII (no IP address, cookies or request
@@ -15,7 +15,8 @@ import * as Sentry from '@sentry/react'
 
 const dsn = import.meta.env.VITE_SENTRY_DSN
 
-export const errorTrackingEnabled = Boolean(dsn)
+// Never in unit tests: Vitest loads .env.local, and tests throw on purpose.
+export const errorTrackingEnabled = Boolean(dsn) && import.meta.env.MODE !== 'test'
 
 // URL parameters that can carry credentials: Supabase's PKCE `code`, the
 // tokens in password-reset/magic links, and the realtime socket's `apikey`.
