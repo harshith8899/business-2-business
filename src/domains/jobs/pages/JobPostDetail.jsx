@@ -9,6 +9,7 @@ import SimilarItems from '../../../components/SimilarItems'
 import RequirementCard from '../../../components/RequirementCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
+import { writeErrorMessage } from '../../../lib/writeError'
 
 function JobPostDetail() {
   const { id } = useParams()
@@ -57,7 +58,7 @@ function JobPostDetail() {
       setEnquirySent(true)
     } catch (err) {
       console.error('Error sending enquiry:', err)
-      setEnquiryError('Failed to send enquiry. Please try again.')
+      setEnquiryError(writeErrorMessage(err, 'Failed to send enquiry. Please try again.'))
     } finally {
       setSendingEnquiry(false)
     }

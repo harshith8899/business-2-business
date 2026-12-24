@@ -12,6 +12,7 @@ import FavoriteButton from '../components/FavoriteButton'
 import SimilarListings from '../components/SimilarListings'
 import ListingDetailSkeleton from './ListingDetailSkeleton'
 import './ListingDetail.css'
+import { writeErrorMessage } from '../../../lib/writeError'
 
 function ListingDetail() {
   const { id } = useParams()
@@ -62,7 +63,7 @@ function ListingDetail() {
       setEnquirySent(true)
     } catch (err) {
       console.error('Error sending enquiry:', err)
-      setEnquiryError('Failed to send enquiry. Please try again.')
+      setEnquiryError(writeErrorMessage(err, 'Failed to send enquiry. Please try again.'))
     } finally {
       setSendingEnquiry(false)
     }
