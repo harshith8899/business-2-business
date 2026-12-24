@@ -13,6 +13,31 @@
 /manifest.webmanifest
   Cache-Control: no-cache
 
+# Security headers for every response.
+#
+# Content-Security-Policy — keep in step with what the app actually loads:
+#   - Scripts: only the app's own bundle (no inline scripts, no third-party).
+#   - Styles: 'unsafe-inline' because React `style={...}` attributes need it.
+#   - Supabase: the two projects by ref, not *.supabase.co, so injected code
+#     can't send data to an attacker's own Supabase project.
+#     emhkmstsiaawslficmtw = production, tnyleodpvqjzxddbczya = staging/PR
+#     previews (same refs as EXPECTED_SUPABASE_REF in deploy.yml). This one
+#     file ships to both Workers, so both are listed.
+#   - api.postalpincode.in: pincode → city/state lookup (src/lib/pincode.js).
+#   - blob: images: local previews of photos picked in the listing form.
+#   - data: fonts: Vite inlines small font subsets as data: URIs.
+#   - Google sign-in is a full-page redirect through Supabase, so it needs no
+#     entry here.
+# No upgrade-insecure-requests: every origin above is https already and HSTS
+# covers the site itself, while on http://localhost (npm run cf:dev) it
+# upgrades the sw.js request to https and the service worker never registers.
+# When adding a new external service (e.g. Sentry, #113), add its origin to
+# connect-src, or its requests are blocked.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://emhkmstsiaawslficmtw.supabase.co https://tnyleodpvqjzxddbczya.supabase.co; font-src 'self' data:; connect-src 'self' https://emhkmstsiaawslficmtw.supabase.co wss://emhkmstsiaawslficmtw.supabase.co https://tnyleodpvqjzxddbczya.supabase.co wss://tnyleodpvqjzxddbczya.supabase.co https://api.postalpincode.in; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
