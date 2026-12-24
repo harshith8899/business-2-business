@@ -9,6 +9,7 @@ import SimilarItems from '../../../components/SimilarItems'
 import ProviderCard from '../../../components/ProviderCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
+import { writeErrorMessage } from '../../../lib/writeError'
 
 function PackersMoversVendorDetail() {
   const { profileId } = useParams()
@@ -55,7 +56,7 @@ function PackersMoversVendorDetail() {
       setEnquirySent(true)
     } catch (err) {
       console.error('Error sending enquiry:', err)
-      setEnquiryError('Failed to send enquiry. Please try again.')
+      setEnquiryError(writeErrorMessage(err, 'Failed to send enquiry. Please try again.'))
     } finally {
       setSendingEnquiry(false)
     }
