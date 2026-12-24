@@ -1,3 +1,5 @@
+// First, so Sentry (when configured) is initialised before anything else runs.
+import './lib/sentry'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'

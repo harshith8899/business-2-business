@@ -1,8 +1,10 @@
+import { captureError } from './sentry'
+
 /**
- * Single place where caught errors are reported. For now it only logs to the
- * console; an error-tracking service (e.g. Sentry) plugs in here later, so
- * call sites don't change.
+ * Single place where caught errors are reported: logged to the console, and
+ * sent to Sentry when it is configured (VITE_SENTRY_DSN, see sentry.js).
  */
 export function reportError(error, context = {}) {
   console.error('[DID] Unhandled error', error, context)
+  captureError(error, context)
 }

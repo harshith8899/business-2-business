@@ -24,6 +24,8 @@ name: Deploy (Cloudflare)
 #                        SUPABASE_ACCESS_TOKEN (a token that can reach that
 #                        environment's project), optional SUPABASE_DB_PASSWORD,
 #                        in GitHub environments "production" and "staging"
+#   Optional (Sentry):   VITE_SENTRY_DSN and SENTRY_AUTH_TOKEN (org token that
+#                        can upload source maps), in both environments
 
 on:
   push:
@@ -138,11 +140,20 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
 
+      # Sentry (#113) is optional: without VITE_SENTRY_DSN the app sends
+      # nothing; without SENTRY_AUTH_TOKEN no source maps are built or uploaded.
+      # The release is the commit actually built (HEAD, also for `sha` releases).
       - name: Build
-        run: npm run build
+        shell: bash
+        run: SENTRY_RELEASE="$(git rev-parse HEAD)" npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_SENTRY_ENVIRONMENT: ${{ github.event_name == 'workflow_dispatch' && 'production' || github.event_name == 'pull_request' && 'preview' || 'staging' }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: digitallyindustriesdevelopment
+          SENTRY_PROJECT: did
 
       - name: Setup Supabase CLI
         # PRs only list migrations, and only when the token is available.
