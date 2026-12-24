@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useEnquiryNotifications } from '../context/EnquiryNotificationsContext'
 import { getReceivedEnquiries, getSentEnquiries, setEnquiryRead, getEnquirySubject } from '../lib/api/enquiries'
 import { formatRelativeDate } from '../lib/format'
 import Skeleton from '../components/Skeleton'
@@ -9,7 +10,9 @@ import './Enquiries.css'
 function Enquiries() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
+  const { latest, refresh: refreshUnreadCount } = useEnquiryNotifications()
   const [activeTab, setActiveTab] = useState('received')
   const [enquiries, setEnquiries] = useState([])
   const [loading, setLoading] = useState(true)
@@ -21,14 +24,26 @@ function Enquiries() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab])
 
+  // Opened from the "New enquiry" toast: show the Received tab.
+  useEffect(() => {
+    if (location.state?.openReceived) setActiveTab('received')
+  }, [location.key, location.state])
+
+  // A new enquiry arrived while this page is open: refresh the received list
+  // quietly (no skeleton), so it appears and can be opened.
+  useEffect(() => {
+    if (latest && activeTab === 'received') loadEnquiries({ silent: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latest?.id])
+
   useEffect(() => {
     const match = id ? enquiries.find(e => e.id === id) : null
     selectEnquiry(match || null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, enquiries])
 
-  const loadEnquiries = async () => {
-    setLoading(true)
+  const loadEnquiries = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
     setError('')
     try {
       const data = activeTab === 'received'
@@ -65,6 +80,8 @@ function Enquiries() {
       await setEnquiryRead(enquiry.id, isRead)
       setEnquiries(prev => prev.map(e => e.id === enquiry.id ? { ...e, is_read: isRead } : e))
       setSelected(prev => prev && prev.id === enquiry.id ? { ...prev, is_read: isRead } : prev)
+      // Update the Enquiries tab badge now, without waiting for Realtime.
+      refreshUnreadCount()
     } catch (err) {
       console.error('Error updating enquiry:', err)
     }

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { FavoritesProvider } from './context/FavoritesContext'
+import { EnquiryNotificationsProvider } from './context/EnquiryNotificationsContext'
 import Layout from './components/Layout'
 import RemountOnParams from './components/RemountOnParams'
 import Login from './pages/Login'
@@ -121,110 +122,112 @@ function App() {
   return (
     <AuthProvider>
       <FavoritesProvider>
-        <HashRouter>
-          <InstallButton />
-          <TracedRoutes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/privacy" element={<Privacy />} />
+        <EnquiryNotificationsProvider>
+          <HashRouter>
+            <InstallButton />
+            <TracedRoutes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy" element={<Privacy />} />
 
-            <Route path="/find" element={<GuestRoute><PublicSearch /></GuestRoute>} />
+              <Route path="/find" element={<GuestRoute><PublicSearch /></GuestRoute>} />
 
-            <Route path="/" element={<RootRoute />}>
-              <Route index element={<Home />} />
-            </Route>
+              <Route path="/" element={<RootRoute />}>
+                <Route index element={<Home />} />
+              </Route>
 
-            <Route element={<PrivateRoute><Layout /></PrivateRoute>}>
-              <Route path="/browse" element={<BrowseHub />} />
+              <Route element={<PrivateRoute><Layout /></PrivateRoute>}>
+                <Route path="/browse" element={<BrowseHub />} />
 
-              <Route path="/marketplace" element={<Browse section="MACHINERY" />} />
-              <Route path="/marketplace/tools-accessories" element={<Browse section="TOOLS_ACCESSORIES" />} />
-              <Route path="/marketplace/scrap" element={<Browse section="SCRAP" />} />
-              <Route path="/marketplace/property" element={<Browse section="PROPERTY" />} />
+                <Route path="/marketplace" element={<Browse section="MACHINERY" />} />
+                <Route path="/marketplace/tools-accessories" element={<Browse section="TOOLS_ACCESSORIES" />} />
+                <Route path="/marketplace/scrap" element={<Browse section="SCRAP" />} />
+                <Route path="/marketplace/property" element={<Browse section="PROPERTY" />} />
 
-              <Route path="/marketplace/requirements" element={<BrowseRequirements section="MACHINERY" />} />
-              <Route path="/marketplace/tools-accessories/requirements" element={<BrowseRequirements section="TOOLS_ACCESSORIES" />} />
-              <Route path="/marketplace/scrap/requirements" element={<BrowseRequirements section="SCRAP" />} />
-              <Route path="/marketplace/property/requirements" element={<BrowseRequirements section="PROPERTY" />} />
+                <Route path="/marketplace/requirements" element={<BrowseRequirements section="MACHINERY" />} />
+                <Route path="/marketplace/tools-accessories/requirements" element={<BrowseRequirements section="TOOLS_ACCESSORIES" />} />
+                <Route path="/marketplace/scrap/requirements" element={<BrowseRequirements section="SCRAP" />} />
+                <Route path="/marketplace/property/requirements" element={<BrowseRequirements section="PROPERTY" />} />
 
-              <Route path="/marketplace/requirements/new" element={<PostRequirement section="MACHINERY" />} />
-              <Route path="/marketplace/tools-accessories/requirements/new" element={<PostRequirement section="TOOLS_ACCESSORIES" />} />
-              <Route path="/marketplace/scrap/requirements/new" element={<PostRequirement section="SCRAP" />} />
-              <Route path="/marketplace/property/requirements/new" element={<PostRequirement section="PROPERTY" />} />
+                <Route path="/marketplace/requirements/new" element={<PostRequirement section="MACHINERY" />} />
+                <Route path="/marketplace/tools-accessories/requirements/new" element={<PostRequirement section="TOOLS_ACCESSORIES" />} />
+                <Route path="/marketplace/scrap/requirements/new" element={<PostRequirement section="SCRAP" />} />
+                <Route path="/marketplace/property/requirements/new" element={<PostRequirement section="PROPERTY" />} />
 
-              <Route path="/marketplace/sell/new" element={<Post section="MACHINERY" />} />
-              <Route path="/marketplace/tools-accessories/sell/new" element={<Post section="TOOLS_ACCESSORIES" />} />
-              <Route path="/marketplace/scrap/sell/new" element={<Post section="SCRAP" />} />
-              <Route path="/marketplace/property/sell/new" element={<Post section="PROPERTY" />} />
-              <Route path="/marketplace/sell/done/:id" element={<SellDone />} />
-              <Route path="/marketplace/featured" element={<Featured />} />
+                <Route path="/marketplace/sell/new" element={<Post section="MACHINERY" />} />
+                <Route path="/marketplace/tools-accessories/sell/new" element={<Post section="TOOLS_ACCESSORIES" />} />
+                <Route path="/marketplace/scrap/sell/new" element={<Post section="SCRAP" />} />
+                <Route path="/marketplace/property/sell/new" element={<Post section="PROPERTY" />} />
+                <Route path="/marketplace/sell/done/:id" element={<SellDone />} />
+                <Route path="/marketplace/featured" element={<Featured />} />
 
-              <Route path="/marketplace/categories" element={<Categories />} />
-              <Route path="/marketplace/categories/:categoryId" element={<CategoryDetail />} />
+                <Route path="/marketplace/categories" element={<Categories />} />
+                <Route path="/marketplace/categories/:categoryId" element={<CategoryDetail />} />
 
-              <Route path="/marketplace/post/edit/:id" element={<EditListing />} />
-              <Route path="/marketplace/:id" element={<RemountOnParams><ListingDetail /></RemountOnParams>} />
+                <Route path="/marketplace/post/edit/:id" element={<EditListing />} />
+                <Route path="/marketplace/:id" element={<RemountOnParams><ListingDetail /></RemountOnParams>} />
 
-              <Route path="/services" element={<ServiceProviders />} />
-              <Route path="/services/providers/:profileId" element={<RemountOnParams><ServiceProviderDetail /></RemountOnParams>} />
-              <Route path="/services/provider/setup" element={<ServiceProviderSetup />} />
-              <Route path="/services/requirements" element={<ServiceRequirements />} />
-              <Route path="/services/requirements/new" element={<PostServiceRequirement />} />
-              <Route path="/services/requirements/edit/:id" element={<EditServiceRequirement />} />
-              <Route path="/services/requirements/:id" element={<RemountOnParams><ServiceRequirementDetail /></RemountOnParams>} />
+                <Route path="/services" element={<ServiceProviders />} />
+                <Route path="/services/providers/:profileId" element={<RemountOnParams><ServiceProviderDetail /></RemountOnParams>} />
+                <Route path="/services/provider/setup" element={<ServiceProviderSetup />} />
+                <Route path="/services/requirements" element={<ServiceRequirements />} />
+                <Route path="/services/requirements/new" element={<PostServiceRequirement />} />
+                <Route path="/services/requirements/edit/:id" element={<EditServiceRequirement />} />
+                <Route path="/services/requirements/:id" element={<RemountOnParams><ServiceRequirementDetail /></RemountOnParams>} />
 
-              <Route path="/jobs" element={<Jobs />} />
-              <Route path="/jobs/new" element={<PostJob />} />
-              <Route path="/jobs/edit/:id" element={<EditJobPost />} />
-              <Route path="/jobs/seekers" element={<JobSeekers />} />
-              <Route path="/jobs/seeker/setup" element={<JobSeekerProfileSetup />} />
-              <Route path="/jobs/seekers/:profileId" element={<RemountOnParams><JobSeekerDetail /></RemountOnParams>} />
-              <Route path="/jobs/:id" element={<RemountOnParams><JobPostDetail /></RemountOnParams>} />
+                <Route path="/jobs" element={<Jobs />} />
+                <Route path="/jobs/new" element={<PostJob />} />
+                <Route path="/jobs/edit/:id" element={<EditJobPost />} />
+                <Route path="/jobs/seekers" element={<JobSeekers />} />
+                <Route path="/jobs/seeker/setup" element={<JobSeekerProfileSetup />} />
+                <Route path="/jobs/seekers/:profileId" element={<RemountOnParams><JobSeekerDetail /></RemountOnParams>} />
+                <Route path="/jobs/:id" element={<RemountOnParams><JobPostDetail /></RemountOnParams>} />
 
-              <Route path="/job-work" element={<JobWorkVendors />} />
-              <Route path="/job-work/vendors/:profileId" element={<RemountOnParams><JobWorkVendorDetail /></RemountOnParams>} />
-              <Route path="/job-work/vendor/setup" element={<JobWorkVendorSetup />} />
-              <Route path="/job-work/requirements" element={<JobWorkRequirements />} />
-              <Route path="/job-work/requirements/new" element={<PostJobWorkRequirement />} />
-              <Route path="/job-work/requirements/edit/:id" element={<EditJobWorkRequirement />} />
-              <Route path="/job-work/requirements/:id" element={<RemountOnParams><JobWorkRequirementDetail /></RemountOnParams>} />
+                <Route path="/job-work" element={<JobWorkVendors />} />
+                <Route path="/job-work/vendors/:profileId" element={<RemountOnParams><JobWorkVendorDetail /></RemountOnParams>} />
+                <Route path="/job-work/vendor/setup" element={<JobWorkVendorSetup />} />
+                <Route path="/job-work/requirements" element={<JobWorkRequirements />} />
+                <Route path="/job-work/requirements/new" element={<PostJobWorkRequirement />} />
+                <Route path="/job-work/requirements/edit/:id" element={<EditJobWorkRequirement />} />
+                <Route path="/job-work/requirements/:id" element={<RemountOnParams><JobWorkRequirementDetail /></RemountOnParams>} />
 
-              <Route path="/packers-movers" element={<PackersMoversVendors />} />
-              <Route path="/packers-movers/vendors/:profileId" element={<RemountOnParams><PackersMoversVendorDetail /></RemountOnParams>} />
-              <Route path="/packers-movers/vendor/setup" element={<PackersMoversVendorSetup />} />
-              <Route path="/packers-movers/requirements" element={<PackersMoversRequirements />} />
-              <Route path="/packers-movers/requirements/machine-lifting/new" element={<PostMachineLifting />} />
-              <Route path="/packers-movers/requirements/shop-lifting/new" element={<PostShopLifting />} />
-              <Route path="/packers-movers/requirements/edit/:id" element={<EditPackersMoversRequirement />} />
-              <Route path="/packers-movers/requirements/:id" element={<RemountOnParams><PackersMoversRequirementDetail /></RemountOnParams>} />
+                <Route path="/packers-movers" element={<PackersMoversVendors />} />
+                <Route path="/packers-movers/vendors/:profileId" element={<RemountOnParams><PackersMoversVendorDetail /></RemountOnParams>} />
+                <Route path="/packers-movers/vendor/setup" element={<PackersMoversVendorSetup />} />
+                <Route path="/packers-movers/requirements" element={<PackersMoversRequirements />} />
+                <Route path="/packers-movers/requirements/machine-lifting/new" element={<PostMachineLifting />} />
+                <Route path="/packers-movers/requirements/shop-lifting/new" element={<PostShopLifting />} />
+                <Route path="/packers-movers/requirements/edit/:id" element={<EditPackersMoversRequirement />} />
+                <Route path="/packers-movers/requirements/:id" element={<RemountOnParams><PackersMoversRequirementDetail /></RemountOnParams>} />
 
-              <Route path="/business-services" element={<BusinessProviders />} />
-              <Route path="/business-services/providers/:profileId" element={<RemountOnParams><BusinessProviderDetail /></RemountOnParams>} />
-              <Route path="/business-services/provider/setup" element={<BusinessProviderSetup />} />
-              <Route path="/business-services/requirements" element={<BusinessRequirements />} />
-              <Route path="/business-services/requirements/new" element={<PostBusinessRequirement />} />
-              <Route path="/business-services/requirements/edit/:id" element={<EditBusinessRequirement />} />
-              <Route path="/business-services/requirements/:id" element={<RemountOnParams><BusinessRequirementDetail /></RemountOnParams>} />
+                <Route path="/business-services" element={<BusinessProviders />} />
+                <Route path="/business-services/providers/:profileId" element={<RemountOnParams><BusinessProviderDetail /></RemountOnParams>} />
+                <Route path="/business-services/provider/setup" element={<BusinessProviderSetup />} />
+                <Route path="/business-services/requirements" element={<BusinessRequirements />} />
+                <Route path="/business-services/requirements/new" element={<PostBusinessRequirement />} />
+                <Route path="/business-services/requirements/edit/:id" element={<EditBusinessRequirement />} />
+                <Route path="/business-services/requirements/:id" element={<RemountOnParams><BusinessRequirementDetail /></RemountOnParams>} />
 
-              <Route path="/investors" element={<Investors />} />
-              <Route path="/investors/profiles/:profileId" element={<RemountOnParams><InvestorDetail /></RemountOnParams>} />
-              <Route path="/investors/profile/setup" element={<InvestorSetup />} />
-              <Route path="/investors/requirements" element={<FundingRequirements />} />
-              <Route path="/investors/requirements/new" element={<PostFundingRequirement />} />
-              <Route path="/investors/requirements/edit/:id" element={<EditFundingRequirement />} />
-              <Route path="/investors/requirements/:id" element={<RemountOnParams><FundingRequirementDetail /></RemountOnParams>} />
+                <Route path="/investors" element={<Investors />} />
+                <Route path="/investors/profiles/:profileId" element={<RemountOnParams><InvestorDetail /></RemountOnParams>} />
+                <Route path="/investors/profile/setup" element={<InvestorSetup />} />
+                <Route path="/investors/requirements" element={<FundingRequirements />} />
+                <Route path="/investors/requirements/new" element={<PostFundingRequirement />} />
+                <Route path="/investors/requirements/edit/:id" element={<EditFundingRequirement />} />
+                <Route path="/investors/requirements/:id" element={<RemountOnParams><FundingRequirementDetail /></RemountOnParams>} />
 
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/enquiries" element={<Enquiries />} />
-              <Route path="/enquiries/:id" element={<Enquiries />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/help" element={<Help />} />
-              <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
-            </Route>
-          </TracedRoutes>
-        </HashRouter>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/enquiries" element={<Enquiries />} />
+                <Route path="/enquiries/:id" element={<Enquiries />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/help" element={<Help />} />
+                <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
+              </Route>
+            </TracedRoutes>
+          </HashRouter>
+        </EnquiryNotificationsProvider>
       </FavoritesProvider>
     </AuthProvider>
   )

@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { useEnquiryNotifications } from '../context/EnquiryNotificationsContext'
 import './BottomNav.css'
 
 const LEFT_TABS = [
@@ -46,24 +47,33 @@ const RIGHT_TABS = [
   }
 ]
 
-function NavTab({ tab }) {
+function NavTab({ tab, badge = 0 }) {
   return (
     <NavLink
       to={tab.to}
       end={tab.to === '/'}
       className={({ isActive }) => `bottomnav__item${isActive ? ' bottomnav__item--active' : ''}`}
+      aria-label={badge > 0 ? `${tab.label}, ${badge} unread` : undefined}
     >
-      <span className="bottomnav__icon">{tab.icon}</span>
+      <span className="bottomnav__icon">
+        {tab.icon}
+        {badge > 0 && (
+          <span className="bottomnav__badge" aria-hidden="true">{badge > 99 ? '99+' : badge}</span>
+        )}
+      </span>
       <span className="bottomnav__label">{tab.label}</span>
     </NavLink>
   )
 }
 
 function BottomNav() {
+  const { unreadCount } = useEnquiryNotifications()
   return (
     <nav className="bottomnav">
       {LEFT_TABS.map(tab => <NavTab key={tab.to} tab={tab} />)}
-      {RIGHT_TABS.map(tab => <NavTab key={tab.to} tab={tab} />)}
+      {RIGHT_TABS.map(tab => (
+        <NavTab key={tab.to} tab={tab} badge={tab.to === '/enquiries' ? unreadCount : 0} />
+      ))}
     </nav>
   )
 }

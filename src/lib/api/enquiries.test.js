@@ -2,11 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createQueryBuilder } from '../../test/mockSupabaseQuery'
 
 vi.mock('../supabase', () => ({
-  supabase: { from: vi.fn() }
+  supabase: { from: vi.fn(), channel: vi.fn(), removeChannel: vi.fn() }
 }))
 
 import { supabase } from '../supabase'
-import { getEnquirySubject, createEnquiry, setEnquiryRead, getEnquiryCounts } from './enquiries'
+import { getEnquirySubject, createEnquiry, setEnquiryRead, getEnquiryCounts, getUnreadEnquiryCount, subscribeToReceivedEnquiries } from './enquiries'
 
 describe('getEnquirySubject', () => {
   it('resolves a marketplace listing enquiry', () => {
@@ -132,5 +132,55 @@ describe('getEnquiryCounts', () => {
       .mockReturnValueOnce(createQueryBuilder({ data: null, error: null, count: 2 }))
 
     await expect(getEnquiryCounts('profile-a')).rejects.toThrow('boom')
+  })
+})
+
+describe('getUnreadEnquiryCount', () => {
+  it('counts unread enquiries received by the user', async () => {
+    const builder = createQueryBuilder({ count: 4, error: null })
+    supabase.from.mockReturnValue(builder)
+
+    await expect(getUnreadEnquiryCount('u1')).resolves.toBe(4)
+    expect(supabase.from).toHaveBeenCalledWith('enquiries')
+    expect(builder.__calls).toEqual(expect.arrayContaining([
+      ['eq', 'to_profile_id', 'u1'],
+      ['eq', 'is_read', false]
+    ]))
+  })
+
+  it('throws on error', async () => {
+    supabase.from.mockReturnValue(createQueryBuilder({ count: null, error: new Error('denied') }))
+    await expect(getUnreadEnquiryCount('u1')).rejects.toThrow('denied')
+  })
+})
+
+describe('subscribeToReceivedEnquiries', () => {
+  it('listens to changes on the user\'s received enquiries and unsubscribes cleanly', () => {
+    let listener
+    const channel = {
+      on: vi.fn((type, filter, cb) => { listener = cb; return channel }),
+      subscribe: vi.fn(() => channel)
+    }
+    supabase.channel.mockReturnValue(channel)
+    const onInsert = vi.fn()
+    const onChange = vi.fn()
+
+    const unsubscribe = subscribeToReceivedEnquiries('u1', { onInsert, onChange })
+
+    expect(channel.on).toHaveBeenCalledWith(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'enquiries', filter: 'to_profile_id=eq.u1' },
+      expect.any(Function)
+    )
+    listener({ eventType: 'INSERT', new: { id: 'e1', message: 'Hi' } })
+    expect(onInsert).toHaveBeenCalledWith({ id: 'e1', message: 'Hi' })
+    expect(onChange).toHaveBeenCalledTimes(1)
+
+    listener({ eventType: 'UPDATE', new: { id: 'e1', is_read: true } })
+    expect(onInsert).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledTimes(2)
+
+    unsubscribe()
+    expect(supabase.removeChannel).toHaveBeenCalledWith(channel)
   })
 })
