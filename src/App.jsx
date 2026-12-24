@@ -73,7 +73,11 @@ import FundingRequirementDetail from './domains/investors/pages/FundingRequireme
 import PostFundingRequirement from './domains/investors/pages/PostFundingRequirement'
 import EditFundingRequirement from './domains/investors/pages/EditFundingRequirement'
 import InstallButton from './components/InstallButton'
+import { withRouteTracing } from './lib/sentry'
 import './App.css'
+
+// Names performance traces by route pattern (e.g. /listing/:id), not raw URL.
+const TracedRoutes = withRouteTracing(Routes)
 
 function PrivateRoute({ children }) {
   const { user } = useAuth()
@@ -119,7 +123,7 @@ function App() {
       <FavoritesProvider>
         <HashRouter>
           <InstallButton />
-          <Routes>
+          <TracedRoutes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -219,7 +223,7 @@ function App() {
               <Route path="/help" element={<Help />} />
               <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
             </Route>
-          </Routes>
+          </TracedRoutes>
         </HashRouter>
       </FavoritesProvider>
     </AuthProvider>

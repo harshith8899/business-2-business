@@ -24,6 +24,7 @@
 #     previews (same refs as EXPECTED_SUPABASE_REF in deploy.yml). This one
 #     file ships to both Workers, so both are listed.
 #   - api.postalpincode.in: pincode → city/state lookup (src/lib/pincode.js).
+#   - o4512654294319104.ingest.de.sentry.io: Sentry error reports (src/lib/sentry.js).
 #   - blob: images: local previews of photos picked in the listing form.
 #   - data: fonts: Vite inlines small font subsets as data: URIs.
 #   - Google sign-in is a full-page redirect through Supabase, so it needs no
@@ -36,7 +37,7 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://emhkmstsiaawslficmtw.supabase.co https://tnyleodpvqjzxddbczya.supabase.co; font-src 'self' data:; connect-src 'self' https://emhkmstsiaawslficmtw.supabase.co wss://emhkmstsiaawslficmtw.supabase.co https://tnyleodpvqjzxddbczya.supabase.co wss://tnyleodpvqjzxddbczya.supabase.co https://api.postalpincode.in; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://emhkmstsiaawslficmtw.supabase.co https://tnyleodpvqjzxddbczya.supabase.co; font-src 'self' data:; connect-src 'self' https://emhkmstsiaawslficmtw.supabase.co wss://emhkmstsiaawslficmtw.supabase.co https://tnyleodpvqjzxddbczya.supabase.co wss://tnyleodpvqjzxddbczya.supabase.co https://api.postalpincode.in https://o4512654294319104.ingest.de.sentry.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

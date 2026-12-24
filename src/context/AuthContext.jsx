@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { setErrorTrackingUser } from '../lib/sentry'
 import { getProfile, updateProfile as updateProfileRequest } from '../lib/api/profiles'
 
 const AuthContext = createContext(null)
@@ -16,6 +17,11 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+
+  // Reported errors carry only the signed-in user's id (no email or phone).
+  useEffect(() => {
+    setErrorTrackingUser(user?.id ?? null)
+  }, [user?.id])
 
   useEffect(() => {
     // Check active session on mount
