@@ -189,3 +189,37 @@ export async function getEnquiryCounts(profileId) {
     unread: unread.count || 0
   }
 }
+
+export async function getUnreadEnquiryCount(profileId) {
+  const { count, error } = await supabase
+    .from('enquiries')
+    .select('id', { count: 'exact', head: true })
+    .eq('to_profile_id', profileId)
+    .eq('is_read', false)
+
+  if (error) throw error
+  return count || 0
+}
+
+/**
+ * Live changes to the enquiries a user has received, via Supabase Realtime.
+ * RLS applies to Realtime too, so only the user's own rows are delivered.
+ * `onInsert(enquiry)` gets each new enquiry; `onChange()` fires on any
+ * insert/update/delete (e.g. read/unread), so the caller can re-count.
+ * Returns an unsubscribe function.
+ */
+export function subscribeToReceivedEnquiries(profileId, { onInsert, onChange }) {
+  const channel = supabase
+    .channel(`enquiries-received-${profileId}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'enquiries', filter: `to_profile_id=eq.${profileId}` },
+      payload => {
+        if (payload.eventType === 'INSERT') onInsert?.(payload.new)
+        onChange?.()
+      }
+    )
+    .subscribe()
+
+  return () => { supabase.removeChannel(channel) }
+}

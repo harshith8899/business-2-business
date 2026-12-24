@@ -5,6 +5,7 @@ import TopBar from './TopBar'
 import BottomNav from './BottomNav'
 import OnboardingModal from './OnboardingModal'
 import ErrorBoundary from './ErrorBoundary'
+import NewEnquiryToast from './NewEnquiryToast'
 import './Layout.css'
 
 function Layout() {
@@ -24,6 +25,7 @@ function Layout() {
             </ErrorBoundary>
           </main>
         </div>
+        <NewEnquiryToast />
         {profile && !profile.onboarded_at && <OnboardingModal />}
       </div>
     </PageSearchProvider>
