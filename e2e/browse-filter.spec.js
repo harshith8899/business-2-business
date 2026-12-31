@@ -11,8 +11,9 @@ test.describe('Browse & filter', () => {
     await page.goto('/#/marketplace')
     await expect(page.getByRole('heading', { name: /Browse Machinery/ })).toBeVisible()
 
-    // The list's search lives in the global TopBar (scoped to this list).
-    const search = page.locator('.topbar').getByRole('searchbox')
+    // The list's search lives in the top bar: TopBar on phones, DesktopTopBar
+    // from 768px. Only one is ever visible, so this also catches a duplicate.
+    const search = page.getByRole('searchbox')
     await search.fill('zzzz-no-listing-should-match-zzzz')
 
     await expect(page).toHaveURL(/search=zzzz-no-listing-should-match-zzzz/)
