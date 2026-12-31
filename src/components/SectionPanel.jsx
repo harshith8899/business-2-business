@@ -10,24 +10,22 @@ const TOP_PICKS_ICON = (
   </svg>
 )
 
-// Same sections, keys and order as Explore's rail (BrowseHub), so on
-// Explore an item switches the panel there and elsewhere it opens the domain.
+// Same sections, keys and order as Explore's rail (BrowseHub); an item opens
+// that section's tiles on Explore.
 const DOMAIN_KEYS = ['services', 'packersmovers', 'businessservices', 'investors', 'jobwork', 'jobs']
 
 export const SECTION_ITEMS = [
-  { key: 'top', label: 'Top Picks', icon: TOP_PICKS_ICON, to: '/browse', accent: 'marketplace' },
+  { key: 'top', label: 'Top Picks', icon: TOP_PICKS_ICON, accent: 'marketplace' },
   ...SECTIONS.map(section => ({
     key: `marketplace-${section}`,
     label: SECTION_LABELS[section],
     icon: MARKETPLACE_SECTION_ICONS[section],
-    to: `/marketplace${SECTION_PATH[section]}`,
     accent: 'marketplace'
   })),
   ...DOMAIN_KEYS.map(key => ({
     key,
     label: DOMAINS[key].label,
     icon: DOMAINS[key].icon,
-    to: DOMAINS[key].to,
     accent: DOMAINS[key].accent
   }))
 ]
@@ -89,10 +87,11 @@ function SectionPanel() {
         {SECTION_ITEMS.map(item => (
           <Link
             key={item.key}
-            // On Explore the item switches its panel in place (BrowseHub
-            // follows state.railKey); elsewhere it opens that domain.
-            to={onExplore ? '/browse' : item.to}
-            state={onExplore || item.key === 'top' ? { railKey: item.key } : undefined}
+            // Always opens that section's choices on Explore (browse, post,
+            // sell, requirements) — BrowseHub follows state.railKey. On
+            // Explore itself it switches in place without a history entry.
+            to="/browse"
+            state={{ railKey: item.key }}
             replace={onExplore}
             title={item.label}
             aria-current={activeKey === item.key ? 'page' : undefined}
