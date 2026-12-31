@@ -1,16 +1,137 @@
 {
-  "haas-sl20": ["File:Small CNC Turning Center.jpg"],
-  "press-brake-33t": ["File:Tommy Industrial Press 33 Ton Press Brake, Model TIHB33-5.jpg"],
-  "press-brake-tooling": ["File:Mes en groef van een kantbank.jpg"],
-  "radial-drill-40mm": ["File:Work shop machine.Radial drill machine.jpg"],
-  "proth-surface-grinder": ["File:SurfaceGrinder-Proth-insetMagChuck.jpg"],
-  "borche-imm-robot": ["File:Injection Molding Machine with a robot arm.jpg"],
-  "multihead-vffs-line": ["File:XtraVac Multihead weigher inclined vffs vertical form fill seal packaging machine with a simple conveyor and rotary catching table - Taken at Pack Expo Chicago 2014.jpg"],
-  "dewalt-angle-grinder": ["File:AngleGrinder.jpg"],
-  "lathe-chuck-200mm": ["File:ThreeJawChuckKey.jpg"],
-  "ms-turning-chips": ["File:Drehspaene01.jpg", "File:Metallspaene 1391.JPG"],
-  "gear-hob-set": ["File:MillingCutterHobbingInvolute.jpg", "File:AlCrTiN-CoatedHob NanoShieldPVD Thailand.jpg"],
-  "warehouse-hoskote": ["File:Adam Hall Lager.JPG", "File:Hochregallager.jpg"],
-  "factory-bommasandra-sale": ["File:Exterior Factory.jpg"],
-  "cold-storage-hoskote": ["File:Ice factory and cold storage warehouse - Kiryat Yam 4.jpg"]
+  "haas-sl20": [
+    "File:Small CNC Turning Center.jpg"
+  ],
+  "press-brake-33t": [
+    "File:Tommy Industrial Press 33 Ton Press Brake, Model TIHB33-5.jpg"
+  ],
+  "press-brake-tooling": [
+    "File:Mes en groef van een kantbank.jpg"
+  ],
+  "radial-drill-40mm": [
+    "File:Work shop machine.Radial drill machine.jpg"
+  ],
+  "proth-surface-grinder": [
+    "File:SurfaceGrinder-Proth-insetMagChuck.jpg"
+  ],
+  "borche-imm-robot": [
+    "File:Injection Molding Machine with a robot arm.jpg"
+  ],
+  "multihead-vffs-line": [
+    "File:XtraVac Multihead weigher inclined vffs vertical form fill seal packaging machine with a simple conveyor and rotary catching table - Taken at Pack Expo Chicago 2014.jpg"
+  ],
+  "dewalt-angle-grinder": [
+    "File:AngleGrinder.jpg"
+  ],
+  "lathe-chuck-200mm": [
+    "File:ThreeJawChuckKey.jpg"
+  ],
+  "ms-turning-chips": [
+    "File:Drehspaene01.jpg",
+    "File:Metallspaene 1391.JPG"
+  ],
+  "gear-hob-set": [
+    "File:MillingCutterHobbingInvolute.jpg",
+    "File:AlCrTiN-CoatedHob NanoShieldPVD Thailand.jpg"
+  ],
+  "warehouse-hoskote": [
+    "File:Adam Hall Lager.JPG",
+    "File:Hochregallager.jpg"
+  ],
+  "factory-bommasandra-sale": [
+    "File:Exterior Factory.jpg"
+  ],
+  "cold-storage-hoskote": [
+    "File:Ice factory and cold storage warehouse - Kiryat Yam 4.jpg"
+  ],
+  "bfw-vmc-850": [
+    "File:Kent USA MACHINING CENTER KVR-4020A.jpg"
+  ],
+  "hmt-nh22-lathe": [
+    "File:HwacheonCentreLathe 460x1000.jpg"
+  ],
+  "elgi-screw-compressor": [
+    "File:Screw compressor Deutsches Museum.jpg"
+  ],
+  "kirloskar-dg-82kva": [
+    "File:Kirloskar - Silent Diesel Generator Set - Mathura.jpg"
+  ],
+  "mitutoyo-digital-caliper": [
+    "File:2020 Suwmiarka cyfrowa.jpg"
+  ],
+  "cnmg-carbide-inserts": [
+    "File:Tungsten carbide inserts.jpg",
+    "File:LatheCarbideTippedTool.jpg"
+  ],
+  "bt40-er32-holders": [
+    "File:Tools for CNC (1).jpg"
+  ],
+  "dial-indicator-mag-stand": [
+    "File:Dial Test Indicator in Use.jpg",
+    "File:DialTestIndicator2050-08.jpg"
+  ],
+  "copper-wire-scrap": [
+    "File:La empresa.jpg"
+  ],
+  "crca-sheet-offcuts": [
+    "File:Unused metal scrap thrown away at a public place in a railway station -Chennai -India -DSC0001.jpg"
+  ],
+  "pp-abs-regrind": [
+    "File:Clean-HDPE-drum-flakes.jpg"
+  ],
+  "mixed-ewaste-lot": [
+    "File:Day 4 Agbogloshie (25891029818).jpg",
+    "File:Recycled Electronics - Circuit Boards (48659415958).jpg"
+  ],
+  "aluminium-swarf": [
+    "File:BS VW Aluminium Swarf.JPG"
+  ],
+  "shed-doddaballapur": [
+    "File:A large shed, Ainleys Industrial Estate, Elland - geograph.org.uk - 1841751.jpg"
+  ],
+  "plot-harohalli": [
+    "File:Vacant plot, Marsh Barton trading estate, Exeter - geograph.org.uk - 5174286.jpg"
+  ],
+  "showroom-peenya": [
+    "File:NCS Kia Kollam showroom, Feb 2020.jpg"
+  ],
+  "req-cnc-turning-centres": [
+    "File:MoriSeikiLathe.jpg"
+  ],
+  "req-power-press-200t": [
+    "File:Chinese knife factory.jpg"
+  ],
+  "req-industrial-chiller": [
+    "File:Patinoire, Cosne-Cours-sur-Loire 07 - Trane AquaStream 3G chiller.jpg"
+  ],
+  "req-areca-plate-machine": [
+    "File:Areca Leaf Plate.jpg"
+  ],
+  "req-hss-drills-taps": [
+    "File:Twist Drill Bit (6954956907).jpg"
+  ],
+  "req-pneumatic-torque-wrench": [
+    "File:Pneumatic Torque Wrench invented in Germany.JPG"
+  ],
+  "req-mould-temp-controller": [
+    "File:Arburg-swiss plastic 2026.jpg"
+  ],
+  "req-brass-scrap": [
+    "File:Machining NICER’s Patches (SVS14610 - NICER MachineShop-01).jpg"
+  ],
+  "req-it-ewaste": [
+    "File:Electronic waste at Agbogbloshie, Ghana.jpg"
+  ],
+  "req-cast-iron-scrap": [
+    "File:Waste - Schrap metal.jpg"
+  ],
+  "req-shed-attibele": [
+    "File:New Shed on Industrial Estate - geograph.org.uk - 4039061.jpg"
+  ],
+  "req-small-shed-kanakapura": [
+    "File:2012-12 Grand Canyon National Park, Science ^ RM Warehouse 0370 - Flickr - Grand Canyon NPS.jpg"
+  ],
+  "req-plot-jigani": [
+    "File:Vacant plot, Purley Way - geograph.org.uk - 2497437.jpg"
+  ]
 }

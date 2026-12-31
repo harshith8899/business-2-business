@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-import { getBusinessServiceRequirement, deleteBusinessServiceRequirement } from '../api/businessServicesRequirements'
+import { getBusinessServiceRequirement, deleteBusinessServiceRequirement, getSimilarBusinessServiceRequirements } from '../api/businessServicesRequirements'
 import { createEnquiry } from '../../../lib/api/enquiries'
 import { formatLocation, getInitials } from '../../../lib/format'
 import { BUSINESS_SERVICES_DISCLAIMER } from '../../../lib/constants'
 import EnquiryComposer from '../../../components/EnquiryComposer'
+import SimilarItems from '../../../components/SimilarItems'
+import RequirementCard from '../../../components/RequirementCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
+import { writeErrorMessage } from '../../../lib/writeError'
 
 function BusinessRequirementDetail() {
   const { id } = useParams()
@@ -56,7 +59,7 @@ function BusinessRequirementDetail() {
       setEnquirySent(true)
     } catch (err) {
       console.error('Error sending enquiry:', err)
-      setEnquiryError('Failed to send enquiry. Please try again.')
+      setEnquiryError(writeErrorMessage(err, 'Failed to send enquiry. Please try again.'))
     } finally {
       setSendingEnquiry(false)
     }
@@ -121,6 +124,17 @@ function BusinessRequirementDetail() {
         </div>
 
         <p className="entity-form__intro">{BUSINESS_SERVICES_DISCLAIMER}</p>
+
+        {!isOwner && (
+          <SimilarItems
+            title="Similar requirements"
+            item={requirement}
+            getSimilar={getSimilarBusinessServiceRequirements}
+            excludeProfileId={user?.id}
+            renderItem={row => <RequirementCard item={row} />}
+            getItemPath={row => `/business-services/requirements/${row.id}`}
+          />
+        )}
       </div>
 
       <div className="sticky-bar">

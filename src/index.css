@@ -16,6 +16,11 @@
   --color-primary-tint: #E6ECFA;
   --color-primary-ink: #172F70;
 
+  /* Amber accent — landing page call-to-action and highlights only. */
+  --color-amber: #FFB020;
+  --color-amber-tint: #FFF0D1;
+  --color-amber-ink: #7A4A00;
+
   /* Marketplace has no distinct domain color of its own — it is primary navy. */
   --color-marketplace: #1E3A8A;
   --color-marketplace-tint: #E6ECFA;

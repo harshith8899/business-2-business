@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createQueryBuilder } from '../../../test/mockSupabaseQuery'
 
 vi.mock('../../../lib/supabase', () => ({
-  supabase: { from: vi.fn() }
+  supabase: { from: vi.fn(), rpc: vi.fn() }
 }))
 
 import { supabase } from '../../../lib/supabase'
@@ -52,13 +52,16 @@ describe('getInvestors', () => {
     expect(builder.__calls).toContainEqual(['neq', 'profile_id', 'profile-1'])
   })
 
-  it('sanitizes the search term before building the or-filter', async () => {
+  it('searches through search_investor_capabilities() with sanitised words and keeps its ranking', async () => {
     const builder = createQueryBuilder({ data: [], error: null })
-    supabase.from.mockReturnValue(builder)
+    supabase.rpc.mockReturnValue(builder)
 
     await getInvestors({ search: 'manufacturing,export(trade)' })
 
-    expect(builder.__calls).toContainEqual(['or', 'title.ilike.%manufacturing export trade%,description.ilike.%manufacturing export trade%'])
+    expect(supabase.from).not.toHaveBeenCalled()
+    expect(supabase.rpc).toHaveBeenCalledWith('search_investor_capabilities', { p_tokens: ['manufacturing', 'export', 'trade'] }, undefined)
+    // Best match first comes from the function; a created_at order would undo it.
+    expect(builder.__calls.some(([method]) => method === 'order')).toBe(false)
   })
 
   it('applies the requested page via range()', async () => {

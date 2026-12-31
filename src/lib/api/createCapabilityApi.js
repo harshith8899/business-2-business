@@ -1,5 +1,9 @@
 import { supabase } from '../supabase'
-import { sanitizeTerm } from './searchUtil'
+import { runSearch } from './searchSource'
+import { getMachineCategories, categoryFamilyIds } from './categories'
+import { fetchSimilar } from './similar'
+
+const SIMILAR_LIMIT = 3
 
 /**
  * Factory for the "capability profile" CRUD shape shared by
@@ -17,13 +21,10 @@ import { sanitizeTerm } from './searchUtil'
  *   categoryTable - many-to-many category tags table (e.g. 'service_capability_categories')
  *   fkConstraint  - FK constraint name for the `profiles!...` embed in the detail query
  *   fields        - SELECT fields block for the main table's own columns
- *   searchFields  - [field1, field2] used to build the `or(...)` search filter
  *   toRow(input)  - maps the save() input object to the upsert row (everything
  *                   except profile_id, which the factory adds itself)
  */
-export function createCapabilityApi({ table, categoryTable, fkConstraint, fields, searchFields, toRow }) {
-  const [searchField1, searchField2] = searchFields
-
+export function createCapabilityApi({ table, categoryTable, fkConstraint, fields, toRow }) {
   /**
    * Active rows, optionally filtered by category. Category filtering is a
    * many-to-many inner join against categoryTable (a profile can cover
@@ -33,35 +34,30 @@ export function createCapabilityApi({ table, categoryTable, fkConstraint, fields
   async function getMany({ categoryIds, search, city, excludeProfileId, limit = 50, offset = 0 } = {}) {
     const hasCategoryFilter = categoryIds && categoryIds.length > 0
 
-    let query = supabase
-      .from(table)
-      .select(`
+    // A search starts from search_<table>() and comes back best match
+    // first (see runSearch); otherwise newest first.
+    const select = `
         ${fields},
         ${categoryTable}${hasCategoryFilter ? '!inner' : ''} ( machine_category_id, machine_categories ( id, name ) )
-      `)
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
+      `
+    const { data, error } = await runSearch({ table, select, search }, (base, ranked) => {
+      let query = base.eq('is_active', true)
+      if (!ranked) query = query.order('created_at', { ascending: false })
 
-    if (hasCategoryFilter) {
-      query = query.in(`${categoryTable}.machine_category_id`, categoryIds)
-    }
+      if (hasCategoryFilter) {
+        query = query.in(`${categoryTable}.machine_category_id`, categoryIds)
+      }
 
-    if (city) {
-      query = query.ilike('city', `%${city}%`)
-    }
+      if (city) {
+        query = query.ilike('city', `%${city}%`)
+      }
 
-    if (excludeProfileId) {
-      query = query.neq('profile_id', excludeProfileId)
-    }
+      if (excludeProfileId) {
+        query = query.neq('profile_id', excludeProfileId)
+      }
 
-    if (search) {
-      const term = sanitizeTerm(search)
-      query = query.or(`${searchField1}.ilike.%${term}%,${searchField2}.ilike.%${term}%`)
-    }
-
-    query = query.range(offset, offset + limit - 1)
-
-    const { data, error } = await query
+      return query.range(offset, offset + limit - 1)
+    })
 
     if (error) throw error
 
@@ -151,5 +147,38 @@ export function createCapabilityApi({ table, categoryTable, fkConstraint, fields
     return true
   }
 
-  return { getMany, getOne, getMine, save, remove }
+  /**
+   * Other active profiles like `item` (a getOne result) for its detail
+   * page's "Similar …" section: profiles tagged in the same category
+   * families first, then the newest others. Never the profile itself or
+   * the viewer's own.
+   */
+  async function getSimilar(item, { excludeProfileId, limit = SIMILAR_LIMIT } = {}) {
+    const others = (narrowed) => {
+      let query = supabase
+        .from(table)
+        .select(`
+          ${fields},
+          ${categoryTable}${narrowed ? '!inner' : ''} ( machine_category_id, machine_categories ( id, name ) )
+        `)
+        .eq('is_active', true)
+        .neq('profile_id', item.profile_id)
+        .order('created_at', { ascending: false })
+        .limit(limit)
+      if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
+      return query
+    }
+
+    const ownIds = (item[categoryTable] || []).map(c => c.machine_category_id).filter(Boolean)
+    let narrowed = null
+    if (ownIds.length > 0) {
+      const categories = await getMachineCategories()
+      const familyIds = [...new Set(ownIds.flatMap(id => categoryFamilyIds(id, categories)))]
+      narrowed = () => others(true).in(`${categoryTable}.machine_category_id`, familyIds)
+    }
+
+    return fetchSimilar({ narrowed, fallback: () => others(false), limit, getKey: row => row.profile_id })
+  }
+
+  return { getMany, getOne, getMine, save, remove, getSimilar }
 }

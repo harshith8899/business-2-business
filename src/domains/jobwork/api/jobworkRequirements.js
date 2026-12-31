@@ -31,6 +31,7 @@ const api = createRequirementApi({
 
 export const getJobWorkRequirements = api.getMany
 export const getJobWorkRequirement = api.getOne
+export const getSimilarJobWorkRequirements = api.getSimilar
 export const getMyJobWorkRequirements = api.getMine
 export const createJobWorkRequirement = api.create
 export const updateJobWorkRequirement = api.update

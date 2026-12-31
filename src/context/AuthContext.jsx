@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { setErrorTrackingUser } from '../lib/sentry'
 import { getProfile, updateProfile as updateProfileRequest } from '../lib/api/profiles'
 
 const AuthContext = createContext(null)
@@ -16,6 +17,11 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+
+  // Reported errors carry only the signed-in user's id (no email or phone).
+  useEffect(() => {
+    setErrorTrackingUser(user?.id ?? null)
+  }, [user?.id])
 
   useEffect(() => {
     // Check active session on mount
@@ -104,6 +110,51 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Redirects the browser to Google; on return, supabase-js exchanges the
+  // `?code=` for a session and onAuthStateChange picks it up. New users get a
+  // profiles row from the handle_new_user trigger, same as email signup.
+  const loginWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/` }
+    })
+    if (error) {
+      console.error('Google sign-in error:', error)
+      throw error
+    }
+  }
+
+  // Password reset uses Supabase's emailed one-time code (the "Reset password"
+  // email template must render {{ .Token }}). A typed code works even when the
+  // email is opened on another device/browser, unlike a PKCE reset link.
+  const requestPasswordReset = async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email)
+    if (error) {
+      console.error('Password reset request error:', error)
+      throw error
+    }
+  }
+
+  // Exchanges the emailed code for a session. Supabase verifies the code
+  // server-side; on success the user is signed in.
+  const verifyPasswordResetCode = async (email, code) => {
+    const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' })
+    if (error) {
+      console.error('Password reset code error:', error)
+      throw error
+    }
+    return data.user
+  }
+
+  // Requires an active session (from verifyPasswordResetCode).
+  const setNewPassword = async (password) => {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) {
+      console.error('Set new password error:', error)
+      throw error
+    }
+  }
+
   const logout = async () => {
     try {
       const { error } = await supabase.auth.signOut()
@@ -132,6 +183,10 @@ export function AuthProvider({ children }) {
     user,
     profile,
     login,
+    loginWithGoogle,
+    requestPasswordReset,
+    verifyPasswordResetCode,
+    setNewPassword,
     register,
     logout,
     updateProfile,

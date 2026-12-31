@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useEnquiryNotifications } from '../context/EnquiryNotificationsContext'
 import { useScopedSearchPlaceholder } from '../context/PageSearchContext'
-import { getEnquiryCounts } from '../lib/api/enquiries'
 import { getInitials } from '../lib/format'
 import { ScopedSearchInput, SearchIcon } from './TopBar'
 import { LEFT_TABS, RIGHT_TABS } from './BottomNav'
@@ -41,13 +40,17 @@ const HELP_ICON = (
  */
 function UniversalSearchInput() {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const [params] = useSearchParams()
   const onSearchPage = pathname === '/search'
   const value = onSearchPage ? (params.get('q') || '') : ''
 
+  // Search remembers where it started, so finding nothing can offer that
+  // section's post form.
+  const searchState = onSearchPage ? state : { from: pathname }
+
   const update = (next) => {
-    navigate(next ? `/search?q=${encodeURIComponent(next)}` : '/search', { replace: onSearchPage })
+    navigate(next ? `/search?q=${encodeURIComponent(next)}` : '/search', { replace: onSearchPage, state: searchState })
   }
 
   return (
@@ -60,7 +63,7 @@ function UniversalSearchInput() {
         aria-label="Search"
         value={value}
         onChange={(e) => update(e.target.value)}
-        onFocus={() => { if (!onSearchPage) navigate('/search') }}
+        onFocus={() => { if (!onSearchPage) navigate('/search', { state: searchState }) }}
         enterKeyHint="search"
       />
       {value && (
@@ -101,21 +104,9 @@ function DesktopTopBar() {
   const { pathname, state } = useLocation()
   const { user, profile } = useAuth()
   const scopedPlaceholder = useScopedSearchPlaceholder()
-  const [unread, setUnread] = useState(0)
-  const onEnquiries = pathname.startsWith('/enquiries')
+  const { unreadCount } = useEnquiryNotifications()
   const onProviderPanel = pathname === '/browse' && state?.railKey === PROVIDER_RAIL_KEY
   const displayName = profile?.company_name || user?.user_metadata?.full_name || 'Your business'
-
-  // Unread enquiry count for the Enquiries badge; refreshed when the user
-  // enters or leaves Enquiries (where reading changes it).
-  useEffect(() => {
-    if (!user) return
-    let cancelled = false
-    getEnquiryCounts(user.id)
-      .then(counts => { if (!cancelled) setUnread(counts.unread || 0) })
-      .catch(err => console.error('Error loading enquiry count:', err))
-    return () => { cancelled = true }
-  }, [user, onEnquiries])
 
   const [home, explore] = LEFT_TABS
   const enquiriesIcon = RIGHT_TABS.find(t => t.to === '/enquiries').icon
@@ -131,7 +122,7 @@ function DesktopTopBar() {
         <NavItem to={home.to} label={home.label} icon={home.icon} end />
         <NavItem to={explore.to} label={explore.label} icon={explore.icon} active={isSectionPage(pathname) && !onProviderPanel} />
         <NavItem to="/dashboard" label="My activity" icon={ACTIVITY_ICON} />
-        <NavItem to="/enquiries" label="Enquiries" icon={enquiriesIcon} badge={unread} />
+        <NavItem to="/enquiries" label="Enquiries" icon={enquiriesIcon} badge={unreadCount} />
         <NavItem to="/browse" state={{ railKey: PROVIDER_RAIL_KEY }} label="Become a provider" icon={PROVIDER_ICON} active={onProviderPanel} />
       </nav>
 

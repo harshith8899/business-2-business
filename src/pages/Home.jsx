@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getMyListings, getListings } from '../domains/marketplace/api/listings'
 import { getEnquiryCounts } from '../lib/api/enquiries'
-import { DOMAIN_LIST, MARKETPLACE_SECTION_ICONS } from '../lib/domains'
+import { getDomainActivity } from '../lib/api/activity'
+import { MARKETPLACE_SECTION_ICONS, rankDomains } from '../lib/domains'
 import { SECTIONS, SECTION_SHORT_LABELS } from '../lib/constants'
 import { formatLocation, formatRelativeDate, getInitials } from '../lib/format'
 import SearchOverlay from '../components/SearchOverlay'
 import SponsoredListings from '../domains/marketplace/components/SponsoredListings'
 import FreshListings from '../domains/marketplace/components/FreshListings'
 import { useMediaQuery } from '../lib/useMediaQuery'
+import HomeForYou, { pickForYouDomain } from './home/HomeForYou'
 import './Home.css'
 
 function getGreeting() {
@@ -31,6 +33,7 @@ function Home() {
   const [requirements, setRequirements] = useState([])
   // Desktop/tablet-only sections; phone keeps its original content.
   const isWide = useMediaQuery('(min-width: 768px)')
+  const [domainActivity, setDomainActivity] = useState({})
 
   useEffect(() => {
     if (!user) return
@@ -49,6 +52,12 @@ function Home() {
       })
       .catch(err => console.error('Error loading home activity:', err))
 
+    // Separate from the pulse fetch so a failure here only loses the
+    // personalised ordering, not the stats.
+    getDomainActivity(user.id)
+      .then(data => { if (!cancelled) setDomainActivity(data) })
+      .catch(err => console.error('Error loading domain activity:', err))
+
     return () => { cancelled = true }
   }, [user])
 
@@ -64,6 +73,10 @@ function Home() {
 
   const displayName = profile?.company_name || user?.user_metadata?.full_name || 'Your business'
   const locationLabel = formatLocation(profile || {})
+  // Interest/activity-ranked domain order. Marketplace's 4 section tiles move
+  // as one block wherever marketplace ranks.
+  const rankedDomains = rankDomains(profile?.interests, domainActivity)
+  const forYouDomain = pickForYouDomain(rankedDomains, profile?.interests, domainActivity)
 
   return (
     <div className="home">
@@ -123,7 +136,7 @@ function Home() {
             {isWide ? (
               // Desktop: one card per domain, straight to its browse page
               <div className="home__domain-cards">
-                {DOMAIN_LIST.map(d => (
+                {rankedDomains.map(d => (
                   <button
                     key={d.key}
                     type="button"
@@ -140,39 +153,44 @@ function Home() {
               </div>
             ) : (
             <div className="home__domains-wrap">
-              <div className="home__domains">
-                {SECTIONS.map(section => (
-                  <button
-                    key={section}
-                    type="button"
-                    className="card home__domain home__domain--section"
-                    onClick={() => navigate('/browse', { state: { domain: 'marketplace', section } })}
-                  >
-                    <span className="home__domain-icon home__domain-icon--marketplace">{MARKETPLACE_SECTION_ICONS[section]}</span>
-                    <span className="home__domain-text">
-                      <span className="home__domain-label">{SECTION_SHORT_LABELS[section]}</span>
-                      <span className="home__domain-blurb">Marketplace</span>
-                    </span>
-                  </button>
-                ))}
-                {DOMAIN_LIST.filter(d => d.key !== 'marketplace').map(d => (
-                  <button
-                    key={d.key}
-                    type="button"
-                    className={`card home__domain home__domain--${d.accent}`}
-                    onClick={() => navigate('/browse', { state: { domain: d.key } })}
-                  >
-                    <span className={`home__domain-icon home__domain-icon--${d.accent}`}>{d.icon}</span>
-                    <span className="home__domain-text">
-                      <span className="home__domain-label">{d.shortLabel}</span>
-                      <span className="home__domain-blurb">{d.blurb}</span>
-                    </span>
-                  </button>
-                ))}
+              {/* Keyed by order: re-ranking would otherwise leave the snap-scrolled
+                  row parked past the new first domain. */}
+              <div key={rankedDomains.map(d => d.key).join()} className="home__domains">
+                {rankedDomains.flatMap(d => d.key === 'marketplace'
+                  ? SECTIONS.map(section => (
+                    <button
+                      key={section}
+                      type="button"
+                      className="card home__domain home__domain--section"
+                      onClick={() => navigate('/browse', { state: { domain: 'marketplace', section } })}
+                    >
+                      <span className="home__domain-icon home__domain-icon--marketplace">{MARKETPLACE_SECTION_ICONS[section]}</span>
+                      <span className="home__domain-text">
+                        <span className="home__domain-label">{SECTION_SHORT_LABELS[section]}</span>
+                        <span className="home__domain-blurb">Marketplace</span>
+                      </span>
+                    </button>
+                  ))
+                  : (
+                    <button
+                      key={d.key}
+                      type="button"
+                      className={`card home__domain home__domain--${d.accent}`}
+                      onClick={() => navigate('/browse', { state: { domain: d.key } })}
+                    >
+                      <span className={`home__domain-icon home__domain-icon--${d.accent}`}>{d.icon}</span>
+                      <span className="home__domain-text">
+                        <span className="home__domain-label">{d.shortLabel}</span>
+                        <span className="home__domain-blurb">{d.blurb}</span>
+                      </span>
+                    </button>
+                  ))}
               </div>
             </div>
             )}
           </section>
+
+          {user && forYouDomain && <HomeForYou domainKey={forYouDomain} userId={user.id} />}
 
           <section className="home__section">
             <div className="sh">

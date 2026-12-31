@@ -1,23 +1,25 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useUniversalSearch } from '../lib/useUniversalSearch'
 import { DOMAINS } from '../lib/domains'
+import SearchEmptyState from './SearchEmptyState'
 import SearchResultPreview from './SearchResultPreview'
 import './SearchOverlay.css'
 
 /**
  * Full-screen search takeover triggered from Home's search bar. Live,
- * debounced results grouped by surface (see lib/api/search.js — 12 surfaces
- * across 6 domains), each with its own colored stamp header so a term
+ * debounced results grouped by surface (see lib/api/search.js — 14 surfaces
+ * across 7 domains), each with its own colored stamp header so a term
  * that hits Marketplace, Services and Jobs at once reads clearly at a
  * glance. Tapping a preview card jumps straight to that item; "See all"
  * hands the term off to that surface's real browse page via ?search=.
  */
 function SearchOverlay({ onClose, placeholder = 'Search machinery, services, jobs…' }) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const inputRef = useRef(null)
   const [query, setQuery] = useState('')
-  const { term, results: orderedResults, loading, error } = useUniversalSearch(query)
+  const { term, results: orderedResults, suggestions, loading, error } = useUniversalSearch(query)
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -55,7 +57,7 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
       <div className="search-overlay__body">
         {term.length < 2 && (
           <p className="search-overlay__hint">
-            Keep typing — matches from Marketplace, Repair & Services, Job Work, Jobs, Business Services and Investors all show up here as you go.
+            Keep typing — matches from Marketplace, Repair & Services, Job Work, Jobs, Packers & Movers, Business Services and Investors all show up here as you go.
           </p>
         )}
 
@@ -64,7 +66,7 @@ function SearchOverlay({ onClose, placeholder = 'Search machinery, services, job
         {loading && <div className="search-overlay__loading">Searching…</div>}
 
         {!loading && !error && term.length >= 2 && orderedResults.length === 0 && (
-          <p className="search-overlay__empty">No matches for "{term}" anywhere on the platform.</p>
+          <SearchEmptyState term={term} suggestions={suggestions} fromPath={pathname} onNavigate={onClose} />
         )}
 
         {orderedResults.map(result => {

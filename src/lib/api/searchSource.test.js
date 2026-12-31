@@ -1,0 +1,65 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { createQueryBuilder } from '../../test/mockSupabaseQuery'
+
+vi.mock('../supabase', () => ({
+  supabase: { from: vi.fn(), rpc: vi.fn() }
+}))
+
+import { supabase } from '../supabase'
+import { runSearch } from './searchSource'
+
+const OK = { data: [{ id: 1 }], error: null }
+
+// What callers do: add a filter, order only when not ranked, run it.
+const finish = (query, ranked) => {
+  let q = query.eq('status', 'ACTIVE')
+  if (!ranked) q = q.order('created_at', { ascending: false })
+  return q
+}
+
+describe('runSearch', () => {
+  beforeEach(() => {
+    supabase.from.mockReset()
+    supabase.rpc.mockReset()
+  })
+
+  it('reads the table, newest first, when there is no search', async () => {
+    const builder = createQueryBuilder(OK)
+    supabase.from.mockReturnValue(builder)
+
+    const result = await runSearch({ table: 'job_posts', select: 'id' }, finish)
+
+    expect(result).toEqual(OK)
+    expect(supabase.rpc).not.toHaveBeenCalled()
+    expect(builder.__calls).toContainEqual(['order', 'created_at', { ascending: false }])
+  })
+
+  it('treats a search with no usable words like no search', async () => {
+    supabase.from.mockReturnValue(createQueryBuilder(OK))
+    await runSearch({ table: 'job_posts', select: 'id', search: 'a ,' }, finish)
+    expect(supabase.rpc).not.toHaveBeenCalled()
+  })
+
+  it('searches through search_<table>() with normalised words, unordered, passing count and categories', async () => {
+    const builder = createQueryBuilder(OK)
+    supabase.rpc.mockReturnValue(builder)
+
+    const result = await runSearch({ table: 'marketplace_listings', select: 'id', search: 'Used CNC Lathes', count: 'exact', categoryIds: ['c1'] }, finish)
+
+    expect(result).toEqual(OK)
+    expect(supabase.rpc).toHaveBeenCalledWith('search_marketplace_listings', { p_tokens: ['cnc', 'lathe'], p_category_ids: ['c1'] }, { count: 'exact' })
+    expect(builder.__calls).toEqual([['select', 'id'], ['eq', 'status', 'ACTIVE']])
+    expect(supabase.from).not.toHaveBeenCalled()
+  })
+
+  it('returns errors from the search function as they are, without retrying', async () => {
+    const failure = { data: null, error: { code: '42501', message: 'permission denied' } }
+    supabase.rpc.mockReturnValue(createQueryBuilder(failure))
+
+    const result = await runSearch({ table: 'job_posts', select: 'id', search: 'welder' }, finish)
+
+    expect(result).toEqual(failure)
+    expect(supabase.from).not.toHaveBeenCalled()
+  })
+
+})

@@ -8,8 +8,11 @@ import { formatListingPrice, formatLocation } from '../../../lib/format'
 import { INTENT_LABELS, CONDITION_LABELS, SECTION_LABELS, WEIGHT_UNIT_LABELS, PROPERTY_DEAL_LABELS } from '../../../lib/constants'
 import EnquiryComposer from '../../../components/EnquiryComposer'
 import ListingGallery from '../components/ListingGallery'
+import FavoriteButton from '../components/FavoriteButton'
+import SimilarListings from '../components/SimilarListings'
 import ListingDetailSkeleton from './ListingDetailSkeleton'
 import './ListingDetail.css'
+import { writeErrorMessage } from '../../../lib/writeError'
 
 function ListingDetail() {
   const { id } = useParams()
@@ -60,7 +63,7 @@ function ListingDetail() {
       setEnquirySent(true)
     } catch (err) {
       console.error('Error sending enquiry:', err)
-      setEnquiryError('Failed to send enquiry. Please try again.')
+      setEnquiryError(writeErrorMessage(err, 'Failed to send enquiry. Please try again.'))
     } finally {
       setSendingEnquiry(false)
     }
@@ -115,6 +118,9 @@ function ListingDetail() {
       <div className="listing-detail__layout">
         <div className="listing-detail__gallery">
           <ListingGallery images={images} alt={listing.title} />
+          {!isOwner && (
+            <FavoriteButton listingId={listing.id} className="favorite-button-wrap--lg listing-detail__favorite" />
+          )}
           <button type="button" className="listing-detail__share" onClick={handleShare} aria-label={linkCopied ? 'Link copied' : 'Share listing'}>
             {linkCopied ? (
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
@@ -240,6 +246,8 @@ function ListingDetail() {
           )}
         </div>
       </div>
+
+      {!isOwner && <SimilarListings listing={listing} excludeProfileId={user?.id} />}
     </div>
   )
 }

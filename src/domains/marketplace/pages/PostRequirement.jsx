@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { usePrefillTitle } from '../../../lib/usePrefillTitle'
 import { createListing } from '../api/listings'
 import { uploadListingImages } from '../api/listingImages'
 import { useAuth } from '../../../context/AuthContext'
@@ -10,6 +11,7 @@ import '../../../pages/Post.css'
 
 function PostRequirement({ section = 'MACHINERY' }) {
   const navigate = useNavigate()
+  const prefillTitle = usePrefillTitle()
   const { user } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -57,6 +59,7 @@ function PostRequirement({ section = 'MACHINERY' }) {
         <h1 className="post__title">{section === 'PROPERTY' ? 'Post a property requirement' : `Post a ${SECTION_LABELS[section]} requirement`}</h1>
 
         <ListingForm
+          prefillTitle={prefillTitle}
           key={section}
           section={section}
           intent="REQUIREMENT"

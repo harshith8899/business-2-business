@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { usePrefillTitle } from '../../../lib/usePrefillTitle'
 import { createFundingRequirement } from '../api/fundingRequirements'
 import { useAuth } from '../../../context/AuthContext'
 import FundingRequirementForm, { FUNDING_COPY } from '../components/FundingRequirementForm'
@@ -7,6 +8,7 @@ import '../../../pages/Post.css'
 
 function PostFundingRequirement() {
   const navigate = useNavigate()
+  const prefillTitle = usePrefillTitle()
   const { user } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -33,6 +35,7 @@ function PostFundingRequirement() {
         <h1 className="post__title">Post a project for funding</h1>
 
         <FundingRequirementForm
+          prefillTitle={prefillTitle}
           copy={FUNDING_COPY}
           onSubmit={handleSubmit}
           submitLabel="Post project"

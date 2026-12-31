@@ -9,4 +9,9 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing Supabase environment variables')
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+// PKCE flow: OAuth redirects come back as `/?code=...` (query string), which
+// doesn't collide with the HashRouter's `#/...` routes the way the implicit
+// flow's `#access_token=...` fragment would.
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: { flowType: 'pkce' }
+})

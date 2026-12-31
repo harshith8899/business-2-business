@@ -201,6 +201,11 @@
   margin-top: 2px;
 }
 
+.home__for-you-sub {
+  display: block;
+  margin-top: 2px;
+}
+
 .home__promo-band {
   display: flex;
   align-items: center;
@@ -404,7 +409,7 @@
     .home__domain--section { grid-column: span 3; }
   }
 
-  .home .sponsored__item { flex-basis: 190px; }
+  .home .listing-strip__item { flex-basis: 190px; }
 
   /* Explore domains (desktop): one card per domain, as in the design */
   .home__domain-cards {
@@ -670,4 +675,12 @@
 
 @media (min-width: 1280px) {
   .home__layout { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+
+/* "For you" sits in the wide column, so its rows stay on one line (the side
+   column's requirement rows wrap). */
+@media (min-width: 768px) {
+  .home__for-you .home__requirement-row { flex-wrap: nowrap; }
+  .home__for-you .home__requirement-row > .grow { flex: 1 1 0; }
+  .home__for-you .home__requirement-row > .tag { margin-left: 0; }
 }

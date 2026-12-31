@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-import { getJobSeeker } from '../api/jobSeekerProfiles'
+import { getJobSeeker, getSimilarJobSeekers } from '../api/jobSeekerProfiles'
 import { createEnquiry } from '../../../lib/api/enquiries'
 import { formatLocation, getInitials } from '../../../lib/format'
 import EnquiryComposer from '../../../components/EnquiryComposer'
+import SimilarItems from '../../../components/SimilarItems'
+import SeekerCard from '../components/SeekerCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
+import { writeErrorMessage } from '../../../lib/writeError'
 
 function JobSeekerDetail() {
   const { profileId } = useParams()
@@ -53,7 +56,7 @@ function JobSeekerDetail() {
       setEnquirySent(true)
     } catch (err) {
       console.error('Error sending enquiry:', err)
-      setEnquiryError('Failed to send enquiry. Please try again.')
+      setEnquiryError(writeErrorMessage(err, 'Failed to send enquiry. Please try again.'))
     } finally {
       setSendingEnquiry(false)
     }
@@ -116,6 +119,18 @@ function JobSeekerDetail() {
             <h2 className="entity-detail__section-title">Resume</h2>
             <a href={seeker.resume_url} target="_blank" rel="noreferrer">{seeker.resume_url}</a>
           </div>
+        )}
+
+        {!isOwner && (
+          <SimilarItems
+            title="Similar job seekers"
+            item={seeker}
+            getSimilar={getSimilarJobSeekers}
+            excludeProfileId={user?.id}
+            renderItem={row => <SeekerCard seeker={row} />}
+            getItemPath={row => `/jobs/seekers/${row.profile_id}`}
+            getItemKey={row => row.profile_id}
+          />
         )}
       </div>
 

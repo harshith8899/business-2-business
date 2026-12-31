@@ -2,7 +2,7 @@ import { CONDITION_LABELS } from '../lib/constants'
 import { formatListingPrice, formatLocation, getInitials } from '../lib/format'
 
 const LISTING_SURFACES = new Set(['marketplace-listings', 'marketplace-requirements'])
-const PROVIDER_SURFACES = new Set(['service-providers', 'jobwork-vendors', 'business-service-providers', 'investor-profiles', 'job-seekers'])
+const PROVIDER_SURFACES = new Set(['service-providers', 'jobwork-vendors', 'packers-movers-vendors', 'business-service-providers', 'investor-profiles', 'job-seekers'])
 
 const LISTING_ICON = (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">

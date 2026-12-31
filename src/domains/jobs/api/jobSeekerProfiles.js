@@ -22,7 +22,6 @@ const api = createCapabilityApi({
   categoryTable: 'job_seeker_categories',
   fkConstraint: 'job_seeker_profiles_profile_id_fkey',
   fields: SEEKER_FIELDS,
-  searchFields: ['headline', 'about'],
   toRow: ({ headline, about, experienceYears, resumeUrl, city, state, isActive }) => ({
     headline,
     about,
@@ -36,6 +35,7 @@ const api = createCapabilityApi({
 
 export const getJobSeekers = api.getMany
 export const getJobSeeker = api.getOne
+export const getSimilarJobSeekers = api.getSimilar
 export const getMyJobSeekerProfile = api.getMine
 export const saveJobSeekerProfile = api.save
 export const deleteJobSeekerProfile = api.remove

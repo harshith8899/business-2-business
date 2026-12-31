@@ -19,6 +19,8 @@ import { getDomainActivity } from '../lib/api/activity'
 import { DOMAINS, rankDomains } from '../lib/domains'
 import { DASHBOARD_DOMAIN_CONFIG } from './dashboard/domainDashboardConfig'
 import DomainSection from './dashboard/DomainSection'
+import { SIDES, SIDE_TITLES, splitBySide } from './dashboard/dashboardSides'
+import SavedListingsSection from './dashboard/SavedListingsSection'
 import DashboardSkeleton from './dashboard/DashboardSkeleton'
 import './Dashboard.css'
 
@@ -139,6 +141,8 @@ function Dashboard() {
       )
     : 0
 
+  const sides = domainData ? splitBySide(domainData, domainOrder) : { offering: [], looking: [] }
+
   const topDomainKey = domainOrder[0] ?? 'marketplace'
   const topDomain = DOMAINS[topDomainKey]
   const topDomainConfig = DASHBOARD_DOMAIN_CONFIG[topDomainKey]
@@ -186,18 +190,28 @@ function Dashboard() {
                 </div>
               </div>
             ) : (
-              domainOrder.map(key => (
-                <DomainSection
-                  key={key}
-                  domainKey={key}
-                  records={domainData[key].records}
-                  capability={domainData[key].capability}
-                  onDeleteRecord={record => handleDeleteRecord(key, record)}
-                  onToggleAdvertise={record => handleToggleAdvertise(key, record)}
-                  deletingId={deletingId}
-                />
+              // Both sides on one page, offering first; a side with nothing
+              // in it is simply not shown, so nobody has to pick a view.
+              SIDES.filter(side => sides[side].length > 0).map(side => (
+                <section key={side} className="dashboard__side" aria-labelledby={`dashboard-side-${side}`}>
+                  <h2 id={`dashboard-side-${side}`} className="dashboard__side-title">{SIDE_TITLES[side]}</h2>
+                  {sides[side].map(({ domainKey, records, capability }) => (
+                    <DomainSection
+                      key={domainKey}
+                      domainKey={domainKey}
+                      side={side}
+                      records={records}
+                      capability={capability}
+                      onDeleteRecord={record => handleDeleteRecord(domainKey, record)}
+                      onToggleAdvertise={record => handleToggleAdvertise(domainKey, record)}
+                      deletingId={deletingId}
+                    />
+                  ))}
+                </section>
               ))
             )}
+
+            <SavedListingsSection />
 
             <div className="dashboard__section">
               <h2 className="dashboard__section-title">Quick actions</h2>

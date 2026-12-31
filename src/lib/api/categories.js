@@ -47,3 +47,13 @@ export function categoryAndDescendantIds(categoryId, categories) {
   }
   return ids
 }
+
+/**
+ * The whole family a category belongs to: its top-level category and every
+ * sub-category under it ("CNC Lathe" → CNC Machines and all its children).
+ * What "similar" means for anything tagged with a machine category.
+ */
+export function categoryFamilyIds(categoryId, categories) {
+  const own = categories.find(c => c.id === categoryId)
+  return categoryAndDescendantIds(own?.parent_id || categoryId, categories)
+}

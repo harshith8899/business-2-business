@@ -76,9 +76,10 @@ README.md is stale (describes an old mock/demo version of the app) — treat DAT
 
 ## PWA / Deployment
 
-- The application is hosted on Cloudflare Workers (static assets only, `wrangler.jsonc`) and deployed by `.github/workflows/deploy.yml`: `main` → production, `staging` → staging, PRs → preview URLs on the staging Worker. Domains: `app.digitallyindustriesdevelopment.com` (prod), `staging.digitallyindustriesdevelopment.com` (staging); apex + `www` 308 to `app.` via the `cloudflare/redirect` Worker (`npm run deploy:redirect`). DNS is on Cloudflare. Vercel and GitHub Pages are retired; do not reintroduce `vercel.json`, a GitHub Pages base path, or `gh-pages` scripts.
+- The application is hosted on Cloudflare Workers (static assets only, `wrangler.jsonc`) and deployed by `.github/workflows/deploy.yml`: merge to `main` → staging (automatic), manual "Run workflow" on `main` → production, PRs → preview URLs on the staging Worker. Domains: `app.digitallyindustriesdevelopment.com` (prod), `staging.digitallyindustriesdevelopment.com` (staging); apex + `www` 308 to `app.` via the `cloudflare/redirect` Worker (`npm run deploy:redirect`). DNS is on Cloudflare. Vercel and GitHub Pages are retired; do not reintroduce `vercel.json`, a GitHub Pages base path, or `gh-pages` scripts.
 - SPA deep links rely on `not_found_handling: "single-page-application"`; cache headers (service worker/manifest never cached, hashed `/assets/*` immutable) live in `public/_headers`. Changes to routing, Vite configuration, PWA configuration, or deployment workflows must preserve these.
 - Supabase URL/anon key are build-time vars, set per GitHub environment (`production`, `staging`). Local staging builds read `.env.staging` (`npm run deploy:staging`).
+- Releases and database changes follow `docs/RELEASE_PROCESS.md`. Never apply migrations, schema changes or dashboard settings to staging or production by hand (SQL editor, dashboard, MCP tools); they go out through the pipeline. New migrations use `supabase migration new` (timestamp names), must work with the app version that's already running, and never contain demo data.
 
 ## Security
 

@@ -10,6 +10,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history so the migration check can diff against the base branch.
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -19,6 +22,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check migration files
+        run: node scripts/check-migration-files.mjs "origin/${{ github.base_ref }}"
 
       - name: Run tests
         run: npm test
@@ -31,15 +37,47 @@ jobs:
           VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
           VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
 
-  e2e:
+  live-db:
+    name: e2e + rls (staging)
     runs-on: ubuntu-latest
-    # e2e and rls both write to (and clean up e2e-test-* rows in) the same live
-    # Supabase project, so runs across all PRs are queued instead of overlapping.
+    # Environment secrets override same-named repo secrets, so inside the
+    # `staging` environment VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY /
+    # SUPABASE_SERVICE_ROLE_KEY are the STAGING project's values. Test rows and
+    # admin-role fixtures never touch production.
+    environment: staging
+    # e2e and rls run as steps of ONE job, not two jobs, for two reasons:
+    #  - e2e/helpers/cleanup.js deletes every e2e-test-% row in a table, so the
+    #    suites must never overlap, or one deletes the other's fixtures.
+    #  - A concurrency group keeps at most one *pending* job. With two jobs in
+    #    one group, a run's own e2e job could cancel its rls job ("higher
+    #    priority waiting request"). One job per run means that can't happen.
+    # The group still queues runs from different PRs against the shared staging DB.
     concurrency:
       group: live-supabase-tests
       cancel-in-progress: false
+    env:
+      STAGING_PROJECT_REF: tnyleodpvqjzxddbczya
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      # Used only by Node-side test helpers (cleanup + RLS fixtures), never
+      # bundled into the client.
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      E2E_USER1_EMAIL: ${{ secrets.E2E_USER1_EMAIL }}
+      E2E_USER1_PASSWORD: ${{ secrets.E2E_USER1_PASSWORD }}
+      E2E_USER2_EMAIL: ${{ secrets.E2E_USER2_EMAIL }}
+      E2E_USER2_PASSWORD: ${{ secrets.E2E_USER2_PASSWORD }}
 
     steps:
+      # Fail closed: if the staging environment's URL secret were ever missing
+      # or wrong, the job would silently fall back to the repo-level
+      # (production) values. Refuse to run against anything but staging.
+      - name: Verify target is the staging Supabase project
+        run: |
+          case "$VITE_SUPABASE_URL" in
+            "https://$STAGING_PROJECT_REF.supabase.co"|"https://$STAGING_PROJECT_REF.supabase.co/") echo "Target: staging ($STAGING_PROJECT_REF)" ;;
+            *) echo "::error::VITE_SUPABASE_URL is not the staging project ($STAGING_PROJECT_REF). Refusing to run live-DB tests."; exit 1 ;;
+          esac
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -56,27 +94,22 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run e2e tests
+        id: e2e
         run: npm run test:e2e
-        env:
-          # This repo has no local/dockerized Supabase stack, so e2e runs
-          # against the same live project the app uses (see e2e/README.md).
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          E2E_USER1_EMAIL: ${{ secrets.E2E_USER1_EMAIL }}
-          E2E_USER1_PASSWORD: ${{ secrets.E2E_USER1_PASSWORD }}
-          E2E_USER2_EMAIL: ${{ secrets.E2E_USER2_EMAIL }}
-          E2E_USER2_PASSWORD: ${{ secrets.E2E_USER2_PASSWORD }}
-          # Lets specs clean up their own e2e-test-* rows afterward (e2e/helpers/cleanup.js)
-          # instead of accumulating in the live project. Never bundled into the client.
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
       - name: Upload Playwright report
-        if: failure()
+        if: failure() && steps.e2e.conclusion == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+      # Runs even if e2e failed, so one PR reports both suites' results.
+      # Still sequential, so it never overlaps e2e's cleanup.
+      - name: Run RLS integration tests
+        if: ${{ !cancelled() && steps.e2e.conclusion != 'skipped' }}
+        run: npm run test:rls
 
   pwa:
     runs-on: ubuntu-latest
@@ -112,40 +145,3 @@ jobs:
           name: pwa-playwright-report
           path: playwright-report/
           retention-days: 7
-
-  rls:
-    runs-on: ubuntu-latest
-    # e2e and rls both write to (and clean up e2e-test-* rows in) the same live
-    # Supabase project, so runs across all PRs are queued instead of overlapping.
-    concurrency:
-      group: live-supabase-tests
-      cancel-in-progress: false
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run RLS integration tests
-        run: npm run test:rls
-        env:
-          # Runs against the same live Supabase project as the e2e suite
-          # (see e2e/README.md) — this repo has no local/dockerized Supabase
-          # stack. The service-role key is used only here, never bundled
-          # into the app, to set up/tear down cross-user fixtures and to
-          # grant/revoke the test admin role.
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          E2E_USER1_EMAIL: ${{ secrets.E2E_USER1_EMAIL }}
-          E2E_USER1_PASSWORD: ${{ secrets.E2E_USER1_PASSWORD }}
-          E2E_USER2_EMAIL: ${{ secrets.E2E_USER2_EMAIL }}
-          E2E_USER2_PASSWORD: ${{ secrets.E2E_USER2_PASSWORD }}

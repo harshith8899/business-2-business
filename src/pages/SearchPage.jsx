@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useUniversalSearch } from '../lib/useUniversalSearch'
 import { DOMAINS } from '../lib/domains'
+import SearchEmptyState from '../components/SearchEmptyState'
 import SearchResultRow from '../components/SearchResultRow'
 import './SearchPage.css'
 
@@ -14,11 +15,13 @@ const PREVIEW_LIMIT = 4
  */
 function SearchPage() {
   const navigate = useNavigate()
+  // state.from: the page the search started on (set by DesktopTopBar)
+  const { state } = useLocation()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') || ''
-  const setQuery = (next) => setParams(next ? { q: next } : {}, { replace: true })
+  const setQuery = (next) => setParams(next ? { q: next } : {}, { replace: true, state })
   const [domainFilter, setDomainFilter] = useState('all')
-  const { term, results, loading, error } = useUniversalSearch(query)
+  const { term, results, suggestions, loading, error } = useUniversalSearch(query)
 
   useEffect(() => { setDomainFilter('all') }, [term])
 
@@ -68,13 +71,15 @@ function SearchPage() {
         <div className="search-page__results">
           {term.length < 2 && !loading && (
             <p className="search-page__note">
-              Type in the search box above (at least 2 letters). Matches from Marketplace, Repair &amp; Services, Job Work, Jobs, Business Services and Investors show up here.
+              Type in the search box above (at least 2 letters). Matches from Marketplace, Repair &amp; Services, Job Work, Jobs, Packers &amp; Movers, Business Services and Investors show up here.
             </p>
           )}
           {error && <div className="banner">{error}</div>}
           {loading && <p className="search-page__note">Searching…</p>}
           {!loading && !error && term.length >= 2 && results.length === 0 && (
-            <p className="search-page__note">No matches for “{term}” anywhere on the platform.</p>
+            <div className="search-page__group search-page__empty">
+              <SearchEmptyState term={term} suggestions={suggestions} fromPath={state?.from || '/'} />
+            </div>
           )}
 
           {!loading && visible.map(result => (

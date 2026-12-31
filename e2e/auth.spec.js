@@ -24,8 +24,13 @@ test.describe('Registration', () => {
 })
 
 test.describe('Login', () => {
-  test('an unauthenticated visitor is redirected to login', async ({ page }) => {
+  test('an unauthenticated visitor sees the landing page at the root', async ({ page }) => {
     await page.goto('/#/')
+    await expect(page.getByRole('heading', { name: /All in one app/ })).toBeVisible()
+  })
+
+  test('an unauthenticated deep link is redirected to login', async ({ page }) => {
+    await page.goto('/#/dashboard')
     await expect(page).toHaveURL(/\/#\/login$/)
   })
 

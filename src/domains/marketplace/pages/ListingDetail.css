@@ -37,6 +37,14 @@
   box-shadow: 0 4px 12px rgba(11, 19, 48, 0.18);
 }
 
+/* Sits just left of the share button. */
+.listing-detail__gallery .listing-detail__favorite {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: calc(var(--spacing-sm) + 44px + 8px);
+  z-index: 1;
+}
+
 .listing-detail__content {
   padding: var(--spacing-lg) var(--spacing-md);
 }

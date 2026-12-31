@@ -1,8 +1,10 @@
 import { supabase } from '../../../lib/supabase'
 import { createRequirementApi } from '../../../lib/api/createRequirementApi'
+import { getMachineCategories, categoryFamilyIds } from '../../../lib/api/categories'
+import { fetchSimilar } from '../../../lib/api/similar'
 import { deleteListingImageFiles } from './listingImages'
 
-const LISTING_SUMMARY_SELECT = `
+export const LISTING_SUMMARY_SELECT = `
   id,
   profile_id,
   machine_category_id,
@@ -100,6 +102,57 @@ export async function toggleListingAdvertise(id, isAdvertised) {
   return updateListing(id, {
     is_advertised: isAdvertised,
     advertised_at: isAdvertised ? new Date().toISOString() : null
+  })
+}
+
+const SIMILAR_LIMIT = 8
+
+// Active listings of the same intent and section as `listing`, minus the
+// listing itself (and optionally the viewer's own posts).
+function sameSectionQuery(listing, { excludeProfileId, limit }) {
+  let query = supabase
+    .from('marketplace_listings')
+    .select(LISTING_SUMMARY_SELECT)
+    .eq('status', 'ACTIVE')
+    .eq('intent', listing.intent)
+    .eq('section', listing.section)
+    .neq('id', listing.id)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+
+  if (excludeProfileId) query = query.neq('profile_id', excludeProfileId)
+  return query
+}
+
+// What makes a listing "similar" within its section: the same category
+// family for machinery/tools, the same property type for property, the
+// same material for scrap. Returns a filter to apply to a query, or null
+// when there is nothing to narrow by.
+async function similarityFilter(listing) {
+  if (listing.machine_category_id) {
+    const familyIds = categoryFamilyIds(listing.machine_category_id, await getMachineCategories())
+    return query => query.in('machine_category_id', familyIds)
+  }
+  if (listing.section === 'PROPERTY' && listing.property_type) return query => query.eq('property_type', listing.property_type)
+  if (listing.section === 'SCRAP' && listing.material_type) return query => query.eq('material_type', listing.material_type)
+  return null
+}
+
+/**
+ * Listings to show under "Similar listings" on a listing's detail page:
+ * the same sub-category first, then the rest of its category family, then
+ * the newest others in the same section (see fetchSimilar).
+ */
+export async function getSimilarListings(listing, { excludeProfileId, limit = SIMILAR_LIMIT } = {}) {
+  const narrow = await similarityFilter(listing)
+  const sameSection = () => sameSectionQuery(listing, { excludeProfileId, limit })
+  const isExact = item => (item.machine_category_id === listing.machine_category_id ? 0 : 1)
+
+  return fetchSimilar({
+    narrowed: narrow && (() => narrow(sameSection())),
+    fallback: sameSection,
+    limit,
+    rank: (a, b) => isExact(a) - isExact(b)
   })
 }
 

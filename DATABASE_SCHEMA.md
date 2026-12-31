@@ -29,6 +29,7 @@ Migrations, in apply order:
 | 032 | `032_business_services.sql` | `business_service_capabilities`, `business_service_requirements`, and their two enquiry reference columns (import-export / audit & tax services) |
 | 033 | `033_investors.sql` | `investor_capabilities`, `funding_requirements`, and their two enquiry reference columns (investors and projects seeking funding) |
 | 037 | `037_admin_dashboard.sql` | Admin-only, read-only RPCs for the `/admin` dashboard (metrics, user lookup, review queues) — no new tables or columns |
+| 039 | `039_favorites.sql` | `favorites`: per-user saved marketplace listings (Dashboard "Saved" section, heart on cards/detail) |
 
 ---
 
@@ -85,6 +86,7 @@ auth.users (Supabase Auth)
 
 - **`pgcrypto`** — provides `gen_random_uuid()` used for all primary keys.
 - **`public.update_updated_at_column()`** — trigger function that sets `updated_at = NOW()` on `UPDATE`. Attached via a `BEFORE UPDATE` trigger to every table that has an `updated_at` column.
+- **`pg_trgm`** (in the `extensions` schema, added by `041_fuzzy_search.sql`) — trigram `word_similarity()`, used by the search functions below.
 
 ## Enum types (`002_enums.sql`)
 
@@ -361,6 +363,21 @@ Cross-module enquiry/contact messages. A single table backs enquiries for all ma
 
 Note: there is no dedicated messages/conversation-thread table — `enquiries` is the only messaging primitive currently in the schema (single message + read flag, not a thread).
 
+### `favorites`
+
+Per-user saved items ("Saved" on Dashboard, the heart on listing cards and listing detail). Added in `039_favorites.sql` (issue #73). Listings only for now. Uses the same typed-reference shape as `enquiries`, so adding another favoritable type means adding a nullable FK column, widening the check, and adding a matching partial unique index.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `UUID` | PK |
+| `profile_id` | `UUID` | FK → `profiles(id)`, `ON DELETE CASCADE`: who saved it |
+| `marketplace_listing_id` | `UUID` | FK → `marketplace_listings(id)`, `ON DELETE CASCADE`, nullable |
+| `created_at` | `TIMESTAMPTZ` | Saved list is ordered by this, newest first (`idx_favorites_profile_created_at`) |
+
+`chk_exactly_one_reference` requires exactly one reference column to be set (currently just `marketplace_listing_id`). The partial unique index `uq_favorites_profile_marketplace_listing` allows one favorite per user per listing, and the client treats a duplicate insert (`23505`) as success.
+
+**RLS:** private to the owner. `SELECT`/`DELETE` where `profile_id = auth.uid()`. `INSERT` requires `profile_id = auth.uid()` and the listing to be visible to the caller under `marketplace_listings` RLS, so a user can't save an inactive listing they don't own. No update policy. A saved listing that later goes inactive disappears from the Saved list, because the embedded listing comes back null.
+
 ---
 
 ## Triggers & functions
@@ -400,6 +417,19 @@ All are `SECURITY DEFINER`, read-only, and call `assert_admin()` first, which ra
 
 "Active users" is an approximation: Supabase keeps only each user's latest sign-in and session refresh, so these functions can say who was active in the last N days but cannot reconstruct historical daily-active counts. Moderation writes (deactivate listing, suspend user, remove boost) go through the admin `UPDATE` policies from `021_admin_role.sql`, not these RPCs.
 
+### Search functions (`041_fuzzy_search.sql`)
+
+Typo-tolerant, ranked text search behind every browse page's search and the global search. The app splits the search into words (`searchTokens` in `src/lib/api/searchUtil.js`) and starts the list query from the table's function instead of the table (`fromWithSearch` in `src/lib/api/searchSource.js`), keeping its usual select, embeds and filters.
+
+| Function | Notes |
+|---|---|
+| `search_<table>(p_tokens TEXT[])` | One per searched table: `marketplace_listings`, `service_requirements`, `jobwork_requirements`, `job_posts`, `packers_movers_requirements`, `business_service_requirements`, `funding_requirements`, `service_capabilities`, `jobwork_capabilities`, `packers_movers_capabilities`, `job_seeker_profiles` (headline/about), `business_service_capabilities`, `investor_capabilities`. Returns `SETOF` that table: active rows (`status = 'ACTIVE'` / `is_active`) where every word matches the title or description, best match first, then newest. `SECURITY INVOKER`, so the table's RLS applies; `EXECUTE` granted to `authenticated` only. |
+| `p_category_ids UUID[]` (optional 2nd arg) | On every table with machine categories: the five with a `machine_category_id` column (the first five above), and the four providers whose categories are in a join table (`service_capabilities`, `jobwork_capabilities`, `packers_movers_capabilities`, `job_seeker_profiles`, checked via `EXISTS`). Rows in those categories also match, ranked like an exact title match. Used by global search when the term names a category. Business Services and Investors have no machine categories, so their functions take `p_tokens` only. |
+| `search_score(p_tokens, p_main, p_extra)` | Rank for a row, or `NULL` when any word scores below 0.6 against both texts. Sum of each word's best score; description matches weighted 0.8. |
+| `search_token_score(p_token, p_text)` | 1 for an exact case-insensitive substring; else `word_similarity()`; 0 for words under 4 letters (they must match exactly). |
+
+`public_browse()` (signed-out search, `040`) uses the same `search_score()` on title and category name since `041`, and ranks by it.
+
 ---
 
 ## Row Level Security summary
@@ -408,6 +438,7 @@ RLS is enabled on every table. General pattern:
 
 - **Read requires an authenticated session** (`auth.role() = 'authenticated'`, added repo-wide in `020_require_auth_for_public_reads.sql`) and, on top of that, is scoped to "active" rows only where the table has a status concept (`status = 'ACTIVE'` or `is_active = TRUE`), never to all rows — inactive/suspended data is invisible to other users. Before `020`, these SELECT policies had no auth check and were readable by the anon/unauthenticated role too; see that migration's header comment for the full table list and for the one exception it doesn't cover (the public `listing-images` Storage bucket, still reachable via unsigned URL regardless of table RLS).
 - **Writes are owner-scoped** via `profile_id = auth.uid()` (or `id = auth.uid()` for `profiles` itself). The exception is admins: `021_admin_role.sql` adds `is_admin()`-gated SELECT-all/UPDATE-all policies on `profiles`, `marketplace_listings`, and the service/jobwork/jobs capability and requirement tables, used by the `/admin` panel.
+- **`favorites`** is private to the owner. Nobody else, including the listing owner, can see who saved a listing.
 - **`enquiries`** is the exception to "owner-scoped": visibility and mutation are scoped to *participant* (`from_profile_id` or `to_profile_id`), not a single owner.
 - **Category tables** (`machine_categories` and all three capability-category join tables) are read-only for authenticated users with no self-service write policy — inserts/updates currently require elevated privileges (service role) rather than a logged-in user's own RLS grant.
 

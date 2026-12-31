@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useNavigateToPost } from '../../../lib/usePrefillTitle'
 import { useAuth } from '../../../context/AuthContext'
 import { getPackersMoversVendors } from '../api/packersMoversCapabilities'
 import BrowseGrid from '../../../components/BrowseGrid'
@@ -7,6 +8,7 @@ import '../../../pages/Browse.css'
 
 function PackersMoversVendors() {
   const navigate = useNavigate()
+  const goToPost = useNavigateToPost()
   const { user } = useAuth()
 
   return (
@@ -40,10 +42,10 @@ function PackersMoversVendors() {
         <p className="browse__cta-title">Need something moved?</p>
         <p className="browse__cta-desc">Post what needs lifting — movers will reach out to you directly.</p>
         <div className="browse__cta-actions">
-          <button className="btn btn--primary" onClick={() => navigate('/packers-movers/requirements/machine-lifting/new')}>
+          <button className="btn btn--primary" onClick={() => goToPost('/packers-movers/requirements/machine-lifting/new')}>
             Request machine lifting
           </button>
-          <button className="btn btn--ghost" onClick={() => navigate('/packers-movers/requirements/shop-lifting/new')}>
+          <button className="btn btn--ghost" onClick={() => goToPost('/packers-movers/requirements/shop-lifting/new')}>
             Request shop shifting
           </button>
         </div>

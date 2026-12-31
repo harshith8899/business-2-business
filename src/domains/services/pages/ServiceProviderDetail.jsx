@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-import { getServiceProvider } from '../api/serviceCapabilities'
+import { getServiceProvider, getSimilarServiceProviders } from '../api/serviceCapabilities'
 import { createEnquiry } from '../../../lib/api/enquiries'
 import { formatLocation, getInitials } from '../../../lib/format'
 import EnquiryComposer from '../../../components/EnquiryComposer'
+import SimilarItems from '../../../components/SimilarItems'
+import ProviderCard from '../../../components/ProviderCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
+import { writeErrorMessage } from '../../../lib/writeError'
 
 function ServiceProviderDetail() {
   const { profileId } = useParams()
@@ -53,7 +56,7 @@ function ServiceProviderDetail() {
       setEnquirySent(true)
     } catch (err) {
       console.error('Error sending enquiry:', err)
-      setEnquiryError('Failed to send enquiry. Please try again.')
+      setEnquiryError(writeErrorMessage(err, 'Failed to send enquiry. Please try again.'))
     } finally {
       setSendingEnquiry(false)
     }
@@ -117,6 +120,18 @@ function ServiceProviderDetail() {
             )}
           </div>
         </div>
+
+        {!isOwner && (
+          <SimilarItems
+            title="Similar providers"
+            item={provider}
+            getSimilar={getSimilarServiceProviders}
+            excludeProfileId={user?.id}
+            renderItem={row => <ProviderCard provider={row} />}
+            getItemPath={row => `/services/providers/${row.profile_id}`}
+            getItemKey={row => row.profile_id}
+          />
+        )}
       </div>
 
       <div className="sticky-bar">

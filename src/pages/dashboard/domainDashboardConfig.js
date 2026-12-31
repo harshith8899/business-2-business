@@ -6,23 +6,28 @@ import { deletePackersMoversRequirement } from '../../domains/packersmovers/api/
 import { deleteBusinessServiceRequirement } from '../../domains/businessservices/api/businessServicesRequirements'
 import { deleteFundingRequirement } from '../../domains/investors/api/fundingRequirements'
 import { formatListingPrice } from '../../lib/format'
-import { INTENT_LABELS, SECTION_LABELS, PACKERS_MOVERS_REQUEST_TYPE_LABELS } from '../../lib/constants'
+import { SECTION_LABELS, PACKERS_MOVERS_REQUEST_TYPE_LABELS } from '../../lib/constants'
 
 /**
  * Per-domain shape for Dashboard's "my activity" cards: what a record's
  * badge/meta line looks like, where "post new"/edit/view link to, how to
  * delete a record, and (where the domain has one) the label/setup route for
- * its capability profile. Mirrors DASHBOARD's use of DOMAIN_TABLES in
+ * its capability profile. Which side of the dashboard ("What you're
+ * offering" / "What you're looking for") things land on is worked out in
+ * dashboardSides.js; only marketplace needs to override its defaults. Mirrors DASHBOARD's use of DOMAIN_TABLES in
  * lib/api/activity.js — one entry per domain in lib/domains.jsx's DOMAINS.
  */
 export const DASHBOARD_DOMAIN_CONFIG = {
   marketplace: {
     recordNounSingular: 'listing',
     newRecordPath: '/marketplace/sell/new',
-    secondaryAction: { label: 'Looking to buy instead? Post a requirement ›', path: '/marketplace/requirements/new' },
+    // The only domain with posts on both sides: listings you sell are what
+    // you offer, requirements are what you're looking for (see dashboardSides.js).
+    recordSide: record => (record.intent === 'SELL' ? 'offering' : 'looking'),
+    offeringPost: { path: '/marketplace/sell/new', noun: 'listing' },
+    lookingPost: { path: '/marketplace/requirements/new', noun: 'requirement' },
     editRecordPath: id => `/marketplace/post/edit/${id}`,
     viewRecordPath: id => `/marketplace/${id}`,
-    recordBadge: record => INTENT_LABELS[record.intent],
     recordMeta: record => `${record.property_type || record.machine_categories?.name || SECTION_LABELS[record.section]} · ${formatListingPrice(record)}`,
     deleteRecord: record => deleteListing(record.id, record.listing_images),
     canAdvertise: record => record.intent === 'SELL',

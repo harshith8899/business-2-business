@@ -1,36 +1,107 @@
 name: Deploy (Cloudflare)
 
-# main    → production Worker  (did-marketplace)
-# staging → staging Worker     (did-marketplace-staging)
-# PRs     → preview URL on the staging Worker, built against staging Supabase
+# Merge to main      → staging Worker     (did-marketplace-staging), automatically
+# Manual "Run workflow" on main → production Worker (did-marketplace)
+# PRs                → preview URL on the staging Worker, built against staging Supabase
+#
+# Production is only released by hand: Actions → "Deploy (Cloudflare)" → Run
+# workflow (branch: main). It deploys main's HEAD, or the commit given in `sha`
+# (which must already be on main) — use that to release exactly what you
+# checked on staging, or to roll back.
+#
+# Database migrations (docs/RELEASE_PROCESS.md) go out with the app, from the
+# same commit, after the build and before the deploy:
+#   merge to main → new migrations applied to staging, then staging deploy
+#   release       → new migrations applied to production, then production deploy
+#   PR            → pending migrations listed in the job summary (nothing applied)
+# scripts/db-migrate.mjs refuses to run if the environment's Supabase URL isn't
+# the expected project (EXPECTED_SUPABASE_REF below), so a wrong secret can't
+# point a deploy at the other database.
 #
 # Required setup:
 #   Repo secrets:        CLOUDFLARE_API_TOKEN (Workers Scripts: Edit), CLOUDFLARE_ACCOUNT_ID
-#   Environment secrets: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+#   Environment secrets: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY,
+#                        SUPABASE_ACCESS_TOKEN (a token that can reach that
+#                        environment's project), optional SUPABASE_DB_PASSWORD,
 #                        in GitHub environments "production" and "staging"
+#   Optional (Sentry):   VITE_SENTRY_DSN and SENTRY_AUTH_TOKEN (org token that
+#                        can upload source maps), in both environments
 
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit on main to release (leave empty for main's latest)"
+        required: false
+        default: ""
 
 concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  # Staging/PR deploys supersede each other; a production release is never
+  # cancelled mid-deploy.
+  group: deploy-${{ github.event_name == 'workflow_dispatch' && 'production' || github.ref }}
+  # Only PR previews are cancelled by newer pushes. Staging and production
+  # deploys apply migrations, so they always run to completion, one at a time.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     # Fork PRs don't get secrets, so they can't build or deploy.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    environment: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'staging' }}
+    env:
+      # Project refs aren't secret (they're in every public URL); pinning them
+      # here is what lets the pipeline catch a secret that points at the wrong
+      # project. Production: DID-production (DID org). Staging: b2b-staging.
+      EXPECTED_SUPABASE_REF: ${{ github.event_name == 'workflow_dispatch' && 'emhkmstsiaawslficmtw' || 'tnyleodpvqjzxddbczya' }}
+      # Staging and production deploys apply migrations; PR previews only list them.
+      APPLIES_MIGRATIONS: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+      # PRs list pending migrations only if the staging token is set.
+      HAS_DB_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
     permissions:
       contents: read
       pull-requests: write
 
     steps:
+      # GitHub's "required reviewers" for environments needs a paid plan on a
+      # private repo, so the approval rule lives here: only these accounts
+      # can start a production release (docs/RELEASE_PROCESS.md).
+      - name: Only HimaTeju or harshith8899 can release production
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          case "$ACTOR" in
+            HimaTeju|harshith8899) echo "Release started by $ACTOR" ;;
+            *) echo "::error::Production releases can only be started by HimaTeju or harshith8899 (started by $ACTOR)"; exit 1 ;;
+          esac
+        env:
+          ACTOR: ${{ github.triggering_actor }}
+
+      - name: Only release production from main
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Production releases must be run from main (got ${{ github.ref }})"
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history only for releases, to verify `sha` is on main.
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '1' }}
+
+      - name: Select release commit
+        if: github.event_name == 'workflow_dispatch' && inputs.sha != ''
+        shell: bash
+        run: |
+          sha="${{ inputs.sha }}"
+          if ! git merge-base --is-ancestor "$sha" origin/main 2>/dev/null; then
+            echo "::error::$sha is not a commit on main"
+            exit 1
+          fi
+          git checkout --detach "$sha"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -44,8 +115,11 @@ jobs:
       - name: Check required secrets
         run: |
           missing=0
-          for v in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
-            if [ -z "${!v}" ]; then echo "::error::Secret $v is not set (repo or '${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}' environment)"; missing=1; fi
+          required="VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID"
+          # Deploys that apply migrations can't go ahead without database access.
+          if [ "$APPLIES_MIGRATIONS" = "true" ]; then required="$required SUPABASE_ACCESS_TOKEN"; fi
+          for v in $required; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v is not set (repo or '${{ github.event_name == 'workflow_dispatch' && 'production' || 'staging' }}' environment)"; missing=1; fi
           done
           exit $missing
         env:
@@ -53,22 +127,69 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
+      - name: Check the build targets the right Supabase project
+        shell: bash
+        run: |
+          ref=$(node -e "import('./scripts/db-migrate.mjs').then(m => console.log(m.projectRefFromUrl(process.env.VITE_SUPABASE_URL) ?? ''))")
+          if [ "$ref" != "$EXPECTED_SUPABASE_REF" ]; then
+            echo "::error::VITE_SUPABASE_URL points at project '${ref:-unrecognised URL}', but this environment must use '$EXPECTED_SUPABASE_REF'. Check this environment's secrets."
+            exit 1
+          fi
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+
+      # Sentry (#113) is optional: without VITE_SENTRY_DSN the app sends
+      # nothing; without SENTRY_AUTH_TOKEN no source maps are built or uploaded.
+      # The release is the commit actually built (HEAD, also for `sha` releases).
       - name: Build
-        run: npm run build
+        shell: bash
+        run: SENTRY_RELEASE="$(git rev-parse HEAD)" npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_SENTRY_ENVIRONMENT: ${{ github.event_name == 'workflow_dispatch' && 'production' || github.event_name == 'pull_request' && 'preview' || 'staging' }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: digitallyindustriesdevelopment
+          SENTRY_PROJECT: did
+
+      - name: Setup Supabase CLI
+        # PRs only list migrations, and only when the token is available.
+        if: env.APPLIES_MIGRATIONS == 'true' || env.HAS_DB_TOKEN == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.111.0
+
+      # After the build (a broken build never migrates), before the deploy
+      # (the new app never runs on the old schema). Migrations must work with
+      # the app that's already live: docs/RELEASE_PROCESS.md.
+      - name: Apply database migrations
+        if: env.APPLIES_MIGRATIONS == 'true'
+        run: node scripts/db-migrate.mjs apply --expected-ref "$EXPECTED_SUPABASE_REF"
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+      - name: List pending database migrations (PR, nothing applied)
+        if: github.event_name == 'pull_request' && env.HAS_DB_TOKEN == 'true'
+        run: node scripts/db-migrate.mjs check --expected-ref "$EXPECTED_SUPABASE_REF"
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
 
       - name: Deploy production
-        if: github.ref == 'refs/heads/main'
-        run: npx wrangler deploy
+        if: github.event_name == 'workflow_dispatch'
+        run: npx wrangler deploy --message "Release $(git rev-parse --short HEAD)"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy staging
-        if: github.ref == 'refs/heads/staging'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npx wrangler deploy --env staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

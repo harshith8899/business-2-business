@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useNavigateToPost } from '../../../lib/usePrefillTitle'
 import { useAuth } from '../../../context/AuthContext'
 import { getBusinessServiceProviders } from '../api/businessServicesCapabilities'
 import { BUSINESS_SERVICE_TYPES } from '../../../lib/constants'
@@ -9,6 +10,7 @@ import '../../../pages/Browse.css'
 
 function BusinessProviders() {
   const navigate = useNavigate()
+  const goToPost = useNavigateToPost()
   const { user } = useAuth()
   const [serviceType, setServiceType] = useState('')
   const extraFilters = useMemo(() => ({ serviceType }), [serviceType])
@@ -58,7 +60,7 @@ function BusinessProviders() {
       <div className="browse__cta">
         <p className="browse__cta-title">Need help with import-export, audit or tax?</p>
         <p className="browse__cta-desc">Post what you need — providers will reach out to you directly.</p>
-        <button className="btn btn--primary" onClick={() => navigate('/business-services/requirements/new')}>
+        <button className="btn btn--primary" onClick={() => goToPost('/business-services/requirements/new')}>
           Post a requirement
         </button>
       </div>

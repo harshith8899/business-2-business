@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-import { getInvestor } from '../api/investorCapabilities'
+import { getInvestor, getSimilarInvestors } from '../api/investorCapabilities'
 import { createEnquiry } from '../../../lib/api/enquiries'
 import { formatLocation, getInitials } from '../../../lib/format'
 import { INVESTORS_DISCLAIMER } from '../../../lib/constants'
 import EnquiryComposer from '../../../components/EnquiryComposer'
+import SimilarItems from '../../../components/SimilarItems'
+import ProviderCard from '../../../components/ProviderCard'
 import EntityDetailSkeleton from '../../../pages/EntityDetailSkeleton'
 import '../../../pages/EntityDetail.css'
+import { writeErrorMessage } from '../../../lib/writeError'
 
 function InvestorDetail() {
   const { profileId } = useParams()
@@ -54,7 +57,7 @@ function InvestorDetail() {
       setEnquirySent(true)
     } catch (err) {
       console.error('Error sending enquiry:', err)
-      setEnquiryError('Failed to send enquiry. Please try again.')
+      setEnquiryError(writeErrorMessage(err, 'Failed to send enquiry. Please try again.'))
     } finally {
       setSendingEnquiry(false)
     }
@@ -117,6 +120,18 @@ function InvestorDetail() {
         </div>
 
         <p className="entity-form__intro">{INVESTORS_DISCLAIMER}</p>
+
+        {!isOwner && (
+          <SimilarItems
+            title="Similar investors"
+            item={investor}
+            getSimilar={getSimilarInvestors}
+            excludeProfileId={user?.id}
+            renderItem={row => <ProviderCard provider={row} />}
+            getItemPath={row => `/investors/profiles/${row.profile_id}`}
+            getItemKey={row => row.profile_id}
+          />
+        )}
       </div>
 
       <div className="sticky-bar">

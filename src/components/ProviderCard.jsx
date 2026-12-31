@@ -9,7 +9,7 @@ import './ProviderCard.css'
  */
 function ProviderCard({ provider, onEnquire }) {
   // Business Services / Investors providers carry a plain service_types / sectors list instead of machine categories.
-  const categories = provider.service_types || provider.sectors || (provider.service_capability_categories || provider.jobwork_capability_categories || [])
+  const categories = provider.service_types || provider.sectors || (provider.service_capability_categories || provider.jobwork_capability_categories || provider.packers_movers_capability_categories || [])
     .map(c => c.machine_categories?.name)
     .filter(Boolean)
 
